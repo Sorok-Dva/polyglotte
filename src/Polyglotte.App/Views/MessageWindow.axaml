@@ -1,0 +1,14 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Polyglotte.App.Views.MessageWindow"
+        Width="440" SizeToContent="Height" CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20" Spacing="16">
+        <DockPanel>
+            <TextBlock Name="Glyph" DockPanel.Dock="Left" Classes="icon" Margin="0,0,12,0" VerticalAlignment="Top" />
+            <SelectableTextBlock Name="Body" TextWrapping="Wrap" />
+        </DockPanel>
+        <Button Classes="primary compact" HorizontalAlignment="Right" MinWidth="90" IsDefault="True" IsCancel="True"
+                Content="{DynamicResource Common.Ok}" Click="Ok_Click" />
+    </StackPanel>
+</Window>
