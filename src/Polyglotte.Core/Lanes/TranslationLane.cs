@@ -296,7 +296,7 @@ public sealed class TranslationLane : IAsyncDisposable
         {
             case LaneState.Connecting:
             case LaneState.Reconnecting:
-                _pending.Add(frame);
+                _pending.Add(frame, tail: true);
                 break;
             case LaneState.Live:
                 await SendAsync(_live!, frame, tail: true).ConfigureAwait(false);
@@ -415,8 +415,8 @@ public sealed class TranslationLane : IAsyncDisposable
         SetState(LaneState.Live);
         ArmIdleTimer();
         // Si la session est perdue pendant la vidange, le reste attend la session suivante.
-        while (ReferenceEquals(_live, session) && _pending.TryDequeue(out var frame))
-            await SendAsync(session, frame).ConfigureAwait(false);
+        while (ReferenceEquals(_live, session) && _pending.TryDequeue(out var frame, out var tail))
+            await SendAsync(session, frame, tail).ConfigureAwait(false);
     }
 
     private void OnAttemptFailed(ILiveSession? session, bool usedHandle, Exception error)

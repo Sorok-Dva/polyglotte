@@ -161,4 +161,57 @@ public class SpeechTailTests
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             new SpeechTail(new SpeechTailOptions(TimeSpan.FromSeconds(1), TimeSpan.Zero), time, _ => { }));
     }
+
+    /// <summary>Horloge factice qui garde chaque minuterie créée, pour rejouer un rappel déjà parti (course réelle).</summary>
+    private sealed class RecordingTimeProvider(FakeTimeProvider inner) : TimeProvider
+    {
+        public List<(TimerCallback Callback, object? State, TimeSpan Due)> Created { get; } = new();
+        public override DateTimeOffset GetUtcNow() => inner.GetUtcNow();
+        public override long GetTimestamp() => inner.GetTimestamp();
+        public override long TimestampFrequency => inner.TimestampFrequency;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            Created.Add((callback, state, dueTime));
+            return inner.CreateTimer(callback, state, dueTime, period);
+        }
+    }
+
+    [Fact]
+    public void StaleStallCallback_AfterNewSpeech_DoesNotStartATail()
+    {
+        // Le rappel d'arrêt du flux est parti (thread du pool) juste avant une nouvelle trame de parole qui l'a réarmé.
+        var fake = new FakeTimeProvider();
+        var time = new RecordingTimeProvider(fake);
+        var sent = new List<byte[]>();
+        using var tail = new SpeechTail(new SpeechTailOptions(TimeSpan.FromSeconds(1), TimeSpan.FromMilliseconds(300)), time, sent.Add);
+        var stale = Assert.Single(time.Created); // minuterie d'arrêt du flux, réarmée à chaque trame de parole
+        tail.Speech();
+        fake.Advance(Frame);
+        tail.Speech();
+
+        stale.Callback(stale.State);
+        Assert.Empty(sent);
+        Assert.False(tail.IsFlushing);
+    }
+
+    [Fact]
+    public void StaleFrameCallback_FromACancelledTail_DoesNotSendIntoTheNextOne()
+    {
+        var fake = new FakeTimeProvider();
+        var time = new RecordingTimeProvider(fake);
+        var sent = new List<byte[]>();
+        using var tail = new SpeechTail(new SpeechTailOptions(TimeSpan.FromMilliseconds(500), TimeSpan.FromMilliseconds(300)), time, sent.Add);
+        tail.Speech();
+        tail.SpeechEnded(); // 1 trame
+        var stale = time.Created.Last(t => t.Due == Frame);
+        tail.Speech();       // annulée
+        tail.SpeechEnded();  // nouvelle queue : 1 trame
+        Assert.Equal(2, sent.Count);
+
+        stale.Callback(stale.State);
+        Assert.Equal(2, sent.Count);
+        fake.Advance(Frame * 10);
+        Assert.Equal(6, sent.Count); // 1 + 5 : la nouvelle queue reste complète, sans trame de trop
+    }
 }
