@@ -108,7 +108,9 @@ Code comments in the existing code base are in French; you may write new ones in
 
 1. Move the `Unreleased` entries of `CHANGELOG.md` to a new version section and update `<Version>` in
    `Directory.Build.props`.
-2. Tag `vX.Y.Z` and push the tag. The release workflow builds both packages and publishes the GitHub Release with
+2. Optional dry run: run the **Release** workflow by hand from the Actions tab. It builds and smoke-tests both
+   packages and uploads them as workflow artifacts, without creating a release.
+3. Tag `vX.Y.Z` and push the tag. The release workflow builds both packages and publishes the GitHub Release with
    the changelog section as notes.
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).
