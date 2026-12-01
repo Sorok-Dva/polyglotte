@@ -6,6 +6,9 @@ updates:
       interval: weekly
     commit-message:
       prefix: "⬆️ ci"
+    groups:
+      github-actions:
+        patterns: ["*"]
 
   - package-ecosystem: nuget
     directory: /
@@ -14,3 +17,12 @@ updates:
     commit-message:
       prefix: "⬆️ build(deps)"
     open-pull-requests-limit: 5
+    groups:
+      avalonia:
+        patterns: ["Avalonia*"]
+      test-tools:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk", "Microsoft.Extensions.TimeProvider.Testing"]
+    ignore:
+      # Avalonia major upgrades change the UI framework and need a manual migration + visual check.
+      - dependency-name: "Avalonia*"
+        update-types: ["version-update:semver-major"]
