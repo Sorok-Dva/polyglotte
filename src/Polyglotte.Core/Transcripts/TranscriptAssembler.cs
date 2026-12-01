@@ -4,7 +4,7 @@ namespace Polyglotte.Core.Transcripts;
 
 /// <summary>
 /// Assemble les fragments de transcription (entrée/sortie) en lignes. Une ligne se ferme sur
-/// <see cref="TurnComplete"/> ou sur <see cref="Tick"/> après <c>pauseGap</c> sans fragment.
+/// <see cref="TurnComplete"/> ou sur <see cref="Tick"/> après <c>pauseGap</c> sans fragment (ni <see cref="KeepOpen"/>).
 /// Les fragments sont concaténés tels quels (l'interface se charge du rognage).
 /// </summary>
 public sealed class TranscriptAssembler(LaneId lane, TimeProvider time, TimeSpan pauseGap)
@@ -51,6 +51,18 @@ public sealed class TranscriptAssembler(LaneId lane, TimeProvider time, TimeSpan
         TranscriptLine? closed;
         lock (_gate) closed = Close();
         if (closed is not null) LineClosed?.Invoke(closed);
+    }
+
+    /// <summary>
+    /// Repousse la fermeture par pause de la ligne ouverte (sans rien y ajouter) : appelé à chaque trame de la queue de
+    /// parole, pendant laquelle les derniers mots sont encore attendus. Sans ligne ouverte, ne fait rien.
+    /// </summary>
+    public void KeepOpen()
+    {
+        lock (_gate)
+        {
+            if (_open) _last = time.GetUtcNow();
+        }
     }
 
     public void Tick()

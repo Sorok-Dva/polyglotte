@@ -8,7 +8,9 @@ using Polyglotte.Platform;
 namespace Polyglotte.App.Pipelines;
 
 /// <summary>
-/// Les autres : audio de Discord (seulement son arbre de processus) → porte de bruit → voie entrante.
+/// Les autres : audio de Discord (seulement son arbre de processus) → porte de bruit → voie entrante, suivie d'une
+/// queue de silence (<see cref="SpeechTail"/> ; Discord ne livre plus rien quand il se tait, la queue part alors après
+/// son délai d'arrêt du flux).
 /// Si le doublage est activé : traduction 24 kHz → 48 kHz → tampon plafonné → casque, au volume réglé.
 /// </summary>
 internal sealed class InboundPipeline : IDisposable
@@ -18,6 +20,7 @@ internal sealed class InboundPipeline : IDisposable
     private readonly IPlatformServices _platform;
     private readonly TranslationLane _lane;
     private readonly NoiseGate _gate;
+    private readonly SpeechTail _tail;
     private readonly IAppAudioCapture _discord;
     private readonly LatencyCappedWaveProvider? _dubBuffer;
     private readonly PcmConverter? _dubUpsample;
@@ -30,6 +33,8 @@ internal sealed class InboundPipeline : IDisposable
         _platform = platform;
         _lane = lane;
         _gate = new NoiseGate(settings.InboundGate);
+        _tail = new SpeechTail(SpeechTailOptions.Default, TimeProvider.System, lane.SubmitTail);
+        _gate.Closed += _tail.SpeechEnded;
         _dubVolume = Math.Clamp(settings.DubVolume, 0f, 1f);
         _discord = platform.CreateDiscordCapture();
         _discord.Frame16k += OnFrame;
@@ -86,7 +91,11 @@ internal sealed class InboundPipeline : IDisposable
     // Thread de capture de Discord : ne jamais y libérer la capture.
     private void OnFrame(byte[] frame)
     {
-        foreach (var f in _gate.Process(frame)) _lane.SubmitSpeech(f);
+        foreach (var f in _gate.Process(frame))
+        {
+            _tail.Speech();
+            _lane.SubmitSpeech(f);
+        }
     }
 
     private void OnAttachedChanged(bool attached)
@@ -107,6 +116,7 @@ internal sealed class InboundPipeline : IDisposable
     {
         _lane.AudioReceived -= OnTranslatedAudio;
         _discord.Dispose();
+        _tail.Dispose();
         _dubOutput = null;
         Dub?.Dispose();
     }

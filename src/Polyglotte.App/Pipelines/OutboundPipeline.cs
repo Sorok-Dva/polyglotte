@@ -10,7 +10,8 @@ namespace Polyglotte.App.Pipelines;
 
 /// <summary>
 /// Ma voix : micro → porte de bruit → voie sortante (seulement si le mode demandé est Traduire, même pendant un
-/// repli, pour que la voie puisse se rétablir). Micro 48 kHz → tampon <c>direct</c> ; traduction 24 kHz → 48 kHz →
+/// repli, pour que la voie puisse se rétablir), suivie d'une queue de silence (<see cref="SpeechTail"/>) pour que les
+/// derniers mots sortent sans attendre la phrase suivante. Micro 48 kHz → tampon <c>direct</c> ; traduction 24 kHz → 48 kHz →
 /// tampon <c>translated</c> ; l'aiguillage par mode alimente CABLE Input. En Traduire, la voix brute n'est jamais lue.
 /// </summary>
 internal sealed class OutboundPipeline : IDisposable
@@ -22,6 +23,7 @@ internal sealed class OutboundPipeline : IDisposable
     private readonly VoiceModeController _controller;
     private readonly LatencyTracker _latency;
     private readonly NoiseGate _gate;
+    private readonly SpeechTail _tail;
     private readonly LatencyCappedWaveProvider _direct = new(BusFormat, PlaybackBuffers.Direct);
     private readonly LatencyCappedWaveProvider _translated = new(BusFormat, PlaybackBuffers.Translated);
     // Utilisé uniquement depuis la boucle de la voie (un seul thread à la fois).
@@ -37,6 +39,8 @@ internal sealed class OutboundPipeline : IDisposable
         _latency = latency;
         _gate = new NoiseGate(settings.OutboundGate);
         _gate.Opened += OnGateOpened;
+        _tail = new SpeechTail(SpeechTailOptions.Default, TimeProvider.System, OnTailFrame);
+        _gate.Closed += _tail.SpeechEnded;
         Switch = new ModeSwitchProvider(_translated, _direct);
         Drops = [("traduit", new DropMonitor(_translated)), ("direct", new DropMonitor(_direct))];
         Mic = new DeviceSlot("Micro", "Device.MicMissing", "Device.MicInaccessible", d => DeviceChoice.Mic(settings, d), OpenMic, onDeviceLost);
@@ -77,8 +81,23 @@ internal sealed class OutboundPipeline : IDisposable
     private void OnFrame(byte[] frame)
     {
         var frames = _gate.Process(frame);
-        if (frames.Count == 0 || _controller.Requested != VoiceMode.Translate) return;
-        foreach (var f in frames) _lane.SubmitSpeech(f);
+        if (frames.Count == 0) return;
+        if (_controller.Requested != VoiceMode.Translate)
+        {
+            _tail.Cancel();
+            return;
+        }
+        foreach (var f in frames)
+        {
+            _tail.Speech();
+            _lane.SubmitSpeech(f);
+        }
+    }
+
+    // Minuterie de la queue (ou thread de capture, à la fermeture de la porte) : silence borné, jamais hors de Traduire.
+    private void OnTailFrame(byte[] silence)
+    {
+        if (_controller.Requested == VoiceMode.Translate) _lane.SubmitTail(silence);
     }
 
     private void OnGateOpened()
@@ -104,6 +123,7 @@ internal sealed class OutboundPipeline : IDisposable
     public void Dispose()
     {
         _lane.AudioReceived -= OnTranslatedAudio;
+        _tail.Dispose();
         Mic.Dispose();
         Cable.Dispose();
     }

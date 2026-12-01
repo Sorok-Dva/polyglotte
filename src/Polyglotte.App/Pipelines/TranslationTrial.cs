@@ -22,6 +22,7 @@ internal sealed class TranslationTrial : IAsyncDisposable
 
     private readonly TranslationLane _lane;
     private readonly NoiseGate _gate;
+    private readonly SpeechTail _tail;
     private readonly CostMeter _cost;
     private readonly TranscriptAssembler _transcripts = new(LaneId.Outbound, TimeProvider.System, Engine.PauseGap);
     private readonly LatencyCappedWaveProvider _buffer = new(BusFormat, PlaybackBuffers.Translated);
@@ -46,6 +47,9 @@ internal sealed class TranslationTrial : IAsyncDisposable
         _lane.InputTranscript += _transcripts.AddInput;
         _lane.OutputTranscript += _transcripts.AddOutput;
         _lane.TurnComplete += _transcripts.TurnComplete;
+        _lane.TailSent += _transcripts.KeepOpen;
+        _tail = new SpeechTail(SpeechTailOptions.Default, TimeProvider.System, _lane.SubmitTail);
+        _gate.Closed += _tail.SpeechEnded;
         _lane.StateChanged += state => Log.Info("Assistant (essai) : voie {State} ({Error})", state, _lane.LastError);
         _transcripts.LineUpdated += line => LineChanged?.Invoke(line);
         _transcripts.LineClosed += line => LineChanged?.Invoke(line);
@@ -126,7 +130,11 @@ internal sealed class TranslationTrial : IAsyncDisposable
     // Thread de capture du micro.
     private void OnFrame(byte[] frame)
     {
-        foreach (var f in _gate.Process(frame)) _lane.SubmitSpeech(f);
+        foreach (var f in _gate.Process(frame))
+        {
+            _tail.Speech();
+            _lane.SubmitSpeech(f);
+        }
     }
 
     // Boucle de la voie.
@@ -141,6 +149,7 @@ internal sealed class TranslationTrial : IAsyncDisposable
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         try { _tick.Dispose(); } catch { }
+        _tail.Dispose();
         await Task.Run(() =>
         {
             try { _mic?.Dispose(); } catch (Exception e) { Log.Warn("Assistant : fermeture du micro : {Message}", e.Message); }

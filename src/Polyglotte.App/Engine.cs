@@ -203,6 +203,7 @@ public sealed class Engine : IAsyncDisposable
         Action<string, string?> inputText = transcripts.AddInput;
         Action<string> outputText = transcripts.AddOutput;
         Action turn = transcripts.TurnComplete;
+        Action tail = transcripts.KeepOpen;
         Action<LaneState> stateChanged = state => OnLaneStateChanged(lane, state);
         Action<TranscriptLine> updated = line => RaiseTranscript(line, false);
         Action<TranscriptLine> closed = line => RaiseTranscript(line, true);
@@ -213,6 +214,7 @@ public sealed class Engine : IAsyncDisposable
         lane.InputTranscript += inputText;
         lane.OutputTranscript += outputText;
         lane.TurnComplete += turn;
+        lane.TailSent += tail;
         lane.StateChanged += stateChanged;
         transcripts.LineUpdated += updated;
         transcripts.LineClosed += closed;
@@ -224,6 +226,7 @@ public sealed class Engine : IAsyncDisposable
             lane.InputTranscript -= inputText;
             lane.OutputTranscript -= outputText;
             lane.TurnComplete -= turn;
+            lane.TailSent -= tail;
             lane.StateChanged -= stateChanged;
             transcripts.LineUpdated -= updated;
             transcripts.LineClosed -= closed;
