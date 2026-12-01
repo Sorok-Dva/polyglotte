@@ -214,4 +214,40 @@ public class SpeechTailTests
         fake.Advance(Frame * 10);
         Assert.Equal(6, sent.Count); // 1 + 5 : la nouvelle queue reste complète, sans trame de trop
     }
+
+    /// <summary>Minuteries en avance sur les horodatages (Windows : ~15,6 ms face au Stopwatch). Échéances ≤ 2 × avance intactes.</summary>
+    private sealed class EarlyTimerTimeProvider(FakeTimeProvider inner, TimeSpan early) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => inner.GetUtcNow();
+        public override long GetTimestamp() => inner.GetTimestamp();
+        public override long TimestampFrequency => inner.TimestampFrequency;
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            new EarlyTimer(inner.CreateTimer(callback, state, Shorten(dueTime), period), Shorten);
+
+        private TimeSpan Shorten(TimeSpan due) => due > early * 2 && due != Timeout.InfiniteTimeSpan ? due - early : due;
+
+        private sealed class EarlyTimer(ITimer timer, Func<TimeSpan, TimeSpan> shorten) : ITimer
+        {
+            public bool Change(TimeSpan dueTime, TimeSpan period) => timer.Change(shorten(dueTime), period);
+            public void Dispose() => timer.Dispose();
+            public ValueTask DisposeAsync() => timer.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public void StallTimerFiringEarly_StillStartsTheTail()
+    {
+        // Voie entrante : Discord se tait, plus aucune trame ; seule la minuterie d'arrêt du flux lance la queue.
+        var fake = new FakeTimeProvider();
+        var sent = new List<byte[]>();
+        using var tail = new SpeechTail(new SpeechTailOptions(TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(300)),
+            new EarlyTimerTimeProvider(fake, TimeSpan.FromMilliseconds(16)), sent.Add);
+        tail.Speech();
+        fake.Advance(TimeSpan.FromMilliseconds(284)); // la minuterie part à 284 ms, 16 ms trop tôt
+        Assert.Empty(sent);
+        fake.Advance(TimeSpan.FromMilliseconds(16)); // réarmée pour le reste
+        Assert.Single(sent);
+        Assert.True(tail.IsFlushing);
+    }
 }
