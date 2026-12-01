@@ -58,6 +58,8 @@
     <sys:String x:Key="Warn.HotkeysUnavailable">Raccourcis clavier indisponibles</sys:String>
     <sys:String x:Key="Warn.HotkeyUnavailable">Raccourci « {0} » ({1}) indisponible : déjà utilisé par une autre application, ou invalide.</sys:String>
     <sys:String x:Key="Warn.WizardFailed">L'assistant a échoué ({0}) : la traduction reprend avec les réglages enregistrés.</sys:String>
+    <sys:String x:Key="Warn.CableNotVirtual">« {0} » n'est pas le câble virtuel : la sortie « Vers » revient à CABLE Input (sinon ta voix traduite n'arrive pas dans Discord).</sys:String>
+    <sys:String x:Key="Warn.CableNotVirtual.Mac">« {0} » n'est pas le câble virtuel : la sortie « Vers » revient à BlackHole 2ch (sinon ta voix traduite n'arrive pas dans Discord).</sys:String>
 
     <sys:String x:Key="Main.Title">Polyglotte</sys:String>
     <sys:String x:Key="Main.Closing">Polyglotte — fermeture…</sys:String>
@@ -92,6 +94,9 @@
     <sys:String x:Key="Main.To">Vers :</sys:String>
     <sys:String x:Key="Main.CableTip">Sortie lue par Discord (CABLE Input)</sys:String>
     <sys:String x:Key="Main.CableTip.Mac">Sortie lue par Discord (BlackHole 2ch)</sys:String>
+    <sys:String x:Key="Main.NoCable">VB-CABLE n'est pas installé : ta voix traduite ne peut pas aller dans Discord (⚙ › Relancer l'assistant).</sys:String>
+    <sys:String x:Key="Main.NoCable.Mac">BlackHole n'est pas installé : ta voix traduite ne peut pas aller dans Discord (⚙ › Relancer l'assistant).</sys:String>
+    <sys:String x:Key="Main.SameLanguageWarning">Ta voix sera retraduite dans ta propre langue : choisis une autre langue cible avec le badge ci-dessus.</sys:String>
     <sys:String x:Key="Main.TargetLanguage">Langue cible :</sys:String>
     <sys:String x:Key="Main.LastSentence">Dernière phrase :</sys:String>
     <sys:String x:Key="Main.Quoted">« {0} »</sys:String>
@@ -162,7 +167,7 @@
     <sys:String x:Key="Wizard.ApiKey.Title">Clé API Gemini</sys:String>
     <sys:String x:Key="Wizard.Cable.Title">VB-CABLE (micro virtuel pour Discord)</sys:String>
     <sys:String x:Key="Wizard.Cable.Title.Mac">BlackHole (micro virtuel pour Discord)</sys:String>
-    <sys:String x:Key="Wizard.Devices.Title">Micro et casque</sys:String>
+    <sys:String x:Key="Wizard.Devices.Title">Micro, casque et langues</sys:String>
     <sys:String x:Key="Wizard.Test.Title">Essai</sys:String>
     <sys:String x:Key="Wizard.Discord.Title">Réglage de Discord</sys:String>
     <sys:String x:Key="Wizard.Cable.Intro">Polyglotte envoie ta voix traduite dans « CABLE Input » ; Discord l'entend comme un micro nommé « CABLE Output ». Ce câble virtuel gratuit est fourni par VB-Audio.</sys:String>
@@ -200,6 +205,9 @@
     <sys:String x:Key="Wizard.Devices.Intro">Choisis le micro dans lequel tu parles et le casque où tu veux entendre les sons de Polyglotte (et la voix doublée). Parle : la barre doit bouger.</sys:String>
     <sys:String x:Key="Wizard.Devices.Headset">Casque :</sys:String>
     <sys:String x:Key="Wizard.Devices.Hint">Le câble virtuel n'est jamais proposé ici : ni ta voix brute ni les sons ne partent dans Discord.</sys:String>
+    <sys:String x:Key="Wizard.Devices.Languages">Ta voix est traduite de ta langue vers la langue cible (celle des autres joueurs) ; ce qu'ils disent est traduit vers ta langue.</sys:String>
+    <sys:String x:Key="Wizard.Devices.SourceLanguage">Ma langue</sys:String>
+    <sys:String x:Key="Wizard.Devices.OutboundTarget">Traduire en</sys:String>
     <sys:String x:Key="Wizard.Test.Intro">Clique sur « Démarrer l'essai » puis dis une phrase : sa traduction est jouée dans ton casque (rien n'est envoyé à Discord). L'essai utilise Gemini et coûte quelques centimes au plus.</sys:String>
     <sys:String x:Key="Wizard.Test.Start">Démarrer l'essai</sys:String>
     <sys:String x:Key="Wizard.Test.Stop">Arrêter</sys:String>
@@ -216,6 +224,7 @@
     <sys:String x:Key="Wizard.Discord.Settings">Dans Discord → Paramètres → Voix et vidéo : Périphérique d'entrée = CABLE Output, Mode de saisie = Détection de la voix.</sys:String>
     <sys:String x:Key="Wizard.Discord.Settings.Mac">Dans Discord → Paramètres → Voix et vidéo : Périphérique d'entrée = BlackHole 2ch, Mode de saisie = Détection de la voix.</sys:String>
     <sys:String x:Key="Wizard.Discord.Output">Garde ton casque comme périphérique de sortie de Discord : Polyglotte écoute Discord directement pour traduire les autres.</sys:String>
+    <sys:String x:Key="Wizard.Discord.Quality">Pour que le début et la fin de ta voix traduite ne soient pas coupés, toujours dans Voix et vidéo : désactive « Déterminer automatiquement la sensibilité d'entrée » et règle un seuil bas ; désactive aussi la suppression du bruit (Krisp), l'annulation de l'écho et le contrôle automatique du gain.</sys:String>
     <sys:String x:Key="Wizard.Discord.Hotkeys">Raccourcis : {0} coupe ta voix (Muet) ou la rétablit, {1} bascule entre Traduire et Direct. Modifiables dans les paramètres (⚙).</sys:String>
     <sys:String x:Key="Wizard.Discord.Hotkeys.Mac">Raccourcis : {0} coupe ta voix (Muet) ou la rétablit, {1} bascule entre Traduire et Direct (Alt = touche Option). Modifiables dans les paramètres (⚙).</sys:String>
     <sys:String x:Key="Wizard.Discord.Consent">Préviens ta guilde que tu utilises une traduction vocale.</sys:String>
@@ -230,6 +239,9 @@
     <sys:String x:Key="Settings.OutboundTarget">Langue cible :</sys:String>
     <sys:String x:Key="Settings.InboundEnabled">Traduire ce que disent les autres (Discord)</sys:String>
     <sys:String x:Key="Settings.InboundTarget">Langue cible :</sys:String>
+    <sys:String x:Key="Settings.SourceLanguage">Ma langue :</sys:String>
+    <sys:String x:Key="Settings.SourceLanguageHint">La langue que tu parles. Ce que disent les autres est traduit vers elle par défaut.</sys:String>
+    <sys:String x:Key="Settings.SameLanguageWarning">⚠ Ta voix sera retraduite dans ta propre langue : choisis une autre langue cible.</sys:String>
     <sys:String x:Key="Settings.Section.Devices">Périphériques</sys:String>
     <sys:String x:Key="Settings.Section.Gates">Portes de bruit</sys:String>
     <sys:String x:Key="Settings.GateHint">En dessous du seuil, rien n'est envoyé à Gemini (pas de coût). Règle-le juste au-dessus du niveau affiché quand personne ne parle.</sys:String>

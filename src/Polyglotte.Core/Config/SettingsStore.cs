@@ -80,6 +80,7 @@ public sealed class SettingsStore(string path)
         return s with
         {
             UiLanguage = Localization.UiLanguages.Normalize(s.UiLanguage),
+            SourceLanguage = string.IsNullOrWhiteSpace(s.SourceLanguage) ? d.SourceLanguage : s.SourceLanguage,
             OutboundTarget = s.OutboundTarget ?? d.OutboundTarget,
             InboundTarget = s.InboundTarget ?? d.InboundTarget,
             HotkeyMute = s.HotkeyMute ?? d.HotkeyMute,

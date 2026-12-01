@@ -46,7 +46,7 @@ internal sealed class InboundPipeline : IDisposable
             _dubBuffer = new LatencyCappedWaveProvider(BusFormat, PlaybackBuffers.Dub);
             Drops = [("doublage", new DropMonitor(_dubBuffer))];
             _dubUpsample = new PcmConverter(new PcmFormat(AudioConstants.OutputSampleRate, 1, PcmEncoding.Int16), AudioConstants.BusSampleRate);
-            Dub = new DeviceSlot("Casque (doublage)", "Device.HeadsetMissing", "Device.HeadsetInaccessible", d => DeviceChoice.Headset(settings, d), OpenDub, onDeviceLost);
+            Dub = new DeviceSlot("Casque (doublage)", "Device.HeadsetMissing", "Device.HeadsetInaccessible", d => DeviceChoice.Headset(settings, d, DeviceChoice.HeadsetDefaults(platform.Devices)), OpenDub, onDeviceLost);
             _lane.AudioReceived += OnTranslatedAudio;
         }
     }

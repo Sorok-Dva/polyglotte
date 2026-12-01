@@ -317,7 +317,7 @@ public sealed class Engine : IAsyncDisposable
             }
 
             // Casque des sons : relu à chaque son, donc un casque rallumé resservira sans réouverture.
-            var headset = DeviceChoice.Headset(_settings, devices);
+            var headset = DeviceChoice.Headset(_settings, devices, DeviceChoice.HeadsetDefaults(_catalog));
             if (!_headsetChecked || headset?.Id != _headsetId)
             {
                 if (headset is null) Log.Warn("Casque introuvable : sons désactivés");

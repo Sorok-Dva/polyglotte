@@ -8,6 +8,13 @@ public sealed record AppSettings
     /// <summary>Langue de l'interface (« fr » ou « en »).</summary>
     public string UiLanguage { get; init; } = Localization.UiLanguages.French;
 
+    /// <summary>
+    /// Langue que je parle (« Ma langue »). Affichage seulement : badge « FR → EN », avertissement si la cible de ma
+    /// voix est ma propre langue ; la cible des autres la suit par défaut (<see cref="LanguagePairs.WithSourceLanguage"/>).
+    /// L'API détecte la langue parlée d'elle-même.
+    /// </summary>
+    public string SourceLanguage { get; init; } = "fr";
+
     public string OutboundTarget { get; init; } = "en";
     public string InboundTarget { get; init; } = "fr";
 

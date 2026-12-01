@@ -184,4 +184,96 @@ public class DeviceResolverTests
         Assert.False(DeviceResolver.IsVirtualCable(AggregateWithUnknownContent));
         Assert.False(DeviceResolver.IsVirtualCable(AggregateWithUnknownNestedContent));
     }
+
+    // ---- Casque par défaut (aucun choix enregistré) ---------------------------------------------
+
+    private static readonly AudioDeviceInfo UsbHeadset = new("headset", "Headphones (USB Headset)", false);
+    private static readonly AudioDeviceInfo MixerSystem = new("mixer", "System (USB Mixer)", false);
+    private static readonly AudioDeviceInfo CableIn = new("cable", "CABLE Input (VB-Audio Virtual Cable)", false);
+    private static readonly AudioDeviceInfo[] Outputs = [MixerSystem, CableIn, UsbHeadset, new("mic", "Microphone (USB Headset)", true)];
+
+    [Fact]
+    public void DefaultHeadset_PrefersTheFirstSystemDefault_TheCommunicationsDeviceOnWindows()
+    {
+        // Windows : [communications, multimédia]. Ici le casque est le périphérique de communication.
+        Assert.Equal("headset", DeviceResolver.DefaultHeadset(Outputs, [UsbHeadset, MixerSystem])?.Id);
+        Assert.Equal("mixer", DeviceResolver.DefaultHeadset(Outputs, [MixerSystem, UsbHeadset])?.Id);
+    }
+
+    [Fact]
+    public void DefaultHeadset_SkipsADefaultThatIsTheCable()
+    {
+        Assert.Equal("mixer", DeviceResolver.DefaultHeadset(Outputs, [CableIn, MixerSystem])?.Id);
+        Assert.Equal("headset", DeviceResolver.DefaultHeadset(Outputs, [null, UsbHeadset])?.Id);
+    }
+
+    [Fact]
+    public void DefaultHeadset_WithoutUsableDefault_TakesTheFirstOutputThatIsNotACable()
+    {
+        Assert.Equal("headset", DeviceResolver.DefaultHeadset([CableIn, UsbHeadset], [CableIn, null])?.Id);
+        Assert.Equal("headset", DeviceResolver.DefaultHeadset([CableIn, UsbHeadset], [])?.Id);
+        Assert.Null(DeviceResolver.DefaultHeadset([CableIn, Outputs[3]], [CableIn]));
+    }
+
+    [Fact]
+    public void DefaultHeadset_IgnoresDefaultsAbsentFromTheListAndUnsafeAggregates()
+    {
+        // Un défaut que la liste ne contient pas (inactif, autre sens) n'est pas retenu.
+        Assert.Equal("mixer", DeviceResolver.DefaultHeadset([MixerSystem], [UsbHeadset])?.Id);
+        Assert.Null(DeviceResolver.DefaultHeadset([MultiOutputWithBlackHole, AggregateWithUnknownContent], [MultiOutputWithBlackHole]));
+        // macOS : la sortie par défaut, si ce n'est pas le câble.
+        Assert.Equal("BuiltInSpeakerDevice", DeviceResolver.DefaultHeadset(MacDevices, [MacDevices[4]])?.Id);
+    }
+
+    // ---- Sortie « Vers » : seulement le câble virtuel -------------------------------------------
+
+    [Fact]
+    public void IsCableOutput_OnlyVirtualCableRenderDevices()
+    {
+        Assert.True(DeviceResolver.IsCableOutput(CableIn));
+        Assert.True(DeviceResolver.IsCableOutput(new("c16", "CABLE In 16 Ch (VB-Audio Virtual Cable)", false)));
+        Assert.True(DeviceResolver.IsCableOutput(MacDevices[4]));
+        Assert.True(DeviceResolver.IsCableOutput(MultiOutputWithBlackHole));
+        Assert.False(DeviceResolver.IsCableOutput(UsbHeadset));
+        Assert.False(DeviceResolver.IsCableOutput(MixerSystem));
+        Assert.False(DeviceResolver.IsCableOutput(new("co", "CABLE Output (VB-Audio Virtual Cable)", true)));
+    }
+
+    [Fact]
+    public void ChooseCable_SavedCable_IsKept()
+    {
+        var choice = DeviceResolver.ChooseCable("cable", "CABLE Input (VB-Audio Virtual Cable)", Outputs);
+        Assert.Equal("cable", choice.Device?.Id);
+        Assert.False(choice.SavedIsNotCable);
+    }
+
+    [Fact]
+    public void ChooseCable_NothingSaved_FindsTheCable()
+    {
+        var choice = DeviceResolver.ChooseCable(null, null, Outputs);
+        Assert.Equal("cable", choice.Device?.Id);
+        Assert.False(choice.SavedIsNotCable);
+    }
+
+    [Fact]
+    public void ChooseCable_SavedHeadset_IsIgnoredForTheCable()
+    {
+        var present = DeviceResolver.ChooseCable("headset", "Headphones (USB Headset)", Outputs);
+        Assert.Equal("cable", present.Device?.Id);
+        Assert.True(present.SavedIsNotCable);
+
+        // Absent aussi : son nom suffit à savoir que ce n'est pas un câble.
+        var absent = DeviceResolver.ChooseCable("gone", "Headphones (USB Headset)", [CableIn]);
+        Assert.Equal("cable", absent.Device?.Id);
+        Assert.True(absent.SavedIsNotCable);
+    }
+
+    [Fact]
+    public void ChooseCable_SavedCableAbsent_StaysMissing()
+    {
+        // Un câble choisi et débranché n'est jamais remplacé en silence (comme les autres rôles).
+        var choice = DeviceResolver.ChooseCable("old", "CABLE Input (VB-Audio Virtual Cable)", [UsbHeadset, new("c16", "CABLE In 16 Ch (VB-Audio Virtual Cable)", false)]);
+        Assert.Null(choice.Device);
+        Assert.False(choice.SavedIsNotCable);
+    }
 }

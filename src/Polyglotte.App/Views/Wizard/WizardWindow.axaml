@@ -14,6 +14,9 @@
         <DataTemplate x:Key="DeviceName" x:DataType="p:AudioDeviceInfo">
             <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
         </DataTemplate>
+        <DataTemplate x:Key="LanguageName" x:DataType="vm:LanguageOption">
+            <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
     </Window.Resources>
 
     <DockPanel>
@@ -147,6 +150,19 @@
                                   SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedHeadsetId, Mode=TwoWay}" />
                     </Grid>
                     <TextBlock Classes="hint" Text="{DynamicResource Wizard.Devices.Hint}" />
+                    <TextBlock Classes="p" Margin="0,6,0,0" Text="{DynamicResource Wizard.Devices.Languages}" />
+                    <Grid ColumnDefinitions="80,*">
+                        <TextBlock Classes="label" Text="{DynamicResource Wizard.Devices.SourceLanguage}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageName}"
+                                  SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding SourceLanguage, Mode=TwoWay}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="80,*">
+                        <TextBlock Classes="label" Text="{DynamicResource Wizard.Devices.OutboundTarget}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageName}"
+                                  SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding OutboundTarget, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Classes="warn" TextWrapping="Wrap" Text="{DynamicResource Settings.SameLanguageWarning}"
+                               IsVisible="{Binding TranslatesIntoOwnLanguage}" />
                 </StackPanel>
 
                 <!-- 4. Essai -->
@@ -180,6 +196,7 @@
                 <StackPanel Spacing="10" IsVisible="{Binding IsDiscordStep}">
                     <TextBlock Classes="p" Text="{DynamicResource Wizard.Discord.Settings}" />
                     <TextBlock Classes="p" Text="{DynamicResource Wizard.Discord.Output}" />
+                    <TextBlock Classes="p" Text="{DynamicResource Wizard.Discord.Quality}" />
                     <TextBlock Classes="p" Text="{Binding HotkeysText}" />
                     <Border Classes="banner">
                         <TextBlock FontWeight="SemiBold" Text="{DynamicResource Wizard.Discord.Consent}" />

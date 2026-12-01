@@ -21,6 +21,10 @@
         <DataTemplate x:Key="LanguagePair" x:DataType="vm:LanguageOption">
             <TextBlock Text="{Binding Pair}" />
         </DataTemplate>
+        <!-- Badge de « Ma voix » : « FR → EN » (ma langue → cible), lu sur la fenêtre -->
+        <DataTemplate x:Key="OutboundPair" x:DataType="vm:LanguageOption">
+            <TextBlock Text="{Binding $parent[Window].((vm:MainViewModel)DataContext).OutboundPair}" />
+        </DataTemplate>
     </Window.Resources>
 
     <StackPanel>
@@ -101,7 +105,7 @@
                             <TextBlock Classes="cardTitle" Text="{DynamicResource Main.Card.MyVoice}" />
                             <ComboBox Classes="pair" ItemsSource="{Binding Languages}"
                                       SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding OutboundTarget, Mode=TwoWay}"
-                                      ItemTemplate="{StaticResource LanguageName}" SelectionBoxItemTemplate="{StaticResource LanguagePair}"
+                                      ItemTemplate="{StaticResource LanguageName}" SelectionBoxItemTemplate="{StaticResource OutboundPair}"
                                       ToolTip.Tip="{DynamicResource Main.TargetLanguage}" />
                         </StackPanel>
                     </DockPanel>
@@ -110,12 +114,21 @@
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Mics}" ItemTemplate="{StaticResource DeviceName}"
                                   SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedMicId, Mode=TwoWay}" />
                     </Grid>
+                    <!-- Ma voix « traduite » dans ma propre langue : réglage presque toujours erroné -->
+                    <Border Classes="banner" IsVisible="{Binding TranslatesIntoOwnLanguage}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,10,0" VerticalAlignment="Top" />
+                            <TextBlock FontSize="12" Text="{DynamicResource Main.SameLanguageWarning}" />
+                        </DockPanel>
+                    </Border>
                     <c:LevelBar Value="{Binding MicLevel}" Gate="{Binding MicGate}" ToolTip.Tip="{DynamicResource Main.MicLevelTip}" />
                     <Grid ColumnDefinitions="64,*">
                         <TextBlock Classes="label" Text="{DynamicResource Main.Field.To}" />
                         <ComboBox Grid.Column="1" ItemsSource="{Binding Outputs}" ItemTemplate="{StaticResource DeviceName}"
                                   SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedCableId, Mode=TwoWay}"
-                                  ToolTip.Tip="{DynamicResource Main.CableTip}" />
+                                  ToolTip.Tip="{DynamicResource Main.CableTip}" IsVisible="{Binding !NoCableOutput}" />
+                        <TextBlock Grid.Column="1" Classes="error" FontSize="12" Text="{DynamicResource Main.NoCable}"
+                                   IsVisible="{Binding NoCableOutput}" />
                     </Grid>
                     <Border Classes="last">
                         <StackPanel Spacing="3">
