@@ -7,39 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-
-- **Function keys alone as hotkeys**: F1–F24 can be bound without a modifier (handy for F13–F24 macro keys). On macOS,
-  F21–F24 are rejected (no native key code).
-
-### Fixed
-
-- **No more alarming "unexpected error in the background" dialog** when a setting is toggled while a connection is
-  being opened: abandoned connection tasks are now always observed, and stray background exceptions are only logged.
-- **The end of a sentence is no longer held back until you speak again**, and very short phrases ("ok, that works",
-  "yes") are translated at all: after each utterance Polyglotte streams 2 s of digital silence (the "speech tail",
-  both directions), because the streaming interpreter keeps the last words until it receives audio after them.
-  Measured with the new `tools/LatencyBench`; costs about $0.0012 per utterance and direction. The "last sentence
-  sent" line also stays open during the tail.
-- The **"To" picker** only lists the virtual cable (VB-CABLE / BlackHole); a headset saved there by mistake is ignored
-  with a warning, and a missing cable is shown in place of the list.
-- **Default headset**: without a saved choice, Polyglotte now takes the Windows default *communications* device, then
-  the default device (never the cable), instead of the first default it found.
-- Scrolling over a closed list (main window, settings, wizard) no longer changes a target language or a device:
-  the page scrolls instead.
-
-### Added
-
-- **"About" window** shown once at first launch (and any time via the new ⓘ button in the header): credits, project
-  links, how to contribute, the Discord community and donation shortcuts (GitHub Sponsors, Buy Me a Coffee, PayPal).
-  Only a fixed list of https project links can be opened.
-- **"My language"** setting (wizard and settings, default French): the "My voice" badge shows the pair ("FR → EN"),
-  the others' target language follows it by default, and an amber warning appears when your voice would be
-  "translated" into your own language. When the two targets are swapped (my voice → my language, the others → another), a one-click
-  "Fix: FR → EN / → FR" button puts them back.
-- Discord tips (README, wizard): Voice Activity without automatic sensitivity, and Noise Suppression (Krisp), Echo
-  Cancellation and Automatic Gain Control off, so the translated voice is not clipped.
-
 ## [0.1.0] - 2026-12-01
 
 First public release, for Windows 11 (x64) and macOS 14.2 or later (Apple Silicon).
@@ -76,6 +43,35 @@ First public release, for Windows 11 (x64) and macOS 14.2 or later (Apple Silico
 - **Packages**: a single self-contained `Polyglotte.exe` for Windows, and an ad-hoc signed `Polyglotte.app` for macOS.
 - `--version` and `--selftest` command-line options (the self-test checks devices, sounds, microphone and Discord
   capture without calling the API).
+- **Function keys alone as hotkeys**: F1–F24 can be bound without a modifier (handy for F13–F24 macro keys). On macOS,
+  F21–F24 are rejected (no native key code).
+
+
+- **"About" window** shown once at first launch (and any time via the new ⓘ button in the header): credits, project
+  links, how to contribute, the Discord community and donation shortcuts (GitHub Sponsors, Buy Me a Coffee, PayPal).
+  Only a fixed list of https project links can be opened.
+- **"My language"** setting (wizard and settings, default French): the "My voice" badge shows the pair ("FR → EN"),
+  the others' target language follows it by default, and an amber warning appears when your voice would be
+  "translated" into your own language. When the two targets are swapped (my voice → my language, the others → another), a one-click
+  "Fix: FR → EN / → FR" button puts them back.
+- Discord tips (README, wizard): Voice Activity without automatic sensitivity, and Noise Suppression (Krisp), Echo
+  Cancellation and Automatic Gain Control off, so the translated voice is not clipped.
+
+### Fixed during pre-release testing
+
+- **No more alarming "unexpected error in the background" dialog** when a setting is toggled while a connection is
+  being opened: abandoned connection tasks are now always observed, and stray background exceptions are only logged.
+- **The end of a sentence is no longer held back until you speak again**, and very short phrases ("ok, that works",
+  "yes") are translated at all: after each utterance Polyglotte streams 2 s of digital silence (the "speech tail",
+  both directions), because the streaming interpreter keeps the last words until it receives audio after them.
+  Measured with the new `tools/LatencyBench`; costs about $0.0012 per utterance and direction. The "last sentence
+  sent" line also stays open during the tail.
+- The **"To" picker** only lists the virtual cable (VB-CABLE / BlackHole); a headset saved there by mistake is ignored
+  with a warning, and a missing cable is shown in place of the list.
+- **Default headset**: without a saved choice, Polyglotte now takes the Windows default *communications* device, then
+  the default device (never the cable), instead of the first default it found.
+- Scrolling over a closed list (main window, settings, wizard) no longer changes a target language or a device:
+  the page scrolls instead.
 
 ### Security
 
