@@ -80,12 +80,17 @@ public sealed class LatencyCappedWaveProvider : IWaveProvider
         lock (_lock) { _head = 0; _count = 0; }
     }
 
-    /// <summary>Renvoie toujours exactement <paramref name="count"/> octets (silence si le tampon est vide).</summary>
+    /// <summary>
+    /// Renvoie toujours exactement <paramref name="count"/> octets (silence si le tampon est vide). Seuls des blocs
+    /// entiers sont retirés du tampon : si <paramref name="count"/> n'est pas un multiple de l'alignement, la fin est du
+    /// silence, pour que le tampon reste aligné sur les échantillons.
+    /// </summary>
     public int Read(byte[] buffer, int offset, int count)
     {
         lock (_lock)
         {
             var n = Math.Min(count, _count);
+            n -= n % _blockAlign;
             var first = Math.Min(n, _capacity - _head);
             Buffer.BlockCopy(_ring, _head, buffer, offset, first);
             if (first < n) Buffer.BlockCopy(_ring, 0, buffer, offset + first, n - first);
