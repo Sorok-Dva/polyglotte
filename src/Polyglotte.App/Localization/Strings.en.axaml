@@ -46,7 +46,6 @@
 
     <sys:String x:Key="Error.StartFailed">Polyglotte could not start:</sys:String>
     <sys:String x:Key="Error.Unexpected">An unexpected error occurred:</sys:String>
-    <sys:String x:Key="Error.Background">An unexpected error occurred in the background:</sys:String>
     <sys:String x:Key="Error.Fatal">Fatal error: Polyglotte must stop.</sys:String>
     <sys:String x:Key="Error.Unknown">unknown error</sys:String>
     <sys:String x:Key="Error.SeeLog">Details are in the log:</sys:String>
