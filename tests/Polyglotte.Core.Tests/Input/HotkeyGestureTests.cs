@@ -5,6 +5,10 @@ namespace Polyglotte.Core.Tests.Input;
 public class HotkeyGestureTests
 {
     [Theory]
+    [InlineData("F16", HotkeyModifiers.None, "F16")]
+    [InlineData("f1", HotkeyModifiers.None, "F1")]
+    [InlineData("F24", HotkeyModifiers.None, "F24")]
+    [InlineData("Ctrl+F16", HotkeyModifiers.Control, "F16")]
     [InlineData("Ctrl+Alt+M", HotkeyModifiers.Control | HotkeyModifiers.Alt, "M")]
     [InlineData("ctrl+alt+d", HotkeyModifiers.Control | HotkeyModifiers.Alt, "D")]
     [InlineData(" Control + Shift + F5 ", HotkeyModifiers.Control | HotkeyModifiers.Shift, "F5")]
@@ -36,6 +40,9 @@ public class HotkeyGestureTests
     [InlineData("Shift+M")]      // touche de caractère avec Maj seule : bloquerait la saisie du « M »
     [InlineData("Shift+5")]
     [InlineData("Shift+Space")]
+    [InlineData("Space")]
+    [InlineData("Escape")]
+    [InlineData("F25")]
     public void TryParse_RejectsInvalidGestures(string? text) => Assert.False(HotkeyGesture.TryParse(text, out _));
 
     [Theory]
@@ -86,17 +93,21 @@ public class HotkeyGestureTests
     [Theory]
     [InlineData(HotkeyModifiers.Control | HotkeyModifiers.Alt, "M", "Ctrl+Alt+M")]
     [InlineData(HotkeyModifiers.None, "M", "M")] // refusé ensuite par TryParse : l'erreur s'affiche
+    [InlineData(HotkeyModifiers.None, "F16", "F16")]
     [InlineData(HotkeyModifiers.Shift, "F3", "Shift+F3")]
     public void Format_BuildsGestureText(HotkeyModifiers modifiers, string key, string expected) =>
         Assert.Equal(expected, HotkeyGesture.Format(modifiers, key));
 
     [Theory]
+    [InlineData("F13", 0x7C)]
+    [InlineData("F16", 0x7F)]
+    [InlineData("F20", 0x83)]
+    [InlineData("F24", 0x87)]
     [InlineData("M", 0x4D)]
     [InlineData("A", 0x41)]
     [InlineData("0", 0x30)]
     [InlineData("9", 0x39)]
     [InlineData("F1", 0x70)]
-    [InlineData("F24", 0x87)]
     [InlineData("NumPad0", 0x60)]
     [InlineData("NumPad9", 0x69)]
     [InlineData("Space", 0x20)]

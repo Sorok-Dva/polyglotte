@@ -263,9 +263,9 @@
     <sys:String x:Key="Settings.HotkeyMute">Muet / mode précédent :</sys:String>
     <sys:String x:Key="Settings.HotkeyDirect">Traduire / Direct :</sys:String>
     <sys:String x:Key="Settings.HotkeyCaptureTip">Clique ici puis appuie sur la combinaison voulue</sys:String>
-    <sys:String x:Key="Settings.HotkeyHint">Clique dans un champ puis appuie sur la combinaison (ex. Ctrl+Alt+M). Un raccourci déjà pris par une autre application est signalé dans la fenêtre principale.</sys:String>
-    <sys:String x:Key="Settings.Hotkey.Invalid">Raccourci invalide : « {0} » (il faut Ctrl, Alt, Maj ou Windows, plus une touche).</sys:String>
-    <sys:String x:Key="Settings.Hotkey.Invalid.Mac">Raccourci invalide : « {0} » (il faut Ctrl, Alt (Option), Maj ou Win (Cmd), plus une touche).</sys:String>
+    <sys:String x:Key="Settings.HotkeyHint">Clique dans un champ puis appuie sur la combinaison (ex. Ctrl+Alt+M, ou une touche F1–F24 seule). Un raccourci déjà pris par une autre application est signalé dans la fenêtre principale.</sys:String>
+    <sys:String x:Key="Settings.Hotkey.Invalid">Raccourci invalide : « {0} » (il faut Ctrl, Alt, Maj ou Windows, plus une touche, ou une touche F seule (F1–F24)).</sys:String>
+    <sys:String x:Key="Settings.Hotkey.Invalid.Mac">Raccourci invalide : « {0} » (il faut Ctrl, Alt (Option), Maj ou Win (Cmd), plus une touche, ou une touche F seule (F1–F24)).</sys:String>
     <sys:String x:Key="Settings.Hotkey.Same">Les deux raccourcis sont identiques.</sys:String>
     <sys:String x:Key="Settings.Section.Glossary">Glossaire</sys:String>
     <sys:String x:Key="Settings.GlossaryHint">Noms propres et termes de jeu à garder tels quels (boss, lieux, classes…), séparés par des virgules.</sys:String>

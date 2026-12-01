@@ -86,13 +86,17 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public string MicLevelText => LevelText(_main.MicDbfs);
     public string DiscordLevelText => LevelText(_main.DiscordDbfs);
 
+    /// <summary>Geste valide, et réalisable sur ce système (macOS n'a pas de code de touche pour F21–F24).</summary>
+    private static bool IsValidHere(string text, out HotkeyGesture gesture) =>
+        HotkeyGesture.TryParse(text, out gesture) && (!OperatingSystem.IsMacOS() || MacHotkeys.KeyCode(gesture.Key) is not null);
+
     /// <summary>Problème des raccourcis saisis, ou null s'ils sont valides.</summary>
     public string? HotkeyError
     {
         get
         {
-            if (!HotkeyGesture.TryParse(HotkeyMute, out var mute)) return Loc.Format("Settings.Hotkey.Invalid", HotkeyMute);
-            if (!HotkeyGesture.TryParse(HotkeyDirect, out var direct)) return Loc.Format("Settings.Hotkey.Invalid", HotkeyDirect);
+            if (!IsValidHere(HotkeyMute, out var mute)) return Loc.Format("Settings.Hotkey.Invalid", HotkeyMute);
+            if (!IsValidHere(HotkeyDirect, out var direct)) return Loc.Format("Settings.Hotkey.Invalid", HotkeyDirect);
             return mute == direct ? Loc.Get("Settings.Hotkey.Same") : null;
         }
     }
