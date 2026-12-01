@@ -45,7 +45,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: ./scripts/changelog-notes.sh "$VERSION" > release-notes.md && cat release-notes.md
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: release-notes.md
@@ -82,7 +82,7 @@ jobs:
             throw "Expected 'Polyglotte $env:VERSION'"
           }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Polyglotte-win-x64
           path: dist/Polyglotte-win-x64.zip
@@ -120,7 +120,7 @@ jobs:
           [ "$out" = "Polyglotte $VERSION" ] || { echo "Expected 'Polyglotte $VERSION'" >&2; exit 1; }
           codesign --verify --deep --strict dist/Polyglotte.app
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Polyglotte-macos-arm64
           path: dist/Polyglotte-macos-arm64.zip
