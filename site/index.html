@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title data-i18n="meta.title">Polyglotte: real-time voice translation for Discord</title>
+<meta name="description" data-i18n-attr="content:meta.description" content="Speak your language on Discord, your team hears you in theirs, in your own voice. Free, open-source app for Windows and macOS, powered by Gemini Live Translate.">
+<meta name="theme-color" content="#0B0D12">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://sorok-dva.github.io/polyglotte/">
+<link rel="alternate" hreflang="en" href="https://sorok-dva.github.io/polyglotte/?lang=en">
+<link rel="alternate" hreflang="fr" href="https://sorok-dva.github.io/polyglotte/?lang=fr">
+<link rel="alternate" hreflang="x-default" href="https://sorok-dva.github.io/polyglotte/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Polyglotte">
+<meta property="og:title" content="Polyglotte: real-time voice translation for Discord">
+<meta property="og:description" content="Speak your language on Discord, your team hears you in theirs, in your own voice. Free and open source, for Windows and macOS.">
+<meta property="og:url" content="https://sorok-dva.github.io/polyglotte/">
+<meta property="og:image" content="https://sorok-dva.github.io/polyglotte/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Polyglotte logo and its subtitles window translating teammates' speech">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Polyglotte: real-time voice translation for Discord">
+<meta name="twitter:description" content="Speak your language on Discord, your team hears you in theirs, in your own voice. Free and open source, for Windows and macOS.">
+<meta name="twitter:image" content="https://sorok-dva.github.io/polyglotte/assets/img/og-card.png">
+
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/i18n-fr.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="Polyglotte, back to top" data-i18n-attr="aria-label:nav.home">
+      <img src="assets/img/polyglotte.svg" alt="" width="28" height="28">
+      <span>Polyglotte</span>
+    </a>
+    <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:nav.label">
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#install" data-i18n="nav.install">Install</a>
+      <a href="#cost" data-i18n="nav.cost">Cost and privacy</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      <a href="#support" data-i18n="nav.support">Support</a>
+    </nav>
+    <div class="top-tools">
+      <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:nav.lang">
+        <button type="button" data-lang="fr" aria-pressed="false" lang="fr">FR</button>
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">EN</button>
+      </div>
+      <a class="icon-link" href="https://github.com/Sorok-Dva/polyglotte" aria-label="Polyglotte on GitHub" data-i18n-attr="aria-label:nav.github">
+        <svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="hero-name"><img src="assets/img/polyglotte.svg" alt="" width="44" height="44"><span>Polyglotte</span></p>
+      <h1 id="hero-title" data-i18n="hero.title">Speak your language on Discord, your team hears you in theirs, in your own voice.</h1>
+      <p class="hero-orig" aria-hidden="true"><span class="badge" data-i18n="hero.origBadge">FR</span><span data-i18n="hero.orig">Parle ta langue sur Discord : ton équipe t'entend dans la sienne, avec ta propre voix.</span></p>
+      <p class="hero-lead" data-i18n="hero.lead">A free, open-source app for Windows and macOS. It interprets your voice live with Google's Gemini Live Translate and hands it to Discord as your microphone. What your teammates say comes back to you as subtitles, or dubbed in your headset.</p>
+
+      <div class="get" id="download" data-os="both">
+        <div class="get-buttons">
+          <a class="dl" id="dl-win" href="https://github.com/Sorok-Dva/polyglotte/releases/latest">
+            <svg class="dl-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="dl-text"><span class="dl-label" data-i18n="dl.win">Download for Windows</span><span class="dl-meta" data-i18n="dl.winMeta">Windows 11, x64, zip</span></span>
+          </a>
+          <a class="dl" id="dl-mac" href="https://github.com/Sorok-Dva/polyglotte/releases/latest">
+            <svg class="dl-ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="dl-text"><span class="dl-label" data-i18n="dl.mac">Download for macOS</span><span class="dl-meta" data-i18n="dl.macMeta">macOS 14.2+, Apple Silicon, zip</span></span>
+          </a>
+        </div>
+        <p class="get-links">
+          <a href="https://github.com/Sorok-Dva/polyglotte" class="ghlink">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            <span data-i18n="dl.github">View the source on GitHub</span></a>
+          <a href="#install" data-i18n="dl.howto">Installation guide</a>
+        </p>
+        <dl class="stats">
+          <div class="stat">
+            <dt data-i18n="stats.version">Latest version</dt>
+            <dd><a id="stat-version" href="https://github.com/Sorok-Dva/polyglotte/releases/latest">—</a><span id="stat-date" class="stat-sub"></span></dd>
+          </div>
+          <div class="stat">
+            <dt data-i18n="stats.downloads">Downloads, all versions</dt>
+            <dd><span id="stat-downloads" class="count">—</span><span id="stat-split" class="stat-sub"></span></dd>
+          </div>
+        </dl>
+        <p class="get-note" data-i18n="dl.note">You also need your own Gemini API key and a free virtual audio cable. The guide below walks you through both.</p>
+      </div>
+    </div>
+
+    <figure class="demo" aria-labelledby="demo-cap-text">
+      <div class="demo-chip" aria-hidden="true">
+        <span class="dot dot-tr"></span>
+        <span data-i18n="demo.chipVoice">My voice</span>
+        <span class="pair" data-i18n="demo.chipPair">EN → DE</span>
+        <span class="demo-chip-mode" data-i18n="demo.chipMode">Translate</span>
+      </div>
+      <div class="win demo-win" aria-hidden="true">
+        <div class="win-bar">
+          <span class="win-title" data-i18n="demo.title">Translation</span>
+          <span class="pill" data-i18n="demo.pair">→ EN</span>
+          <span class="win-tools">
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M9.5 1.5l5 5-2 .5-2.5 2.5.5 3-1 1-3-3L3 14l-1-1 3.5-3.5-3-3 1-1 3 .5L9 3.5z" fill="currentColor"/></svg>
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M2 13 5.5 3h1L10 13M3.3 10h5.4M12 4v5M9.5 6.5h5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+            <svg viewBox="0 0 16 16" width="14" height="14"><path d="M3 3l8 8m0-5v5H6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            <svg viewBox="0 0 16 16" width="14" height="14"><rect x="5" y="5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 10V4a1 1 0 0 1 1-1h6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+          </span>
+        </div>
+        <ol class="lines" id="demo-lines">
+          <li class="line"><span class="t">00:59</span><div><p class="tx" data-i18n="demo.l1">Tank, back off, he's charging his AoE!</p><p class="orig"><span class="badge" data-i18n="demo.b1">PL</span><span data-i18n="demo.o1">Tank, cofnij się, szykuje AoE!</span></p></div></li>
+          <li class="line me"><span class="t">00:59</span><div><p class="tx" data-i18n="demo.l2">Okay, backing off, heal on me please.</p><p class="orig"><span class="badge" data-i18n="demo.b2">DE</span><span data-i18n="demo.o2">Okay, ich ziehe mich zurück, heil mich bitte.</span></p></div></li>
+          <li class="line"><span class="t">00:59</span><div><p class="tx" data-i18n="demo.l3">I'm out of mana, ten seconds.</p><p class="orig"><span class="badge" data-i18n="demo.b3">DE</span><span data-i18n="demo.o3">Ich habe kein Mana mehr, zehn Sekunden.</span></p></div></li>
+          <li class="line"><span class="t">00:59</span><div><p class="tx" data-i18n="demo.l4">Nice job everyone, on to the next boss.</p><p class="orig"><span class="badge" data-i18n="demo.b4">FR</span><span data-i18n="demo.o4">Bien joué tout le monde, on enchaîne sur le boss suivant.</span></p></div></li>
+          <li class="line live"><span class="t">00:59</span><div><p class="tx" data-i18n="demo.l5">Careful, the second pull is coming from</p><p class="orig"><span class="badge" data-i18n="demo.b5">PL</span><span data-i18n="demo.o5">Uwaga, drugi pull idzie od</span></p></div></li>
+        </ol>
+      </div>
+      <figcaption id="demo-cap" class="demo-cap">
+        <span id="demo-cap-text" data-i18n="demo.caption">The subtitles window, as it fills during a raid: each line is a teammate's speech translated into your language, with the original and its detected language underneath. Your own sentences show in violet.</span>
+        <button type="button" class="linkish" id="demo-replay" hidden data-i18n="demo.replay">Replay</button>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ HOW IT WORKS ============ -->
+<section class="sec" id="how" aria-labelledby="how-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="how-title" data-i18n="how.title">How it works</h2>
+      <p data-i18n="how.lead">Polyglotte sits between your microphone and Discord. No bot, no Discord integration, nothing for your teammates to install: two independent translation sessions run on your computer, one for each direction.</p>
+    </div>
+    <div class="sec-body">
+      <div class="flow" id="flow" data-mode="translate" data-eff="translate" data-fallback="false">
+        <div class="flow-controls" id="flow-controls" hidden>
+          <div class="seg" role="radiogroup" aria-label="Mode for your voice" data-i18n-attr="aria-label:how.modeGroup">
+            <label class="seg-opt tr"><input type="radio" name="mode" value="translate" checked><b data-i18n="mode.translate">Translate</b><small data-i18n="mode.translateSub">→ their language</small></label>
+            <label class="seg-opt di"><input type="radio" name="mode" value="direct"><b data-i18n="mode.direct">Direct</b><small class="hk-direct">Ctrl+Alt+D</small></label>
+            <label class="seg-opt mu"><input type="radio" name="mode" value="mute"><b data-i18n="mode.mute">Mute</b><small class="hk-mute">Ctrl+Alt+M</small></label>
+          </div>
+          <label class="switch"><input type="checkbox" id="flow-fail"><span class="switch-ui" aria-hidden="true"></span><span data-i18n="how.simulate">Simulate a lost connection</span></label>
+        </div>
+
+        <figure class="flow-fig">
+          <svg class="svg-defs" aria-hidden="true" focusable="false"><defs><marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#3A4252"/></marker><marker id="arw-tr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#22D37A"/></marker><marker id="arw-di" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#FFB020"/></marker><marker id="arw-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#A48BFF"/></marker></defs></svg>
+          <!-- Wide diagram -->
+          <svg class="flow-svg flow-wide" viewBox="0 0 1000 420" role="img" aria-labelledby="flow-desc">
+            <text class="lane" x="20" y="34" data-i18n="flow.laneOut">Your voice</text>
+            <!-- edges, lane 1 -->
+            <path class="e e-tr" d="M140 110 H178"/>
+            <path class="e e-tr" d="M380 110 H418"/>
+            <path class="e e-di" d="M80 138 C80 200 510 200 510 140"/>
+            <text class="e-label" x="300" y="206" text-anchor="middle" data-i18n="flow.bypass">your real voice, in Direct mode or fallback</text>
+            <path class="e e-out" d="M590 110 H628"/>
+            <path class="e e-out" d="M800 110 H838"/>
+            <!-- nodes, lane 1 -->
+            <g class="n n-mic"><rect x="20" y="82" width="120" height="56" rx="12"/><text x="80" y="115" text-anchor="middle" data-i18n="flow.mic">Microphone</text></g>
+            <g class="n n-gem n-gem1"><rect x="180" y="82" width="200" height="56" rx="12"/><text x="280" y="106" text-anchor="middle" data-i18n="flow.gemini">Gemini Live Translate</text><text class="sub" x="280" y="125" text-anchor="middle" data-i18n="flow.toTeam">into your team's language</text></g>
+            <g class="n n-switch"><rect x="420" y="82" width="170" height="56" rx="12"/><text x="505" y="106" text-anchor="middle" data-i18n="flow.switch">Mode switch</text><text class="sub sw-state" x="505" y="125" text-anchor="middle" data-i18n="flow.switchSub">Translate, Direct, Mute</text></g>
+            <g class="n n-cable"><rect x="630" y="82" width="170" height="56" rx="12"/><text x="715" y="106" text-anchor="middle" data-i18n="flow.cable">Virtual cable</text><text class="sub" x="715" y="125" text-anchor="middle" data-i18n="flow.cableSub">VB-CABLE or BlackHole</text></g>
+            <g class="n n-discord"><rect x="840" y="82" width="140" height="56" rx="12"/><text x="910" y="106" text-anchor="middle">Discord</text><text class="sub" x="910" y="125" text-anchor="middle" data-i18n="flow.asMic">as its microphone</text></g>
+
+            <text class="lane" x="20" y="262" data-i18n="flow.laneIn">Your teammates</text>
+            <!-- edges, lane 2 -->
+            <path class="e e-in" d="M230 320 H268"/>
+            <path class="e e-in" d="M470 310 C490 310 490 300 508 300"/>
+            <path class="e e-in e-opt" d="M470 330 C490 330 490 372 508 372"/>
+            <!-- nodes, lane 2 -->
+            <g class="n"><rect x="20" y="292" width="210" height="56" rx="12"/><text x="125" y="316" text-anchor="middle" data-i18n="flow.discordAudio">Discord audio</text><text class="sub" x="125" y="335" text-anchor="middle" data-i18n="flow.discordOnly">only Discord, never the game</text></g>
+            <g class="n n-gem"><rect x="270" y="292" width="200" height="56" rx="12"/><text x="370" y="316" text-anchor="middle" data-i18n="flow.gemini">Gemini Live Translate</text><text class="sub" x="370" y="335" text-anchor="middle" data-i18n="flow.toYou">into your language</text></g>
+            <g class="n n-subs"><rect x="510" y="272" width="230" height="56" rx="12"/><text x="625" y="296" text-anchor="middle" data-i18n="flow.subs">Subtitles window</text><text class="sub" x="625" y="315" text-anchor="middle" data-i18n="flow.subsSub">with the original text</text></g>
+            <g class="n n-opt"><rect x="510" y="344" width="230" height="56" rx="12"/><text x="625" y="368" text-anchor="middle" data-i18n="flow.dub">Dubbed voice</text><text class="sub" x="625" y="387" text-anchor="middle" data-i18n="flow.dubSub">in your headset, optional</text></g>
+          </svg>
+
+          <!-- Narrow diagram (phones) -->
+          <svg class="flow-svg flow-narrow" viewBox="0 0 340 830" role="img" aria-labelledby="flow-desc">
+            <text class="lane" x="10" y="24" data-i18n="flow.laneOut">Your voice</text>
+            <path class="e e-tr" d="M150 98 V124"/>
+            <path class="e e-tr" d="M150 182 V208"/>
+            <path class="e e-di" d="M260 70 C330 70 330 236 262 236"/>
+            <text class="e-label" x="326" y="160" text-anchor="middle" transform="rotate(90 326 160)" data-i18n="flow.bypassShort">Direct or fallback</text>
+            <path class="e e-out" d="M150 266 V292"/>
+            <path class="e e-out" d="M150 350 V376"/>
+            <g class="n n-mic"><rect x="40" y="42" width="220" height="56" rx="12"/><text x="150" y="75" text-anchor="middle" data-i18n="flow.mic">Microphone</text></g>
+            <g class="n n-gem n-gem1"><rect x="40" y="126" width="220" height="56" rx="12"/><text x="150" y="150" text-anchor="middle" data-i18n="flow.gemini">Gemini Live Translate</text><text class="sub" x="150" y="169" text-anchor="middle" data-i18n="flow.toTeam">into your team's language</text></g>
+            <g class="n n-switch"><rect x="40" y="210" width="220" height="56" rx="12"/><text x="150" y="234" text-anchor="middle" data-i18n="flow.switch">Mode switch</text><text class="sub sw-state" x="150" y="253" text-anchor="middle" data-i18n="flow.switchSub">Translate, Direct, Mute</text></g>
+            <g class="n n-cable"><rect x="40" y="294" width="220" height="56" rx="12"/><text x="150" y="318" text-anchor="middle" data-i18n="flow.cable">Virtual cable</text><text class="sub" x="150" y="337" text-anchor="middle" data-i18n="flow.cableSub">VB-CABLE or BlackHole</text></g>
+            <g class="n n-discord"><rect x="40" y="378" width="220" height="56" rx="12"/><text x="150" y="402" text-anchor="middle">Discord</text><text class="sub" x="150" y="421" text-anchor="middle" data-i18n="flow.asMic">as its microphone</text></g>
+
+            <text class="lane" x="10" y="492" data-i18n="flow.laneIn">Your teammates</text>
+            <path class="e e-in" d="M150 566 V592"/>
+            <path class="e e-in" d="M150 650 V676"/>
+            <path class="e e-in e-opt" d="M40 622 C0 622 0 780 38 780"/>
+            <g class="n"><rect x="40" y="510" width="220" height="56" rx="12"/><text x="150" y="534" text-anchor="middle" data-i18n="flow.discordAudio">Discord audio</text><text class="sub" x="150" y="553" text-anchor="middle" data-i18n="flow.discordOnly">only Discord, never the game</text></g>
+            <g class="n n-gem"><rect x="40" y="594" width="220" height="56" rx="12"/><text x="150" y="618" text-anchor="middle" data-i18n="flow.gemini">Gemini Live Translate</text><text class="sub" x="150" y="637" text-anchor="middle" data-i18n="flow.toYou">into your language</text></g>
+            <g class="n n-subs"><rect x="40" y="678" width="220" height="56" rx="12"/><text x="150" y="702" text-anchor="middle" data-i18n="flow.subs">Subtitles window</text><text class="sub" x="150" y="721" text-anchor="middle" data-i18n="flow.subsSub">with the original text</text></g>
+            <g class="n n-opt"><rect x="40" y="752" width="220" height="56" rx="12"/><text x="150" y="776" text-anchor="middle" data-i18n="flow.dub">Dubbed voice</text><text class="sub" x="150" y="795" text-anchor="middle" data-i18n="flow.dubSub">in your headset, optional</text></g>
+          </svg>
+          <figcaption id="flow-desc" class="sr-only" data-i18n="flow.desc">Diagram. Your voice: microphone, then Gemini Live Translate into your team's language, then the mode switch (Translate, Direct or Mute), then the virtual cable, which Discord uses as its microphone. In Direct mode, or when translation is unavailable, your real voice goes straight to the mode switch. Your teammates: Discord's audio only goes to Gemini Live Translate into your language, then to the subtitles window and, optionally, a dubbed voice in your headset.</figcaption>
+        </figure>
+
+        <p class="flow-status" id="flow-status" aria-live="polite">Discord hears the translation, in your own voice. Your raw voice never reaches the cable.</p>
+      </div>
+
+      <div class="modes">
+        <dl class="mode-list">
+          <div class="mode-item tr"><dt data-i18n="mode.translate">Translate</dt><dd data-i18n="mode.translateDesc">Your speech, interpreted into your team's language and spoken in your own voice. The model reproduces whoever is speaking: there is no voice to pick or train.</dd></div>
+          <div class="mode-item di"><dt data-i18n="mode.direct">Direct</dt><dd data-i18n="mode.directDesc">Your real voice, with no delay. For urgent callouts, or when you want to speak the language yourself.</dd></div>
+          <div class="mode-item mu"><dt data-i18n="mode.mute">Mute</dt><dd data-i18n="mode.muteDesc">Nothing goes out. Your emergency "mic off".</dd></div>
+          <div class="mode-item fb"><dt data-i18n="mode.fallback">Automatic fallback</dt><dd data-i18n="mode.fallbackDesc">If translation becomes unavailable (lost connection, API error), Polyglotte switches to Direct so you stay reachable, shows why, and switches back when it recovers. A short sound in your headset announces every mode change; those sounds never go to Discord.</dd></div>
+        </dl>
+
+        <div class="keys">
+          <h3 data-i18n="keys.title">Global hotkeys</h3>
+          <p data-i18n="keys.lead">They work while your game has focus, and you can change them in the settings. Function keys F1 to F24 also work on their own, handy for macro keys.</p>
+          <div class="table-wrap">
+            <table class="keys-table">
+              <thead><tr><th scope="col" data-i18n="keys.action">Action</th><th scope="col">Windows</th><th scope="col">macOS</th></tr></thead>
+              <tbody>
+                <tr><th scope="row" data-i18n="keys.mute">Mute, then back to the previous mode</th><td data-label="Windows"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>M</kbd></td><td data-label="macOS"><kbd>Ctrl</kbd>+<kbd>Option</kbd>+<kbd>M</kbd></td></tr>
+                <tr><th scope="row" data-i18n="keys.direct">Switch between Translate and Direct</th><td data-label="Windows"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>D</kbd></td><td data-label="macOS"><kbd>Ctrl</kbd>+<kbd>Option</kbd>+<kbd>D</kbd></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="sec" id="features" aria-labelledby="features-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="features-title" data-i18n="feat.title">What it does</h2>
+      <p data-i18n="feat.lead">Built for multilingual guilds and teams: you understand the common language well enough, but speaking it mid-fight is another story.</p>
+    </div>
+    <div class="sec-body feat">
+      <div class="feat-group">
+        <h3 data-i18n="feat.outTitle">For your voice</h3>
+        <ul>
+          <li data-i18n="feat.out1"><strong>Your own voice, translated.</strong> Your teammates hear the translation through Discord as usual, and it still sounds like you.</li>
+          <li data-i18n="feat.out2"><strong>Three modes and a safety net.</strong> Translate, Direct or Mute, with an automatic fallback to Direct and a headset sound for every switch.</li>
+          <li data-i18n="feat.out3"><strong>Global hotkeys.</strong> Mute and Translate ↔ Direct from inside your game, configurable.</li>
+          <li data-i18n="feat.out4"><strong>13 target languages.</strong> English, French, German, Polish, Spanish, Italian, Brazilian Portuguese, Russian, Ukrainian, Dutch, Czech, Swedish and Turkish.</li>
+        </ul>
+      </div>
+      <div class="feat-group">
+        <h3 data-i18n="feat.inTitle">For your teammates' voices</h3>
+        <ul>
+          <li data-i18n="feat.in1"><strong>Discord only.</strong> Only Discord's audio is translated, never your game's music or spell effects.</li>
+          <li data-i18n="feat.in2"><strong>Subtitles window.</strong> The translation, the original text and the detected language, with adjustable font size, always on top, and a compact overlay to lay over your game.</li>
+          <li data-i18n="feat.in3"><strong>Optional dubbing.</strong> Hear the translation in your headset, with its own volume.</li>
+          <li data-i18n="feat.in4"><strong>Original voices slider.</strong> Turn your teammates' original voices down so you mostly hear the translation.</li>
+        </ul>
+      </div>
+      <div class="feat-group">
+        <h3 data-i18n="feat.aroundTitle">Around it</h3>
+        <ul>
+          <li data-i18n="feat.ar1"><strong>Guided setup.</strong> A first-run wizard checks your key, finds the virtual cable, sets your microphone and headset with live meters, and lets you hear your translated voice before going live.</li>
+          <li data-i18n="feat.ar2"><strong>Pay only for speech.</strong> A noise gate sends nothing while nobody speaks, and a live cost meter shows the session and the running total.</li>
+          <li data-i18n="feat.ar3"><strong>Your key, no middleman.</strong> No account, no server, no telemetry: the app talks to Google directly.</li>
+          <li data-i18n="feat.ar4"><strong>French and English interface.</strong> Switch between them at any time.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SCREENSHOTS ============ -->
+<section class="sec" id="screenshots" aria-labelledby="shots-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="shots-title" data-i18n="shots.title">Screenshots</h2>
+      <p data-i18n="shots.lead">The windows you will actually use. Select one to enlarge it.</p>
+    </div>
+    <div class="sec-body">
+      <ul class="gallery" id="gallery">
+        <li><figure><button type="button" class="shot" aria-label="Enlarge: main window" data-i18n-attr="aria-label:shots.zoomMain"><img src="assets/img/main-en.webp" width="440" height="639" loading="lazy" decoding="async" alt="Main window in Translate mode: my voice translated to English, Discord detected, session cost at the bottom" data-i18n-attr="src:shots.mainSrc,alt:shots.mainAlt"></button><figcaption data-i18n="shots.main">Main window</figcaption></figure></li>
+        <li><figure><button type="button" class="shot" aria-label="Enlarge: subtitles window" data-i18n-attr="aria-label:shots.zoomTrans"><img src="assets/img/translation.webp" width="460" height="560" loading="lazy" decoding="async" alt="Translation window: teammates' Polish, German and English speech translated to French, with the original text and detected language" data-i18n-attr="alt:shots.transAlt"></button><figcaption data-i18n="shots.trans">Subtitles window</figcaption></figure></li>
+        <li><figure><button type="button" class="shot" aria-label="Enlarge: automatic fallback" data-i18n-attr="aria-label:shots.zoomFallback"><img src="assets/img/fallback.webp" width="440" height="711" loading="lazy" decoding="async" alt="Main window during an automatic fallback to Direct, with a banner explaining that Gemini is not responding (French interface)" data-i18n-attr="alt:shots.fallbackAlt"></button><figcaption data-i18n="shots.fallback">Automatic fallback to Direct</figcaption></figure></li>
+        <li><figure><button type="button" class="shot" aria-label="Enlarge: compact overlay" data-i18n-attr="aria-label:shots.zoomCompact"><img src="assets/img/compact.webp" width="440" height="139" loading="lazy" decoding="async" alt="Compact subtitles overlay showing the last three translated lines" data-i18n-attr="alt:shots.compactAlt"></button><figcaption data-i18n="shots.compact">Compact overlay, to lay over your game</figcaption></figure></li>
+        <li><figure><button type="button" class="shot" aria-label="Enlarge: first-run wizard" data-i18n-attr="aria-label:shots.zoomWizard"><img src="assets/img/wizard.webp" width="520" height="620" loading="lazy" decoding="async" alt="First-run wizard at the virtual cable step, warning that VB-CABLE became a Windows default device (French interface)" data-i18n-attr="alt:shots.wizardAlt"></button><figcaption data-i18n="shots.wizard">First-run wizard</figcaption></figure></li>
+        <li><figure><button type="button" class="shot" aria-label="Enlarge: settings" data-i18n-attr="aria-label:shots.zoomSettings"><img src="assets/img/settings.webp" width="560" height="720" loading="lazy" decoding="async" alt="Settings window: interface language, target languages, devices and noise gates (French interface)" data-i18n-attr="alt:shots.settingsAlt"></button><figcaption data-i18n="shots.settings">Settings</figcaption></figure></li>
+        <li><figure><button type="button" class="shot" aria-label="Enlarge: About window" data-i18n-attr="aria-label:shots.zoomCredits"><img src="assets/img/credits-en.webp" width="500" height="775" loading="lazy" decoding="async" alt="About window: credits, project links, how to contribute, the Discord community and donation buttons" data-i18n-attr="alt:shots.creditsAlt"></button><figcaption data-i18n="shots.credits">About window</figcaption></figure></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="sec sec-side" id="install" aria-labelledby="install-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="install-title" data-i18n="inst.title">Install</h2>
+      <p data-i18n="inst.lead">About ten minutes. You need a Gemini API key and a free virtual audio cable, which Discord will use as your microphone.</p>
+    </div>
+    <div class="sec-body">
+      <div class="tabs" id="os-tabs">
+        <div class="tablist" role="tablist" aria-label="Operating system" data-i18n-attr="aria-label:inst.osLabel" hidden>
+          <button type="button" role="tab" id="tab-win" aria-controls="panel-win" aria-selected="true">Windows</button>
+          <button type="button" role="tab" id="tab-mac" aria-controls="panel-mac" aria-selected="false" tabindex="-1">macOS</button>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-win" aria-labelledby="tab-win" tabindex="0">
+          <h3 class="panel-title">Windows</h3>
+          <p class="req" data-i18n="inst.winReq">Requires Windows 11 (x64). Windows 10 is untested: capturing Discord relies on per-process audio capture (build 20348 or later), which may be missing there, but your outgoing translation should still work.</p>
+          <ol class="steps">
+            <li>
+              <h4 data-i18n="inst.w1t">Install VB-CABLE</h4>
+              <p data-i18n="inst.w1">Download it for free from <a href="https://vb-audio.com/Cable/">vb-audio.com/Cable</a>. Extract the "VB-CABLE Driver Pack", right-click <code>VBCABLE_Setup_x64.exe</code>, choose <em>Run as administrator</em>, then <em>Install Driver</em>. Restart Windows if asked.</p>
+              <div class="callout warn">
+                <p data-i18n="inst.w1warn"><strong>The VB-CABLE installer may make the cable your default playback or recording device</strong>, and then you hear nothing. Polyglotte's wizard detects it. To fix it, open Windows Settings, System, Sound, and pick your usual headset as output and your real microphone as input.</p>
+              </div>
+            </li>
+            <li>
+              <h4 data-i18n="inst.w2t">Download Polyglotte</h4>
+              <p data-i18n="inst.w2">Get <a class="dl-win-link" href="https://github.com/Sorok-Dva/polyglotte/releases/latest"><code>Polyglotte-win-x64.zip</code></a> and extract it anywhere, for example in <code>Documents\Polyglotte</code>. There is nothing to install: it is a single <code>Polyglotte.exe</code>.</p>
+            </li>
+            <li>
+              <h4 data-i18n="inst.w3t">Run it</h4>
+              <p data-i18n="inst.w3">The exe is not code-signed, so SmartScreen may say "Windows protected your PC". Click <em>More info</em>, then <em>Run anyway</em>.</p>
+            </li>
+            <li>
+              <h4 data-i18n="inst.w4t">Follow the first-run wizard</h4>
+              <p data-i18n="inst.w4">API key, VB-CABLE check, microphone and headset, and a short test in your headset.</p>
+            </li>
+            <li>
+              <h4 data-i18n="inst.w5t">Set up Discord</h4>
+              <p data-i18n="inst.w5">Input device: <code>CABLE Output (VB-Audio Virtual Cable)</code>. The rest is in <a href="#discord">Discord settings</a> below.</p>
+            </li>
+          </ol>
+          <p class="aside" data-i18n="inst.winFiles">Settings and logs live in <code>%APPDATA%\Polyglotte</code>. To uninstall, delete the app folder and that one.</p>
+        </div>
+
+        <div class="panel" role="tabpanel" id="panel-mac" aria-labelledby="tab-mac" tabindex="0">
+          <h3 class="panel-title">macOS</h3>
+          <p class="req" data-i18n="inst.macReq">Requires macOS 14.2 or later on Apple Silicon.</p>
+          <ol class="steps">
+            <li>
+              <h4 data-i18n="inst.m1t">Install BlackHole 2ch</h4>
+              <p data-i18n="inst.m1">Free and open source. With Homebrew:</p>
+              <div class="code"><pre><code>brew install blackhole-2ch</code></pre><button type="button" class="copy" data-copy="brew install blackhole-2ch" data-i18n="ui.copy">Copy</button></div>
+              <p data-i18n="inst.m1b">Or download it from <a href="https://existential.audio/blackhole/">existential.audio/blackhole</a>. <strong>Restart your Mac afterwards</strong> so that "BlackHole 2ch" shows up among the audio devices.</p>
+            </li>
+            <li>
+              <h4 data-i18n="inst.m2t">Download Polyglotte</h4>
+              <p data-i18n="inst.m2">Get <a class="dl-mac-link" href="https://github.com/Sorok-Dva/polyglotte/releases/latest"><code>Polyglotte-macos-arm64.zip</code></a>, unzip it and move <code>Polyglotte.app</code> to your Applications folder.</p>
+            </li>
+            <li>
+              <h4 data-i18n="inst.m3t">Open it past Gatekeeper</h4>
+              <p data-i18n="inst.m3">The app is signed ad hoc, not notarized by Apple, so macOS blocks it the first time. Open it once, then go to <em>System Settings, Privacy &amp; Security</em> and click <em>Open Anyway</em> next to Polyglotte. Or, in Terminal:</p>
+              <div class="code"><pre><code>xattr -dr com.apple.quarantine /Applications/Polyglotte.app</code></pre><button type="button" class="copy" data-copy="xattr -dr com.apple.quarantine /Applications/Polyglotte.app" data-i18n="ui.copy">Copy</button></div>
+            </li>
+            <li>
+              <h4 data-i18n="inst.m4t">Grant the permissions</h4>
+              <p data-i18n="inst.m4"><strong>Microphone</strong>, to translate your voice, and <strong>audio capture</strong>, to hear Discord (<em>Privacy &amp; Security, Screen &amp; System Audio Recording</em>, "System Audio Recording Only"). If you refused by mistake, enable Polyglotte there again. Because the build is signed ad hoc, macOS may ask again after an update.</p>
+            </li>
+            <li>
+              <h4 data-i18n="inst.m5t">Follow the wizard and set up Discord</h4>
+              <p data-i18n="inst.m5">Input device: <code>BlackHole 2ch</code>. The rest is in <a href="#discord">Discord settings</a> below.</p>
+            </li>
+          </ol>
+          <p class="aside" data-i18n="inst.macFiles">Settings live in <code>~/Library/Application Support/Polyglotte</code>, logs in <code>~/Library/Logs/Polyglotte</code>, and the API key in your login Keychain.</p>
+        </div>
+      </div>
+
+      <div class="install-shared">
+        <div class="box" id="apikey">
+          <h3 data-i18n="key.title">Get a Gemini API key</h3>
+          <ol class="mini-steps">
+            <li data-i18n="key.s1">Go to <a href="https://aistudio.google.com/apikey">Google AI Studio, API keys</a> and sign in with a Google account.</li>
+            <li data-i18n="key.s2">Create a key, copy it and paste it in Polyglotte's wizard, which tests it right away.</li>
+            <li data-i18n="key.s3">Optional: enable billing on the key's Google Cloud project to use the paid tier (see <a href="#cost">cost</a>).</li>
+          </ol>
+          <p class="aside" data-i18n="key.store">The key is encrypted with DPAPI on Windows, or kept in your Keychain on macOS.</p>
+        </div>
+
+        <div class="box" id="discord">
+          <h3 data-i18n="disc.title">Discord settings</h3>
+          <p class="aside" data-i18n="disc.where">In <em>User Settings, Voice &amp; Video</em>:</p>
+          <dl class="settings">
+            <div><dt data-i18n="disc.input">Input device</dt><dd data-i18n="disc.inputVal"><code>CABLE Output (VB-Audio Virtual Cable)</code> on Windows, <code>BlackHole 2ch</code> on macOS</dd></div>
+            <div><dt data-i18n="disc.mode">Input mode</dt><dd data-i18n="disc.modeVal"><strong>Voice Activity</strong>, with "Automatically determine input sensitivity" <strong>off</strong> and a low threshold</dd></div>
+            <div><dt data-i18n="disc.proc">Noise suppression (Krisp), echo cancellation, automatic gain control</dt><dd data-i18n="disc.procVal"><strong>Off</strong>: they can clip the start and the end of the translated voice, which is already clean</dd></div>
+            <div><dt data-i18n="disc.output">Output device</dt><dd data-i18n="disc.outputVal">Your headset, as usual</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COST & PRIVACY ============ -->
+<section class="sec" id="cost" aria-labelledby="cost-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="cost-title" data-i18n="cost.title">Cost and privacy</h2>
+      <p data-i18n="cost.lead">Polyglotte is free. The Gemini API is billed by Google to your own key, and you only pay while someone speaks.</p>
+    </div>
+    <div class="sec-body cost-grid">
+      <div class="receipt">
+        <h3 data-i18n="cost.receiptTitle">Paid tier, per direction</h3>
+        <table class="bill">
+          <tbody>
+            <tr><th scope="row" data-i18n="cost.sent">Audio sent to Gemini</th><td data-i18n="cost.sentVal">$0.0053 / min</td></tr>
+            <tr><th scope="row" data-i18n="cost.received">Translated audio received</th><td data-i18n="cost.receivedVal">$0.0315 / min</td></tr>
+            <tr class="total"><th scope="row" data-i18n="cost.perMin">Per minute of speech</th><td data-i18n="cost.perMinVal">≈ $0.037</td></tr>
+          </tbody>
+        </table>
+        <p class="example" data-i18n="cost.example">An evening where you speak for 20 minutes and your teammates for 40 comes to about 60 × $0.037 ≈ <strong>$2.20</strong>.</p>
+        <ul class="fine">
+          <li data-i18n="cost.silence"><strong>Silence is not billed.</strong> A noise gate sends nothing while nobody speaks. The one exception is a 2-second speech tail after each sentence: the model holds back its last words until it hears audio after them, so Polyglotte streams 2 s of silence. That adds about $0.0012 per sentence.</li>
+          <li data-i18n="cost.subs">Subtitles alone still cost the output audio: Gemini always returns translated speech.</li>
+          <li data-i18n="cost.free"><strong>Free tier</strong>: Google offers one, with rate limits, but Google may then use what you send to improve its products.</li>
+          <li data-i18n="cost.prices">Prices as published by Google at the time of writing; they may change. Check <a href="https://aistudio.google.com/docs/pricing">Google's pricing page</a>.</li>
+        </ul>
+      </div>
+
+      <div class="privacy">
+        <h3 data-i18n="priv.title">Where your audio goes</h3>
+        <ul>
+          <li data-i18n="priv.google"><strong>To Google, while someone speaks.</strong> Your audio and Discord's are streamed to the Gemini API and processed under <a href="https://ai.google.dev/gemini-api/terms">Google's terms</a>.</li>
+          <li data-i18n="priv.tell"><strong>Tell your teammates.</strong> They hear a machine translation reproducing your voice, and their voices are sent to Google and possibly dubbed in your headset.</li>
+          <li data-i18n="priv.disk"><strong>Nothing is recorded.</strong> No audio and no transcript is ever written to disk; subtitles disappear when you close the app.</li>
+          <li data-i18n="priv.key"><strong>Your API key</strong> is encrypted (DPAPI) or kept in your Keychain, sent only in a request header, and never written to logs.</li>
+          <li data-i18n="priv.none"><strong>No telemetry, no server of ours.</strong> Polyglotte only talks to Google's Gemini API. This website has no cookies and no tracking; it only asks GitHub for the download count.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LIMITATIONS ============ -->
+<section class="sec" id="limits" aria-labelledby="limits-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="limits-title" data-i18n="lim.title">Known limitations</h2>
+      <p data-i18n="lim.lead">What to expect before you rely on it in a raid.</p>
+    </div>
+    <div class="sec-body">
+      <ul class="limits">
+        <li data-i18n="lim.delay"><strong>A delay of 1 to 2.5 seconds.</strong> Simultaneous interpretation needs a bit of meaning before it can translate, and longer sentences take longer. For urgent callouts ("stack!", "run!"), switch to Direct.</li>
+        <li data-i18n="lim.preview"><strong>A preview model.</strong> <code>gemini-3.5-live-translate-preview</code> may change in behaviour, quality, limits and price.</li>
+        <li data-i18n="lim.drift"><strong>The cloned voice can drift.</strong> After a long silence it may sound different or get the gender wrong, and when several people speak in quick succession it may stick to one voice.</li>
+        <li data-i18n="lim.speaker"><strong>No speaker names.</strong> Discord gives a single mixed stream, so subtitles do not say who spoke.</li>
+        <li data-i18n="lim.network"><strong>Network faults.</strong> A few seconds of speech can be lost before the automatic switch to Direct.</li>
+        <li data-i18n="lim.platforms"><strong>Platforms and signing.</strong> Windows 11 x64 and Apple Silicon Macs only; Windows 10 is untested and there is no Linux version yet. Builds are not code-signed, so SmartScreen and Gatekeeper warn on first launch.</li>
+      </ul>
+      <p class="aside" data-i18n="lim.more">The full list of known issues is in the <a href="https://github.com/Sorok-Dva/polyglotte#known-issues">README</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec sec-side" id="faq" aria-labelledby="faq-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="faq-title" data-i18n="faq.title">Questions</h2>
+    </div>
+    <div class="sec-body faq">
+      <details>
+        <summary data-i18n="faq.q1">Do my teammates need to install anything?</summary>
+        <p data-i18n="faq.a1">No. There is no bot and no Discord integration: they hear you through Discord as usual. Do tell them you use voice translation.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q2">Can my real voice slip through while I am in Translate mode?</summary>
+        <p data-i18n="faq.a2">No. In Translate mode your raw voice never reaches the virtual cable, even while reconnecting. If translation stops, Polyglotte switches to Direct and tells you, with a sound in your headset and a banner on screen.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q3">How much will it cost me?</summary>
+        <p data-i18n="faq.a3">About $0.037 per minute of speech and per direction on the paid tier, so roughly $2.20 for an evening with an hour of talking in total. Silence costs nothing apart from the 2-second tail after each sentence. The app shows a live cost meter.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q4">Why do I need a virtual audio cable?</summary>
+        <p data-i18n="faq.a4">Discord listens to the cable as if it were your microphone, and Polyglotte decides what goes into it: the translation, your real voice in Direct mode, or nothing.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q5">Can I use it with an Intel Mac or Linux?</summary>
+        <p data-i18n="faq.a5">Not yet. The macOS build is for Apple Silicon only. Linux support is on the roadmap: it needs an equivalent of per-application audio capture for PipeWire.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q6">Can I change the hotkeys?</summary>
+        <p data-i18n="faq.a6">Yes, in the settings. Function keys F1 to F24 can also be used alone, which suits extra macro keys (F13 to F24). On macOS, F21 to F24 are not available.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUPPORT ============ -->
+<section class="sec" id="support" aria-labelledby="support-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="support-title" data-i18n="sup.title">Support the project</h2>
+      <p data-i18n="sup.lead">Polyglotte is free and open source, published by Sorokdva Labs, a small independent studio. Donations pay for development time, test hardware and the Gemini API costs of testing.</p>
+    </div>
+    <div class="sec-body support">
+      <div class="support-group">
+        <h3 data-i18n="sup.donate">Donate</h3>
+        <ul class="link-list">
+          <li><a href="https://github.com/sponsors/Sorok-Dva"><span>GitHub Sponsors</span><small data-i18n="sup.sponsors">monthly or one-time</small></a></li>
+          <li><a href="https://buymeacoffee.com/sorokdva"><span>Buy Me a Coffee</span><small data-i18n="sup.coffee">a one-off thank-you</small></a></li>
+          <li><a href="https://www.paypal.biz/sorokdvalabs"><span>PayPal</span><small data-i18n="sup.paypal">Sorokdva Labs</small></a></li>
+        </ul>
+      </div>
+      <div class="support-group">
+        <h3 data-i18n="sup.join">Join in</h3>
+        <ul class="link-list">
+          <li><a href="https://discord.gg/5DsgkEPMwW"><span data-i18n="sup.discord">Discord community</span><small data-i18n="sup.discordSub">questions, ideas, other players</small></a></li>
+          <li><a href="https://github.com/Sorok-Dva/polyglotte/blob/main/CONTRIBUTING.md"><span data-i18n="sup.contrib">Contribute</span><small data-i18n="sup.contribSub">code, tests on your setup, translations</small></a></li>
+          <li><a href="https://github.com/Sorok-Dva/polyglotte/issues"><span data-i18n="sup.issues">Report a bug</span><small data-i18n="sup.issuesSub">GitHub issues</small></a></li>
+        </ul>
+      </div>
+      <p class="aside support-note" data-i18n="sup.star">No pressure: a star on the repository or a word to a friend who games across languages helps a lot too.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p class="foot-brand"><img src="assets/img/polyglotte.svg" alt="" width="24" height="24"><span>Polyglotte</span></p>
+    <p data-i18n="foot.license">Released under the <a href="https://github.com/Sorok-Dva/polyglotte/blob/main/LICENSE">MIT License</a>. © 2026 Sorokdva Labs (<a href="https://github.com/Sorok-Dva">Sorok-Dva</a>). More work at <a href="https://sorokdva.eu">sorokdva.eu</a>.</p>
+    <p class="foot-legal" data-i18n="foot.legal">Not affiliated with Discord or Google. Discord is a trademark of Discord Inc.; Gemini and Google are trademarks of Google LLC. VB-CABLE is a product of VB-Audio Software; BlackHole is a product of Existential Audio Inc.</p>
+  </div>
+</footer>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lb-cap">
+  <figure>
+    <img id="lb-img" src="data:," alt="">
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <div class="lb-tools">
+    <button type="button" id="lb-prev" data-i18n="ui.prev">Previous</button>
+    <button type="button" id="lb-next" data-i18n="ui.next">Next</button>
+    <button type="button" id="lb-close" data-i18n="ui.close">Close</button>
+  </div>
+</dialog>
+
+<noscript><p class="noscript">The download counter and the French version need JavaScript. Everything else works without it. / Le compteur de téléchargements et la version française demandent JavaScript.</p></noscript>
+</body>
+</html>

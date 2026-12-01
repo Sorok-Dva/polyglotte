@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sorok-dva.github.io/polyglotte/sitemap.xml
