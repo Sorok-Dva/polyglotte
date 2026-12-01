@@ -32,6 +32,7 @@ public class TranslationLaneTests
         public ConcurrentQueue<string> Outputs { get; } = new();
         public ConcurrentQueue<(long In, long Out)> Usages { get; } = new();
         public int TurnCompletes;
+        public int TailSents;
 
         public Harness(LaneOptions? options = null, Func<FakeTimeProvider, TimeProvider>? wrapTime = null)
         {
@@ -45,6 +46,7 @@ public class TranslationLaneTests
             Lane.OutputTranscript += Outputs.Enqueue;
             Lane.UsageReported += (i, o) => Usages.Enqueue((i, o));
             Lane.TurnComplete += () => Interlocked.Increment(ref TurnCompletes);
+            Lane.TailSent += () => Interlocked.Increment(ref TailSents);
         }
 
         public Task Quiet() => Safe(Lane.WhenIdleForTestsAsync());
@@ -58,6 +60,12 @@ public class TranslationLaneTests
         public async Task Speak(byte id)
         {
             Lane.SubmitSpeech(Frame(id));
+            await Quiet();
+        }
+
+        public async Task Tail(byte id)
+        {
+            Lane.SubmitTail(Frame(id));
             await Quiet();
         }
 
@@ -730,6 +738,83 @@ public class TranslationLaneTests
         Assert.Equal(1, h.TurnCompletes);
         Assert.Equal(new[] { (10L, 20L) }, h.Usages);
         Assert.Equal(0, s1.StreamEndCount); // SpeechEnded ne fait rien (mesuré)
+    }
+
+    // ---- Queue de parole (silence après la parole) -----------------------------------------
+
+    [Fact]
+    public async Task Tail_WhileIdle_IsDropped_AndOpensNoSession()
+    {
+        var h = new Harness();
+        await Safe(h.Lane.EnableAsync());
+        await h.Tail(9);
+        await h.Advance(TimeSpan.FromSeconds(5));
+
+        Assert.Equal(LaneState.Idle, h.Lane.State);
+        Assert.Equal(0, h.Factory.Count);
+        Assert.Empty(h.SentDurations);
+        Assert.Equal(0, h.TailSents);
+    }
+
+    [Fact]
+    public async Task Tail_WhileLive_IsSentAfterTheSpeech_AndBilled()
+    {
+        var h = new Harness();
+        var s1 = await h.GoLive(1);
+        await h.Tail(7);
+        await h.Tail(8);
+
+        Assert.Equal(new byte[] { 1, 7, 8 }, Ids(s1));
+        Assert.Equal(Enumerable.Repeat(TimeSpan.FromMilliseconds(100), 3), h.SentDurations); // le silence aussi est facturé
+        Assert.Equal(2, h.TailSents);
+    }
+
+    [Fact]
+    public async Task Tail_WhileConnecting_IsQueuedAfterTheSpeech()
+    {
+        var h = new Harness();
+        await Safe(h.Lane.EnableAsync());
+        await h.Speak(1);
+        await h.Tail(7);
+        var s = h.Factory.Last;
+        Assert.Empty(s.Sent);
+
+        s.SucceedConnect();
+        await h.Quiet();
+        Assert.Equal(new byte[] { 1, 7 }, Ids(s));
+    }
+
+    [Fact]
+    public async Task Tail_IsNotRecentSpeech_ACloseAfterwardsGoesIdle()
+    {
+        var h = new Harness();
+        var s1 = await h.GoLive(1);
+        for (var i = 0; i < 20; i++) // 2 s de queue
+        {
+            await h.Advance(TimeSpan.FromMilliseconds(100));
+            s1.Raise(new AudioOut(new byte[12000]));
+            await h.Tail(0);
+        }
+        // Dernière parole il y a 10,5 s, dernière trame de queue il y a 8,5 s : personne ne parle.
+        await h.Advance(TimeSpan.FromMilliseconds(8500));
+        s1.Close();
+        await h.Quiet();
+        Assert.Equal(LaneState.Idle, h.Lane.State);
+    }
+
+    [Fact]
+    public async Task Tail_CountsAsSends_ForTheDeadLinkWatch()
+    {
+        var h = new Harness(LaneOptions.Default(Setup) with { DeadLinkTimeout = TimeSpan.FromSeconds(1) });
+        var s1 = await h.GoLive(1);
+        s1.Raise(new AudioOut(new byte[12000]));
+        for (var i = 0; i < 15; i++) // queue de 1,5 s sans aucune réponse
+        {
+            await h.Advance(TimeSpan.FromMilliseconds(100));
+            await h.Tail(0);
+        }
+        Assert.Equal(LaneState.Reconnecting, h.Lane.State);
+        Assert.StartsWith(TranslationLane.DeadLinkMessage, h.Lane.LastError);
     }
 
     // ---- Libération ------------------------------------------------------------------------

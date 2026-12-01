@@ -27,8 +27,11 @@ Mode sounds ──► headset only (never the virtual cable)
   the inbound lane uses `false` (speech already in your language is not repeated).
 - Audio to Gemini: 16 kHz mono PCM16 in ~100 ms frames. Audio from Gemini: 24 kHz mono PCM16. The internal bus runs
   at 48 kHz.
-- The **noise gate** (threshold, pre-roll ring buffer, tail) decides what is sent. Nothing is sent during silence,
-  so silence is never billed.
+- The **noise gate** (threshold, pre-roll ring buffer, hangover) decides what is sent. Nothing is sent during silence,
+  so silence is never billed — except the **speech tail** (`SpeechTail`): when speech ends (gate closed, or no frame
+  for 300 ms because Discord stopped delivering), 2 s of digital silence are streamed in real time, because the
+  streaming interpreter holds the last words until it receives audio after them (measured with `tools/LatencyBench`).
+  Speech resuming cancels the tail; tail frames never open a session and are billed like speech.
 
 ## Projects
 
@@ -150,7 +153,8 @@ These are product guarantees. Any change must keep them, with tests where possib
    Direct is always announced by a sound and on screen).
 2. Notification sounds and dubbed audio never go to the virtual cable, nor to an aggregate device that contains it
    or whose content is unknown.
-3. Nothing is sent to Gemini during silence (noise gate), and idle sessions are closed.
+3. Nothing is sent to Gemini during silence (noise gate), except the bounded 2 s speech tail after each utterance,
+   and idle sessions are closed.
 4. The API key is never logged, never written in clear text, and never put in a URL.
 5. No audio and no transcript is written to disk.
 6. Every visible text goes through localization, in both French and English (completeness tests enforce it).

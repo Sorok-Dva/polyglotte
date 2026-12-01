@@ -129,6 +129,9 @@ public sealed class TranslationLane : IAsyncDisposable
     /// <summary>Durée de chaque trame effectivement envoyée.</summary>
     public event Action<TimeSpan>? AudioSentDuration;
 
+    /// <summary>Une trame de la queue de parole (<see cref="SubmitTail"/>) vient d'être envoyée à la session.</summary>
+    public event Action? TailSent;
+
     /// <summary>Durée de chaque bloc audio reçu.</summary>
     public event Action<TimeSpan>? AudioReceivedDuration;
 
@@ -163,6 +166,17 @@ public sealed class TranslationLane : IAsyncDisposable
     {
         ArgumentNullException.ThrowIfNull(frame16k);
         Post(() => OnSpeechAsync(frame16k));
+    }
+
+    /// <summary>
+    /// Soumet une trame de la queue de parole (silence numérique après la parole, voir <see cref="Audio.SpeechTail"/>) :
+    /// envoyée et facturée comme la parole, en file pendant une connexion, mais elle n'ouvre jamais de session (ignorée
+    /// en veille) et ne compte pas comme parole récente. La voie prend possession du tableau.
+    /// </summary>
+    public void SubmitTail(byte[] frame16k)
+    {
+        ArgumentNullException.ThrowIfNull(frame16k);
+        Post(() => OnTailAsync(frame16k));
     }
 
     /// <summary>Ne fait rien : d'après les mesures, <c>audioStreamEnd</c> n'est pas nécessaire.</summary>
@@ -276,12 +290,26 @@ public sealed class TranslationLane : IAsyncDisposable
         }
     }
 
+    private async Task OnTailAsync(byte[] frame)
+    {
+        switch (_state)
+        {
+            case LaneState.Connecting:
+            case LaneState.Reconnecting:
+                _pending.Add(frame);
+                break;
+            case LaneState.Live:
+                await SendAsync(_live!, frame, tail: true).ConfigureAwait(false);
+                break;
+        }
+    }
+
     /// <summary>
     /// Envoie une trame à la session live. Un envoi qui dépasse <see cref="LaneOptions.SendTimeout"/> vaut perte
     /// de la session : on n'attend plus la tâche (WaitAsync), même si la session ignore l'annulation,
     /// pour que la boucle ne reste jamais bloquée.
     /// </summary>
-    private async Task SendAsync(ILiveSession session, byte[] frame)
+    private async Task SendAsync(ILiveSession session, byte[] frame, bool tail = false)
     {
         var lifetime = _lifetime.Token;
         using var timeout = new CancellationTokenSource(_options.SendTimeout, _time);
@@ -301,6 +329,8 @@ public sealed class TranslationLane : IAsyncDisposable
         }
         if (ReferenceEquals(session, _live)) OnFrameSent();
         Raise(AudioSentDuration, Duration(frame.Length, InputBytesPerSecond));
+        if (tail && !IsDisposed)
+            try { TailSent?.Invoke(); } catch (Exception) { }
     }
 
     // ---- Tentatives de connexion -------------------------------------------------------------

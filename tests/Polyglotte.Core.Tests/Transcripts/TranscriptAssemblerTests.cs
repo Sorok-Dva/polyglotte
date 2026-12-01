@@ -84,4 +84,38 @@ public class TranscriptAssemblerTests
         a.Tick();
         Assert.Empty(closed);
     }
+
+    [Fact]
+    public void KeepOpen_PauseCountsFromTheEndOfTheSpeechTail()
+    {
+        // Pendant la queue de parole, les derniers mots sont encore attendus : la ligne ne se ferme pas.
+        var (a, t, _, closed) = Make();
+        a.AddOutput("You can stop");
+        for (var i = 0; i < 20; i++)
+        {
+            t.Advance(TimeSpan.FromMilliseconds(100));
+            a.KeepOpen();
+            a.Tick();
+        }
+        Assert.Empty(closed);
+        t.Advance(TimeSpan.FromSeconds(1.1));
+        a.Tick();
+        Assert.Empty(closed);
+        a.AddOutput(" the recording.");
+        t.Advance(Gap);
+        a.Tick();
+        Assert.Equal("You can stop the recording.", Assert.Single(closed).Translated);
+    }
+
+    [Fact]
+    public void KeepOpen_WithoutAnOpenLine_DoesNothing()
+    {
+        var (a, t, updated, closed) = Make();
+        a.KeepOpen();
+        t.Advance(TimeSpan.FromSeconds(5));
+        a.Tick();
+        a.TurnComplete();
+        Assert.Empty(updated);
+        Assert.Empty(closed);
+    }
 }
