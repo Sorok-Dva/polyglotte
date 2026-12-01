@@ -85,9 +85,11 @@ public class GeminiLiveSessionTests
         var closed = new TaskCompletionSource();
         s.Closed += _ => closed.TrySetResult();
         var task = s.ConnectAsync(Setup, default);
-        var winner = await Safe(Task.WhenAny(task, closed.Task));
-        if (winner == task) await Assert.ThrowsAsync<GeminiConnectException>(() => task);
-        else await Safe(task.ContinueWith(_ => { }));
+        GeminiConnectException? failure = null;
+        try { await Safe(task); }
+        catch (GeminiConnectException e) { failure = e; }
+        // Soit ConnectAsync échoue, soit il a réussi juste avant la fermeture et Closed doit alors être levé.
+        if (failure is null) await Safe(closed.Task);
         await s.DisposeAsync();
     }
 
