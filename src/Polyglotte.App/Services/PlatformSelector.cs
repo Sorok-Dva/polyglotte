@@ -23,7 +23,11 @@ public static class PlatformSelector
     /// <exception cref="PlatformLibraryException">macOS : bibliothèque native absente ou d'une autre version.</exception>
     public static IPlatformServices Create()
     {
-        if (OperatingSystem.IsWindows()) return new WindowsPlatformServices();
+        if (OperatingSystem.IsWindows())
+        {
+            WindowsDiagnostics.Warning += message => Log.Warn("Windows : {Message}", message);
+            return new WindowsPlatformServices();
+        }
         if (OperatingSystem.IsMacOS())
         {
             if (!OperatingSystem.IsMacOSVersionAtLeast(14, 2))

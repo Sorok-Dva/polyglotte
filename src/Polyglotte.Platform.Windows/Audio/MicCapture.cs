@@ -106,7 +106,7 @@ public sealed class MicCapture : IMicCapture
                 try { capture.Dispose(); } catch { }
             }
             if (Volatile.Read(ref _disposed) == 0) Lost?.Invoke(message);
-        }).Forget();
+        }).Forget(WindowsDiagnostics.Failed("Micro : signalement de perte"));
     }
 
     public void Stop()

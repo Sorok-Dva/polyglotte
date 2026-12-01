@@ -57,7 +57,7 @@ public partial class WizardWindow : Window
         e.Cancel = true;
         if (_releasing) return;
         _releasing = true;
-        ReleaseThenCloseAsync().Forget(e => Log.Error(e, "Fermeture de l'assistant en échec"));
+        ReleaseThenCloseAsync().Forget(ex => Log.Error(ex, "Fermeture de l'assistant en échec"));
     }
 
     private async Task ReleaseThenCloseAsync()

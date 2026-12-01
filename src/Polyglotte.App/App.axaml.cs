@@ -41,7 +41,7 @@ public partial class App : Application
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
             desktop.Exit += OnExit;
             Loc.Init(null, PlatformSelector.Kind);
-            Dispatcher.UIThread.Post(() => StartAsync().Forget(e => Log.Error(e, "Démarrage en échec")));
+            Dispatcher.UIThread.Post(() => StartAsync().Forget(ex => Log.Error(ex, "Démarrage en échec")));
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -172,7 +172,8 @@ public partial class App : Application
     // puis délaissée, ex. connexion interrompue par un changement de réglage) : on journalise, sans dialogue.
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        Log.Warn("Exception de tâche non observée : {Message}", e.Exception.GetBaseException().Message);
+        var baseException = e.Exception.GetBaseException();
+        Log.Warn("Exception de tâche non observée : {Type} : {Message}", baseException.GetType().Name, baseException.Message);
         e.SetObserved();
     }
 

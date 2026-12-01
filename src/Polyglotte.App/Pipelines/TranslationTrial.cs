@@ -51,6 +51,7 @@ internal sealed class TranslationTrial : IAsyncDisposable
         _lane.TailSent += _transcripts.KeepOpen;
         _tail = new SpeechTail(SpeechTailOptions.Default, TimeProvider.System, _lane.SubmitTail);
         _gate.Closed += _tail.SpeechEnded;
+        _lane.Diagnostic += message => Log.Warn("Assistant (essai) : anomalie interne ({Message})", message);
         _lane.StateChanged += state => Log.Info("Assistant (essai) : voie {State} ({Error})", state, _lane.LastError);
         _transcripts.LineUpdated += line => LineChanged?.Invoke(line);
         _transcripts.LineClosed += line => LineChanged?.Invoke(line);
@@ -77,7 +78,7 @@ internal sealed class TranslationTrial : IAsyncDisposable
         {
             trial.OpenHeadset(platform, headsetId);
             trial.OpenMic(platform, micId);
-            trial._lane.EnableAsync().Forget(e => Log.Error(e, "Assistant : activation de la voie d'essai impossible"));
+            trial._lane.EnableAsync().Forget(ex => Log.Error(ex, "Assistant : activation de la voie d'essai impossible"));
             Log.Info("Assistant : essai de traduction démarré");
             return trial;
         }

@@ -9,7 +9,7 @@ internal sealed class SerialWorker : IDisposable
 {
     private readonly Channel<Action> _queue = Channel.CreateUnbounded<Action>(new UnboundedChannelOptions { SingleReader = true });
 
-    public SerialWorker() => Task.Run(RunAsync).Forget(e => Log.Error(e, "File de tâches de fond arrêtée"));
+    public SerialWorker() => Task.Run(RunAsync).Forget(ex => Log.Error(ex, "File de tâches de fond arrêtée"));
 
     public void Post(Action action) => _queue.Writer.TryWrite(action);
 

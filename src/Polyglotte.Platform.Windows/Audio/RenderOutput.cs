@@ -52,7 +52,7 @@ public sealed class RenderOutput : IRenderOutput
     {
         if (e.Exception is null || Volatile.Read(ref _disposed) != 0) return;
         var message = $"La sortie audio n'est plus disponible : {e.Exception.Message}";
-        Task.Run(() => { if (Volatile.Read(ref _disposed) == 0) Lost?.Invoke(message); }).Forget();
+        Task.Run(() => { if (Volatile.Read(ref _disposed) == 0) Lost?.Invoke(message); }).Forget(WindowsDiagnostics.Failed("Sortie audio : signalement de perte"));
     }
 
     public void Dispose()

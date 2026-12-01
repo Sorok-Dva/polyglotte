@@ -179,7 +179,7 @@ public sealed partial class MainViewModel
     public void ChangeApiKey(string apiKey)
     {
         _apiKey = apiKey;
-        RestartEngineAsync().Forget(e => Log.Error(e, "Redémarrage du moteur en échec"));
+        RestartEngineAsync().Forget(ex => Log.Error(ex, "Redémarrage du moteur en échec"));
     }
 
     /// <summary>
@@ -204,7 +204,7 @@ public sealed partial class MainViewModel
         if (EngineSettings.RequiresRestart(before, after))
         {
             Log.Info("Paramètres modifiés : reconstruction du moteur");
-            RestartEngineAsync().Forget(e => Log.Error(e, "Redémarrage du moteur en échec"));
+            RestartEngineAsync().Forget(ex => Log.Error(ex, "Redémarrage du moteur en échec"));
         }
         Refresh();
     }
