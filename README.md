@@ -21,6 +21,7 @@ Teammates' speech comes back to you as subtitles, or dubbed in your headset.
 [How it works](#how-it-works) ·
 [Cost](#cost) ·
 [Limitations](#known-limitations) ·
+[Known issues](#known-issues) ·
 [Support the project](#support-the-project)
 
 <br>
@@ -123,7 +124,10 @@ You need a **Gemini API key** ([see below](#get-a-gemini-api-key)) and a free **
 
 ### Windows
 
-Requirements: Windows 11 (x64). Recent Windows 10 versions may work but are untested.
+Requirements: Windows 11 (x64).
+
+Windows 10: untested; incoming Discord capture relies on per-process loopback (Windows build 20348+), which may be
+unavailable — outgoing translation should still work.
 
 1. **Install VB-CABLE** (free) from [vb-audio.com/Cable](https://vb-audio.com/Cable/): extract the "VB-CABLE Driver
    Pack", right-click `VBCABLE_Setup_x64.exe` → *Run as administrator* → *Install Driver*, then restart Windows if
@@ -214,6 +218,8 @@ Polyglotte is free; the Gemini API is billed by Google to your key.
 - **Free tier**: Google offers a free tier with rate limits, but **Google may use what you send to improve its
   products**. Tick "Free tier" in the settings so that the meter shows $0.
 - The cost meter shows the current session and a running total, computed from the usage the API reports.
+- Incoming translation is billed for its audio output even if you only read the subtitles: Gemini always returns
+  translated speech.
 
 Prices are those published by Google at the time of writing and may change: check
 [Google's pricing page](https://aistudio.google.com/docs/pricing).
@@ -231,6 +237,23 @@ Prices are those published by Google at the time of writing and may change: chec
   spoke.
 - **Unsigned builds**: SmartScreen (Windows) and Gatekeeper (macOS) warn on first launch.
 - macOS: Apple Silicon only.
+
+## Known issues
+
+- **Interpretation delay** of about 1 to 2.5 s (see [above](#known-limitations)): use Direct for urgent callouts.
+- After a **network fault**, a few seconds of speech can be lost before the automatic switch to Direct.
+- **Microphones** whose Windows shared-mode format is neither 16-bit PCM nor 32-bit float are not supported (rare).
+- Any device whose name contains "CABLE" or "VB-Audio" is never offered as microphone or headset.
+- A partially displayed subtitle line can remain after changing settings (cosmetic).
+- Invalid hotkey gestures are ignored without feedback.
+- macOS: changing a device's sample rate in Audio MIDI Setup while Polyglotte runs may require a restart.
+- macOS: revoking the audio-capture permission while Polyglotte runs may not update the Discord status until a
+  restart.
+- macOS: after switching keyboard layout, restart Polyglotte for the hotkeys to follow it.
+- The command-line self-test (`--selftest`) and the log files are in French.
+- **Subtitles only still costs output audio**: Gemini always returns translated speech, even when dubbing is off.
+- *Tip (untested suggestion):* if the translated voice sounds clipped in Discord, try disabling Discord's noise
+  suppression for the virtual-cable input.
 
 ## Privacy and consent
 

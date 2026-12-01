@@ -13,6 +13,7 @@ Only the latest release of Polyglotte receives security fixes.
 
 **Please do not open a public issue for security problems.**
 
+<!-- If private vulnerability reporting is disabled on the repository, contact the maintainer through their GitHub profile instead: https://github.com/Sorok-Dva -->
 Report them privately through GitHub's private vulnerability reporting:
 [Security › Report a vulnerability](https://github.com/Sorok-Dva/polyglotte/security/advisories/new).
 

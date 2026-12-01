@@ -21,6 +21,7 @@ Ce que disent les autres te revient en sous-titres, ou doublé dans ton casque.
 [Fonctionnement](#fonctionnement) ·
 [Coût](#coût) ·
 [Limites](#limites-connues) ·
+[Problèmes connus](#problèmes-connus) ·
 [Soutenir le projet](#soutenir-le-projet)
 
 <br>
@@ -126,7 +127,10 @@ gratuit.
 
 ### Windows
 
-Configuration : Windows 11 (x64). Les versions récentes de Windows 10 peuvent fonctionner, sans garantie (non testé).
+Configuration : Windows 11 (x64).
+
+Windows 10 : non testé ; la capture de Discord (sens entrant) repose sur la capture audio par processus (Windows
+build 20348 ou plus récent), qui peut être indisponible — la traduction sortante devrait quand même fonctionner.
 
 1. **Installe VB-CABLE** (gratuit) depuis [vb-audio.com/Cable](https://vb-audio.com/Cable/) : décompresse le
    « VB-CABLE Driver Pack », clic droit sur `VBCABLE_Setup_x64.exe` → *Exécuter en tant qu'administrateur* →
@@ -222,6 +226,8 @@ Polyglotte est gratuit ; l'API Gemini est facturée par Google sur ta clé.
   ce que tu envoies pour améliorer ses produits**. Coche « Offre gratuite » dans les paramètres pour que le compteur
   affiche 0 $.
 - Le compteur affiche la session en cours et un cumul, calculés à partir de l'usage renvoyé par l'API.
+- La traduction entrante est facturée pour son audio de sortie même si tu ne lis que les sous-titres : Gemini renvoie
+  toujours la traduction parlée.
 
 Ces tarifs sont ceux publiés par Google au moment de l'écriture et peuvent changer : vérifie la
 [page des tarifs de Google](https://aistudio.google.com/docs/pricing).
@@ -239,6 +245,27 @@ Ces tarifs sont ceux publiés par Google au moment de l'écriture et peuvent cha
   disent donc pas qui a parlé.
 - **Versions non signées** : SmartScreen (Windows) et Gatekeeper (macOS) avertissent au premier lancement.
 - macOS : Apple Silicon uniquement.
+
+## Problèmes connus
+
+- **Délai d'interprétation** d'environ 1 à 2,5 s (voir [plus haut](#limites-connues)) : passe en Direct pour les
+  annonces urgentes.
+- Après une **panne réseau**, quelques secondes de parole peuvent être perdues avant le passage automatique en Direct.
+- Les **micros** dont le format partagé Windows n'est ni du PCM 16 bits ni du flottant 32 bits ne sont pas pris en
+  charge (rare).
+- Tout périphérique dont le nom contient « CABLE » ou « VB-Audio » n'est jamais proposé comme micro ou casque.
+- Une ligne de sous-titre partiellement affichée peut rester après un changement de paramètres (cosmétique).
+- Un raccourci clavier invalide est ignoré sans message.
+- macOS : changer la fréquence d'échantillonnage d'un périphérique dans Configuration audio et MIDI pendant que
+  Polyglotte tourne peut demander un redémarrage de l'appli.
+- macOS : retirer l'autorisation de capture audio pendant que Polyglotte tourne peut ne pas mettre à jour l'état de
+  Discord avant un redémarrage.
+- macOS : après un changement de disposition du clavier, relance Polyglotte pour que les raccourcis la suivent.
+- L'autotest en ligne de commande (`--selftest`) et les journaux sont en français.
+- **Les sous-titres seuls coûtent aussi l'audio de sortie** : Gemini renvoie toujours la traduction parlée, même
+  sans doublage.
+- *Astuce (suggestion non testée) :* si la voix traduite paraît hachée dans Discord, essaie de désactiver la
+  suppression de bruit de Discord sur l'entrée du câble virtuel.
 
 ## Confidentialité et consentement
 

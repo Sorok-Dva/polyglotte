@@ -58,6 +58,20 @@ First public release, for Windows 11 (x64) and macOS 14.2 or later (Apple Silico
 - The Gemini model is a preview: its behaviour, quality and pricing may change.
 - Voice cloning can drift (after long silences, or when several people speak in quick succession).
 - Incoming translation cannot tell speakers apart: Discord provides a single mixed stream.
+- After a network fault, a few seconds of speech can be lost before the automatic switch to Direct.
+- Microphones whose Windows shared-mode format is neither 16-bit PCM nor 32-bit float are not supported (rare).
+- Any device whose name contains "CABLE" or "VB-Audio" is never offered as microphone or headset.
+- A partially displayed subtitle line can remain after changing settings (cosmetic).
+- Invalid hotkey gestures are ignored without feedback.
+- macOS: changing a device's sample rate in Audio MIDI Setup while the app runs may require a restart.
+- macOS: revoking the audio-capture permission while the app runs may not update the Discord status until restart.
+- macOS: after switching keyboard layout, restart the app for the hotkeys to follow it.
+- The command-line self-test and the log files are in French.
+- Subtitles only still incurs output-audio cost: Gemini always returns translated speech.
+- Windows 10 is untested: incoming Discord capture relies on per-process loopback (Windows build 20348+), which may
+  be unavailable there; outgoing translation should still work.
+- Tip (untested suggestion): if the translated voice sounds clipped, try disabling Discord's noise suppression on
+  the virtual-cable input.
 - The builds are not code-signed by a trusted authority: Windows SmartScreen and macOS Gatekeeper warn on first
   launch. On macOS, permissions may be asked again after an update.
 - macOS builds are Apple Silicon only (arm64).
