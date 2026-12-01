@@ -1,6 +1,7 @@
 using System.IO;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
+using Polyglotte.Core;
 using Polyglotte.Core.Audio;
 using Polyglotte.Core.Modes;
 using Polyglotte.Core.Platform;
@@ -69,11 +70,11 @@ public sealed class CuePlayer : ICuePlayer
             Playback? previous;
             lock (_lock)
             {
-                if (_disposed) { Task.Run(playback.Release); return; }
+                if (_disposed) { Task.Run(playback.Release).Forget(); return; }
                 previous = _current;
                 _current = playback;
             }
-            if (previous is not null) Task.Run(previous.Release);
+            if (previous is not null) Task.Run(previous.Release).Forget();
             output.Play();
             LastError = null;
         }
@@ -91,7 +92,7 @@ public sealed class CuePlayer : ICuePlayer
             if (ReferenceEquals(_current, playback)) _current = null;
         }
         // Libération hors du thread de rappel de WASAPI.
-        Task.Run(playback.Release);
+        Task.Run(playback.Release).Forget();
     }
 
     public void Dispose()

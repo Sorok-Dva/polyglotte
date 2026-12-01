@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using Polyglotte.Platform;
@@ -51,7 +52,7 @@ public sealed class RenderOutput : IRenderOutput
     {
         if (e.Exception is null || Volatile.Read(ref _disposed) != 0) return;
         var message = $"La sortie audio n'est plus disponible : {e.Exception.Message}";
-        Task.Run(() => { if (Volatile.Read(ref _disposed) == 0) Lost?.Invoke(message); });
+        Task.Run(() => { if (Volatile.Read(ref _disposed) == 0) Lost?.Invoke(message); }).Forget();
     }
 
     public void Dispose()

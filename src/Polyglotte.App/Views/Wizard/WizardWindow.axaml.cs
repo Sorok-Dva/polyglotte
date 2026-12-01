@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using Avalonia.Controls;
 using Polyglotte.App.Localization;
 using Polyglotte.App.Logging;
@@ -56,7 +57,7 @@ public partial class WizardWindow : Window
         e.Cancel = true;
         if (_releasing) return;
         _releasing = true;
-        _ = ReleaseThenCloseAsync();
+        ReleaseThenCloseAsync().Forget(e => Log.Error(e, "Fermeture de l'assistant en échec"));
     }
 
     private async Task ReleaseThenCloseAsync()

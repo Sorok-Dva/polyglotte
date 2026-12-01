@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using NAudio.Wave;
 using Polyglotte.Core.Audio;
 using Polyglotte.Core.Modes;
@@ -67,7 +68,8 @@ internal sealed class MacCuePlayer : ICuePlayer
             var playing = output;
             output = null; // désormais détenue par la lecture
             var duration = TimeSpan.FromSeconds((samples.Length + tail) / (double)AudioConstants.BusSampleRate) + Tail;
-            _ = Task.Delay(duration).ContinueWith(_ => Retire(playing), TaskScheduler.Default);
+            Task.Delay(duration).ContinueWith(_ => Retire(playing), TaskScheduler.Default)
+                .Forget(e => MacDiagnostics.Warn($"Sons : fermeture en échec : {e.Message}"));
             LastError = null;
         }
         catch (Exception e)
@@ -87,7 +89,8 @@ internal sealed class MacCuePlayer : ICuePlayer
     }
 
     // Fermeture sur le pool : jamais depuis un rappel natif, et Play ne l'attend pas.
-    private static void Release(MacRenderOutput output) => Task.Run(output.Dispose);
+    private static void Release(MacRenderOutput output) =>
+        Task.Run(output.Dispose).Forget(e => MacDiagnostics.Warn($"Sons : fermeture en échec : {e.Message}"));
 
     public void Dispose()
     {

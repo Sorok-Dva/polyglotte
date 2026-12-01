@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using System.Diagnostics;
 using NAudio.Wave;
 using Polyglotte.Core.Platform;
@@ -58,7 +59,9 @@ public sealed class MacPlatformServices : IPlatformServices
         if (status == PaNative.PermissionUnknown)
         {
             var request = MicPermission.RequestAsync(out var started);
-            if (started) request.ContinueWith(OnMicPermissionAnswered, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+            if (started)
+                request.ContinueWith(OnMicPermissionAnswered, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default)
+                    .Forget(e => MacDiagnostics.Warn($"Micro : réponse à la demande d'autorisation en échec : {e.Message}"));
             // Réponse déjà connue (rappel immédiat) : on continue sans attendre.
             status = request.IsCompletedSuccessfully ? request.Result : PaNative.PermissionUnknown;
         }
