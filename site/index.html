@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.github.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; connect-src https://api.github.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title data-i18n="meta.title">Polyglotte: real-time voice translation for Discord</title>
 <meta name="description" data-i18n-attr="content:meta.description" content="Speak your language on Discord, your team hears you in theirs, in your own voice. Free, open-source app for Windows and macOS, powered by Gemini Live Translate.">
@@ -47,6 +47,7 @@
       <span>Polyglotte</span>
     </a>
     <nav class="nav" aria-label="Sections" data-i18n-attr="aria-label:nav.label">
+      <a href="#video" data-i18n="nav.video">Demo</a>
       <a href="#how" data-i18n="nav.how">How it works</a>
       <a href="#install" data-i18n="nav.install">Install</a>
       <a href="#cost" data-i18n="nav.cost">Cost and privacy</a>
@@ -138,6 +139,26 @@
         <button type="button" class="linkish" id="demo-replay" hidden data-i18n="demo.replay">Replay</button>
       </figcaption>
     </figure>
+  </div>
+</section>
+
+<!-- ============ VIDEO ============ -->
+<section class="sec" id="video" aria-labelledby="video-title">
+  <div class="wrap sec-in">
+    <div class="sec-head">
+      <h2 id="video-title" data-i18n="video.title">See it in action</h2>
+      <p data-i18n="video.lead">A 77-second tour. The French to English sample is real Gemini Live Translate output, not re-recorded.</p>
+    </div>
+    <div class="sec-body">
+      <div class="video-frame">
+        <a class="yt" id="demo-video" href="https://www.youtube.com/watch?v=iwgb7Es6ySU" data-yt="iwgb7Es6ySU">
+          <img src="assets/video/poster.jpg" width="1280" height="720" alt="" loading="lazy" decoding="async">
+          <span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+          <span class="sr-only" data-i18n="video.play">Play the demo video (loads YouTube)</span>
+        </a>
+      </div>
+      <p class="aside" data-i18n="video.note">Nothing loads from YouTube until you press play (privacy-enhanced mode). The French source voice is a neural text-to-speech voice; live, the translation starts about 1 to 2.5 s after you start speaking. <a href="https://www.youtube.com/watch?v=iwgb7Es6ySU">Watch on YouTube</a></p>
+    </div>
   </div>
 </section>
 

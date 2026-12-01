@@ -221,6 +221,15 @@ ul, ol { margin: 0; padding: 0; }
 .aside { color: var(--muted); font-size: .92rem; margin-top: 18px; }
 h3 { font-size: 1.2rem; line-height: 1.3; font-weight: 650; }
 
+/* Demo video */
+.video-frame { background: var(--win); border: 1px solid var(--border); border-radius: 18px; padding: clamp(6px, 1vw, 10px); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+.video-frame .yt, .video-frame .yt-frame { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; overflow: hidden; background: #000; }
+.video-frame .yt img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(0.16, 1, 0.3, 1), filter .3s; }
+.video-frame .yt:hover img { transform: scale(1.015); filter: brightness(.85); }
+.yt-play { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; display: grid; place-items: center; padding-left: 4px; border-radius: 50%; color: #fff; background: var(--accent-btn); box-shadow: 0 10px 34px rgba(106, 75, 235, .55); transition: transform .3s cubic-bezier(0.16, 1, 0.3, 1), background .2s; }
+.video-frame .yt:hover .yt-play { transform: scale(1.08); background: var(--accent-btn-hover); }
+.video-frame .yt:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
+
 /* How it works */
 .flow { background: var(--win); border: 1px solid var(--border); border-radius: 18px; padding: clamp(16px, 2.4vw, 28px); }
 .flow-controls { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-bottom: 18px; }

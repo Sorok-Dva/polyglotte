@@ -510,4 +510,24 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+  // Demo video: a local poster until the visitor presses play, then the youtube-nocookie player.
+  (function () {
+    var link = document.getElementById('demo-video');
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      var lang = state.lang === 'fr' ? 'fr' : 'en';
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + link.getAttribute('data-yt') +
+        '?autoplay=1&rel=0&hl=' + lang + '&cc_lang_pref=' + lang + (lang === 'fr' ? '&cc_load_policy=1' : '');
+      f.title = lang === 'fr' ? 'Vidéo de démonstration de Polyglotte' : 'Polyglotte demo video';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.className = 'yt-frame';
+      link.replaceWith(f);
+      f.focus();
+    });
+  })();
 })();

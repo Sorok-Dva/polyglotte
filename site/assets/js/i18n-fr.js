@@ -7,6 +7,7 @@ window.POLYGLOTTE_FR = {
   'nav.skip': 'Aller au contenu',
   'nav.home': 'Polyglotte, retour en haut',
   'nav.label': 'Sections',
+  'nav.video': 'Démo',
   'nav.how': 'Fonctionnement',
   'nav.install': 'Installation',
   'nav.cost': 'Coût et confidentialité',
@@ -52,6 +53,11 @@ window.POLYGLOTTE_FR = {
   'demo.o5': 'Uwaga, drugi pull idzie od',
   'demo.caption': 'La fenêtre de sous-titres, telle qu’elle se remplit pendant un raid&nbsp;: chaque ligne est la phrase d’un coéquipier traduite dans ta langue, avec l’original et sa langue détectée en dessous. Tes propres phrases s’affichent en violet.',
   'demo.replay': 'Rejouer',
+
+  'video.title': 'La démo en vidéo',
+  'video.lead': 'Un tour en 77&nbsp;secondes. L’extrait français → anglais est une vraie sortie de Gemini Live Translate, pas un réenregistrement.',
+  'video.note': 'Rien n’est chargé depuis YouTube avant que tu lances la lecture (mode confidentialité renforcée). La voix française source est une voix de synthèse neuronale&nbsp;; en direct, la traduction démarre environ 1 à 2,5&nbsp;s après le début de ta phrase. <a href="https://www.youtube.com/watch?v=iwgb7Es6ySU">Voir sur YouTube</a>',
+  'video.play': 'Lire la vidéo de démo (charge YouTube)',
 
   'how.title': 'Comment ça marche',
   'how.lead': 'Polyglotte se place entre ton micro et Discord. Pas de bot, pas d’intégration à Discord, rien à installer pour tes coéquipiers&nbsp;: deux sessions de traduction indépendantes tournent sur ton ordinateur, une pour chaque sens.',
