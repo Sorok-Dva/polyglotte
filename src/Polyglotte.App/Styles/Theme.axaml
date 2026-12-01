@@ -1,5 +1,5 @@
 <!--
-  Jetons de couleur de Polyglotte (maquette .private/design/mockup.html). Thème sombre, une couleur d'accent violette,
+  Jetons de couleur de Polyglotte. Thème sombre, une couleur d'accent violette,
   un code couleur fixe pour le mode : vert = Traduire, ambre = Direct, rouge = Muet, gris = au repos.
   Les clés « ComboBox… », « TextControl… »… remplacent celles du thème Fluent pour que ses contrôles suivent la palette.
 -->
@@ -45,7 +45,7 @@
     <SolidColorBrush x:Key="Mute" Color="{StaticResource MuteColor}" />
     <SolidColorBrush x:Key="Idle" Color="{StaticResource IdleColor}" />
 
-    <!-- Variantes translucides (rgba de la maquette) -->
+    <!-- Variantes translucides (rgba) -->
     <SolidColorBrush x:Key="TranslateBg" Color="#2422D37A" />
     <SolidColorBrush x:Key="TranslateLine" Color="#7322D37A" />
     <SolidColorBrush x:Key="DirectBg" Color="#24FFB020" />

@@ -1,5 +1,5 @@
 <!--
-  Composants de la maquette : fenêtres, en-tête, contrôle segmenté du mode, cartes, pastilles, bannière, boutons,
+  Composants de l'interface : fenêtres, en-tête, contrôle segmenté du mode, cartes, pastilles, bannière, boutons,
   interrupteurs, listes déroulantes, cartes de vérification de l'assistant, superposition compacte.
   Les gabarits n'utilisent jamais le nom « PART_ContentPresenter » : les déclencheurs du thème Fluent ne peuvent
   donc pas y remettre leurs propres couleurs.
@@ -417,7 +417,7 @@
         <Setter Property="Foreground" Value="{DynamicResource Accent2}" />
     </Style>
 
-    <!-- Listes déroulantes (« select » de la maquette) et badge de paire déroulant -->
+    <!-- Listes déroulantes (« select ») et badge de paire déroulant -->
     <Style Selector="ComboBox">
         <Setter Property="FontSize" Value="13" />
         <Setter Property="MinHeight" Value="32" />
