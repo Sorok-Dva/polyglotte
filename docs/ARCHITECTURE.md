@@ -58,7 +58,8 @@ hotkeys) are applied in place.
   optionally, dubbed audio to the headset.
 - **Cue player**: mode change sounds, always to the chosen headset, never to the cable or to an aggregate device that
   might contain it (`DeviceResolver.IsSafeForSounds`).
-- **Bounded buffers** (`LatencyCappedWaveProvider`): when a buffer exceeds its cap (0.4 s for the translation), the
+- **Bounded buffers** (`LatencyCappedWaveProvider`): when a buffer exceeds its cap (0.2 s for the raw voice, 1.5 s for the translation
+  and the dub, enough to absorb the bursts Gemini sends), the
   oldest audio is dropped and the drop is logged. Delay never builds up over an evening.
 
 ## Translation lanes
