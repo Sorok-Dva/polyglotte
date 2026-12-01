@@ -65,6 +65,9 @@ interpreter that streams speech to speech.
   too, in another colour, so you can check what was said for you. Adjustable font size, always on top, copy and
   clear, and a **compact overlay** (borderless, semi-transparent, last lines only).
 - **Optional dubbing**: hear your teammates' translated speech in your headset, with its own volume.
+- **Original voices slider**: turn your teammates' original Discord voices down so you mostly hear the translation.
+  The translation still gets their full voice. Windows lowers Discord in the volume mixer and restores it when
+  Polyglotte closes; macOS mutes Discord and replays it in your headset at the chosen volume.
 - **Global hotkeys** for Mute and Translate ↔ Direct, configurable.
 - **Cost meter**: live session cost and running total.
 - **Pay only for speech.** A noise gate (with pre-roll and tail so that words are not cut) sends nothing while

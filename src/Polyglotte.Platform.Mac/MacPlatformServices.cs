@@ -86,7 +86,13 @@ public sealed class MacPlatformServices : IPlatformServices
         return new MacRenderOutput(deviceId, source, volume);
     }
 
-    public IAppAudioCapture CreateDiscordCapture() => new MacDiscordCapture();
+    public IAppAudioCapture CreateDiscordCapture(OriginalVoicesHost? originalVoices = null) =>
+        new MacDiscordCapture(originalVoices is null ? null : new MacOriginalReplay(originalVoices.HeadsetId, _catalog));
+
+    /// <summary>
+    /// Rien à restaurer : le tap privé qui coupe Discord appartient au processus de Polyglotte et disparaît avec lui.
+    /// </summary>
+    public bool RestoreDiscordVolume(Polyglotte.Core.Config.AppVolumeRestore pending) => true;
 
     public ICuePlayer CreateCuePlayer(Func<string?> headsetId) => new MacCuePlayer(headsetId, _catalog);
 

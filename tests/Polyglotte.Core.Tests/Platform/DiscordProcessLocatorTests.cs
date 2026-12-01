@@ -27,3 +27,21 @@ public class DiscordProcessLocatorTests
         Assert.Equal(300, DiscordProcessLocator.FindRoot([p[0]]));
     }
 }
+
+public class DiscordProcessLocatorPidsTests
+{
+    [Fact]
+    public void DiscordPids_EveryDiscordNamedProcess_NeverOthers()
+    {
+        ProcInfo[] p =
+        [
+            new(1, 0, "explorer.exe"), new(100, 1, "Discord.exe"), new(101, 100, "Discord"),
+            new(200, 100, "game.exe"), new(300, 1, "DiscordPTB.exe"), new(400, 100, "DiscordSystemHelper.exe"),
+        ];
+        Assert.Equal([100, 101, 300], DiscordProcessLocator.DiscordPids(p).Order());
+    }
+
+    [Fact]
+    public void DiscordPids_NoDiscord_IsEmpty() =>
+        Assert.Empty(DiscordProcessLocator.DiscordPids([new(1, 0, "explorer.exe")]));
+}

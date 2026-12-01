@@ -13,7 +13,7 @@ public typealias PAPermissionCallback = @convention(c) (UnsafeMutableRawPointer?
 public typealias PAHotkeyCallback = @convention(c) (UnsafeMutableRawPointer?, Int32) -> Void
 
 /// Bumped on any incompatible change of polyglotte_audio.h.
-public let paABIVersion: Int32 = 3
+public let paABIVersion: Int32 = 4
 
 let handles = HandleRegistry()
 
@@ -148,13 +148,36 @@ public func pa_tap_open_bundle_prefix(
     _ prefix: UnsafePointer<CChar>?, _ callback: PAAudioCallback?, _ eventCallback: PAEventCallback?,
     _ context: UnsafeMutableRawPointer?, _ status: UnsafeMutablePointer<Int32>?
 ) -> UnsafeMutableRawPointer? {
-    LastError.clear()
-    guard let callback, let text = BundlePrefixMatcher.normalize(CStrings.read(prefix)) else {
-        LastError.set("pa_tap_open_bundle_prefix: prefix and callback are required.")
+    openTap("pa_tap_open_bundle_prefix", prefix, TapOptions(), callback, eventCallback, context, status)
+}
+
+@_cdecl("pa_tap_open_bundle_prefix_ex")
+public func pa_tap_open_bundle_prefix_ex(
+    _ prefix: UnsafePointer<CChar>?, _ options: UInt32, _ callback: PAAudioCallback?, _ eventCallback: PAEventCallback?,
+    _ context: UnsafeMutableRawPointer?, _ status: UnsafeMutablePointer<Int32>?
+) -> UnsafeMutableRawPointer? {
+    guard let parsed = TapOptions.parse(options) else {
+        LastError.clear()
+        LastError.set("pa_tap_open_bundle_prefix_ex: unknown option bits 0x\(String(options, radix: 16)).")
         write(status, PATapStatus.error.rawValue)
         return nil
     }
-    let (handle, result, message) = TapHandle.open(prefix: text, callback: callback, eventCallback: eventCallback, context: ClientContext(raw: context))
+    return openTap("pa_tap_open_bundle_prefix_ex", prefix, parsed, callback, eventCallback, context, status)
+}
+
+private func openTap(
+    _ name: String, _ prefix: UnsafePointer<CChar>?, _ options: TapOptions, _ callback: PAAudioCallback?,
+    _ eventCallback: PAEventCallback?, _ context: UnsafeMutableRawPointer?, _ status: UnsafeMutablePointer<Int32>?
+) -> UnsafeMutableRawPointer? {
+    LastError.clear()
+    guard let callback, let text = BundlePrefixMatcher.normalize(CStrings.read(prefix)) else {
+        LastError.set("\(name): prefix and callback are required.")
+        write(status, PATapStatus.error.rawValue)
+        return nil
+    }
+    let (handle, result, message) = TapHandle.open(
+        prefix: text, options: options, callback: callback, eventCallback: eventCallback, context: ClientContext(raw: context)
+    )
     write(status, result.rawValue)
     if !message.isEmpty { LastError.set(message) }
     guard let handle else { return nil }

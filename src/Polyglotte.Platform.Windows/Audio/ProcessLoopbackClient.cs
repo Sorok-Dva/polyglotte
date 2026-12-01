@@ -8,7 +8,8 @@ namespace Polyglotte.Platform.Windows.Audio;
 /// <summary>
 /// Capture « process loopback » (audio d'un processus et de ses enfants) : NAudio 2.2.1 ne sait pas
 /// l'activer, on appelle donc ActivateAudioInterfaceAsync("VAD\Process_Loopback") nous-mêmes puis on
-/// enveloppe l'IAudioClient obtenu. Format demandé : 48 kHz / 16 bits / stéréo (conversion automatique).
+/// enveloppe l'IAudioClient obtenu. Format demandé : 48 kHz / float 32 bits / stéréo (conversion automatique) : la
+/// compensation du volume de Discord (voir <see cref="DiscordSessionVolume"/>) se fait avant toute réduction à 16 bits.
 /// </summary>
 internal sealed class ProcessLoopbackClient : IDisposable
 {
@@ -51,7 +52,7 @@ internal sealed class ProcessLoopbackClient : IDisposable
             var client = new AudioClient((IAudioClient)obj);
             try
             {
-                var wf = new WaveFormat(SampleRate, 16, Channels);
+                var wf = WaveFormat.CreateIeeeFloatWaveFormat(SampleRate, Channels);
                 client.Initialize(AudioClientShareMode.Shared,
                     AudioClientStreamFlags.Loopback | AudioClientStreamFlags.AutoConvertPcm | AudioClientStreamFlags.SrcDefaultQuality,
                     2_000_000, 0, wf, Guid.Empty);

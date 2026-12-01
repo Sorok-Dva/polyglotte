@@ -67,6 +67,9 @@ simultané qui traduit la voix en continu.
   toujours au premier plan, copier et effacer, et un **mode compact** (sans bordure, semi-transparent, dernières
   lignes seulement).
 - **Doublage optionnel** : entends la traduction de tes coéquipiers dans ton casque, avec son propre volume.
+- **Curseur « Voix originales »** : baisse les voix d'origine de tes coéquipiers dans Discord pour entendre surtout la
+  traduction, qui reçoit toujours leur voix entière. Sous Windows, Discord est baissé dans le mélangeur de volume et
+  restauré à la fermeture de Polyglotte ; sous macOS, Discord est coupé et rejoué dans ton casque au volume choisi.
 - **Raccourcis clavier globaux** pour Muet et Traduire ↔ Direct, réglables.
 - **Compteur de coût** : coût de la session en direct et cumul.
 - **Tu ne paies que la parole.** Une porte de bruit (avec pré-roll et queue pour ne pas couper les mots) n'envoie

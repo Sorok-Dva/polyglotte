@@ -24,7 +24,7 @@ static void on_event(void *ctx, int32_t event, const char *message) { (void)ctx;
 static void on_notify(void *ctx) { (void)ctx; }
 
 int main(void) {
-    CHECK(pa_abi_version() == 3);
+    CHECK(pa_abi_version() == 4);
 
     char *json = pa_devices_json();
     CHECK(json != NULL && json[0] == '[');
@@ -48,6 +48,10 @@ int main(void) {
 
     int32_t status = 12345;
     CHECK(pa_tap_open_bundle_prefix("", on_audio, NULL, NULL, &status) == NULL && status == PA_TAP_ERROR);
+    status = 12345;
+    CHECK(pa_tap_open_bundle_prefix_ex("", PA_TAP_OPTION_MUTE, on_audio, NULL, NULL, &status) == NULL && status == PA_TAP_ERROR);
+    status = 12345;
+    CHECK(pa_tap_open_bundle_prefix_ex("com.hnc.Discord", 0x80u, on_audio, NULL, NULL, &status) == NULL && status == PA_TAP_ERROR);
 
     pa_handle bogus = (pa_handle)(uintptr_t)0xFEEDu;
     for (int i = 0; i < 2; i++) {

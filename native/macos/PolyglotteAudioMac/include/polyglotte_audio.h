@@ -5,8 +5,9 @@
  * output to a chosen device, capture of one application's audio through a Core Audio process tap,
  * Keychain storage and global hotkeys.
  *
- * ABI version: 3 (see pa_abi_version). Version 3 adds "transportType" and "subDeviceUids" to
- * pa_devices_json; nothing else changed since version 2. The library is written in Swift; every function below is a
+ * ABI version: 4 (see pa_abi_version). Version 4 adds pa_tap_open_bundle_prefix_ex and its
+ * PA_TAP_OPTION_* flags (muting the tapped processes); nothing else changed since version 3, which
+ * added "transportType" and "subDeviceUids" to pa_devices_json. The library is written in Swift; every function below is a
  * plain C symbol (@_cdecl).
  *
  * ---------------------------------------------------------------------------------------------
@@ -92,6 +93,12 @@ extern "C" {
 #define PA_TAP_UNSUPPORTED_OS 3     /* NULL handle: macOS older than 14.2 */
 #define PA_TAP_ERROR 4              /* NULL handle: bad arguments or Core Audio failure */
 
+/* Options of pa_tap_open_bundle_prefix_ex (bit flags; any other bit is rejected). */
+#define PA_TAP_OPTION_MUTE 0x1u     /* mute the tapped processes while the tap exists (CATapDescription
+                                       muteBehavior = muted): the user no longer hears them, the tap still
+                                       captures them. The host app may replay the captured audio itself.
+                                       Without it the tap is not muted (as pa_tap_open_bundle_prefix). */
+
 /* Events (pa_event_cb). The message is UTF-8 English, valid only during the call. */
 #define PA_EVENT_DEVICE_LOST 1      /* mic/out: device unplugged or disabled, or (mic) its sample rate
                                        changed. The handle is now silent: close it and reopen. */
@@ -142,7 +149,7 @@ typedef void (*pa_hotkey_cb)(void *ctx, int32_t id);
  * General
  * -------------------------------------------------------------------------------------------- */
 
-/* 3 for this header. Check it right after loading the library. */
+/* 4 for this header. Check it right after loading the library. */
 int32_t pa_abi_version(void);
 
 /* Frees a string (or any pointer) returned by this library. NULL is accepted. */
@@ -237,6 +244,13 @@ int32_t pa_tap_permission_status(void);
    The app needs NSAudioCaptureUsageDescription; macOS prompts when the tap first starts. */
 pa_handle pa_tap_open_bundle_prefix(const char *prefix, pa_audio_cb cb, pa_event_cb event_cb, void *ctx,
                                     int32_t *status);
+
+/* Same as pa_tap_open_bundle_prefix with `options` (PA_TAP_OPTION_* flags, 0 = none). With
+   PA_TAP_OPTION_MUTE every rebuilt tap mutes the matching processes too; closing the handle (or the
+   process exiting: the tap is private) unmutes them. To change the options, close and reopen.
+   Unknown option bits: NULL, *status PA_TAP_ERROR, pa_last_error explains. */
+pa_handle pa_tap_open_bundle_prefix_ex(const char *prefix, uint32_t options, pa_audio_cb cb, pa_event_cb event_cb,
+                                       void *ctx, int32_t *status);
 
 /* 1 when the tap currently captures at least one process, 0 when waiting, PA_ERR_INVALID_ARG for
    an unknown handle. */

@@ -70,6 +70,8 @@ public sealed partial class MainViewModel
             // Dernière vérification (thread de l'interface) : le moteur suit le mode affiché.
             if (engine.OutboundEnabled && engine.Controller.Requested != RequestedMode)
                 engine.Controller.SetRequested(RequestedMode);
+            // Curseur déplacé avant l'enregistrement différé : le moteur suit la valeur affichée.
+            engine.OriginalVoicesVolume = (float)OriginalVoicesVolume;
         }
         catch (Exception e)
         {
@@ -91,7 +93,7 @@ public sealed partial class MainViewModel
         // moteur publié. Tout est réglé avant Start, qui ouvre le micro et CABLE Input (jamais de voix brute en Muet).
         lock (_modeLock)
         {
-            engine = new Engine(settings, apiKey, _platform, (VoiceMode)_desiredMode, _lastNonMute);
+            engine = new Engine(settings, apiKey, _platform, (VoiceMode)_desiredMode, _lastNonMute, (ReadDiscordVolumeRestore, WriteDiscordVolumeRestore));
             engine.TranscriptChanged += OnEngineTranscript;
             _startingEngine = engine;
             // Mode changé pendant la reconstruction (sans moteur pour jouer le son) : on l'annonce une fois.
@@ -111,6 +113,15 @@ public sealed partial class MainViewModel
             catch (Exception e) { Log.Error(e, "Libération du moteur après un échec de démarrage impossible"); }
             throw;
         }
+    }
+
+    // Thread de fond (capture de Discord) : la baisse de Discord à restaurer après un arrêt brutal.
+    private AppVolumeRestore? ReadDiscordVolumeRestore() => _settings.Current.DiscordVolumeRestore;
+
+    private void WriteDiscordVolumeRestore(AppVolumeRestore? restore)
+    {
+        if (!_settings.Update(s => s with { DiscordVolumeRestore = restore }))
+            Log.Warn("Baisse de Discord à restaurer : enregistrement impossible");
     }
 
     /// <summary>Arrête le moteur courant (s'il existe) et enregistre son coût.</summary>

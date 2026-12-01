@@ -10,6 +10,13 @@ public static class DiscordProcessLocator
         return Names.Any(x => string.Equals(x, n, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>
+    /// Tous les processus Discord (par leur nom : les autres processus de l'arbre, comme un jeu lancé depuis Discord,
+    /// n'en font jamais partie). Ce sont eux dont on règle le volume.
+    /// </summary>
+    public static IReadOnlyList<int> DiscordPids(IReadOnlyList<ProcInfo> procs) =>
+        procs.Where(IsDiscord).Select(p => p.Pid).ToList();
+
     /// <summary>Processus Discord dont le parent n'est pas Discord (ou n'existe plus) ; le plus petit PID.</summary>
     public static int? FindRoot(IReadOnlyList<ProcInfo> procs)
     {

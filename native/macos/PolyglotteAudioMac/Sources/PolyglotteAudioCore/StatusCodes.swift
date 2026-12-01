@@ -30,6 +30,27 @@ public enum PATapStatus: Int32, Sendable, CaseIterable {
     public var returnsHandle: Bool { self == .ok || self == .noProcess }
 }
 
+/// Options of `pa_tap_open_bundle_prefix_ex` (mirrors PA_TAP_OPTION_* in polyglotte_audio.h).
+public struct TapOptions: Sendable, Equatable {
+    /// PA_TAP_OPTION_MUTE: the tapped processes are muted while the tap exists.
+    public static let muteFlag: UInt32 = 0x1
+    /// Every flag this ABI version knows; any other bit is rejected.
+    public static let knownFlags: UInt32 = muteFlag
+
+    /// The user no longer hears the tapped processes (CATapDescription.muteBehavior = .muted).
+    public var muted: Bool
+
+    public init(muted: Bool = false) {
+        self.muted = muted
+    }
+
+    /// nil when `raw` holds a bit this ABI version does not know.
+    public static func parse(_ raw: UInt32) -> TapOptions? {
+        guard raw & ~knownFlags == 0 else { return nil }
+        return TapOptions(muted: raw & muteFlag != 0)
+    }
+}
+
 /// Asynchronous events delivered to `pa_event_cb` (mirrors PA_EVENT_* in polyglotte_audio.h).
 public enum PAEvent: Int32, Sendable, CaseIterable {
     case deviceLost = 1

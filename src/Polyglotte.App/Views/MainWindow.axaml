@@ -173,9 +173,15 @@
                                   SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedHeadsetId, Mode=TwoWay}"
                                   ToolTip.Tip="{DynamicResource Main.HeadsetTip}" />
                     </Grid>
-                    <Grid ColumnDefinitions="64,*" IsVisible="{Binding DubEnabled}">
-                        <TextBlock Classes="label" Text="{DynamicResource Main.Field.Volume}" />
+                    <Grid ColumnDefinitions="104,*,42" IsVisible="{Binding DubEnabled}" ToolTip.Tip="{DynamicResource Main.Volume.DubTip}">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Volume.Dub}" />
                         <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding DubVolume}" Margin="0,-8" />
+                        <TextBlock Grid.Column="2" Classes="label" HorizontalAlignment="Right" Text="{Binding DubVolumeText}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="104,*,42" IsVisible="{Binding InboundEnabled}" ToolTip.Tip="{DynamicResource Main.Volume.OriginalTip}">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Volume.Original}" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding OriginalVoicesVolume}" Margin="0,-8" />
+                        <TextBlock Grid.Column="2" Classes="label" HorizontalAlignment="Right" Text="{Binding OriginalVoicesVolumeText}" />
                     </Grid>
                     <Button HorizontalAlignment="Stretch" Click="OpenTranslation_Click">
                         <StackPanel Orientation="Horizontal" Spacing="8">

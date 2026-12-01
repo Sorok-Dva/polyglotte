@@ -36,6 +36,17 @@ public sealed record AppSettings
     public bool InboundEnabled { get; init; } = true;
     public bool DubEnabled { get; init; }
     public float DubVolume { get; init; } = 0.8f;
+
+    /// <summary>
+    /// Volume des voix originales de Discord entendues dans le casque (0..1 ; 1 : inchangé), appliqué à chaud tant que
+    /// la voie des autres est activée. Windows : Discord est baissé dans le mélangeur de volume (plancher de 5 % si la
+    /// capture doit être compensée, voir <see cref="Audio.OriginalVoices"/>) ; macOS : Discord est coupé par le tap et
+    /// rejoué par Polyglotte à ce volume.
+    /// </summary>
+    public float OriginalVoicesVolume { get; init; } = 1f;
+
+    /// <summary>Baisse de Discord encore à restaurer (Windows, après un arrêt brutal), sinon null. Tenue par l'appli.</summary>
+    public AppVolumeRestore? DiscordVolumeRestore { get; init; }
     public bool TextEnabled { get; init; } = true;
 
     public GateOptions OutboundGate { get; init; } = new();

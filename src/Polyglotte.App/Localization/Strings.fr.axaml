@@ -116,6 +116,12 @@
     <sys:String x:Key="Main.HeadsetTip">Casque : reçoit la voix doublée et les sons de notification (jamais CABLE)</sys:String>
     <sys:String x:Key="Main.HeadsetTip.Mac">Casque : reçoit la voix doublée et les sons de notification (jamais BlackHole)</sys:String>
     <sys:String x:Key="Main.Volume">vol</sys:String>
+    <sys:String x:Key="Main.Volume.Dub">Voix doublée</sys:String>
+    <sys:String x:Key="Main.Volume.DubTip">Volume de la traduction lue dans le casque</sys:String>
+    <sys:String x:Key="Main.Volume.Original">Voix originales</sys:String>
+    <sys:String x:Key="Main.Volume.OriginalTip">Baisse les voix d'origine des autres dans Discord (la traduction, elle, les entend toujours en entier). Baisse Discord dans le mélangeur de volume Windows, restauré à la fermeture.</sys:String>
+    <sys:String x:Key="Main.Volume.OriginalTip.Mac">Baisse les voix d'origine des autres dans Discord (la traduction, elle, les entend toujours en entier). Sous 100 %, Discord est coupé et rejoué par Polyglotte dans le casque, à ce volume.</sys:String>
+    <sys:String x:Key="Main.Percent">{0} %</sys:String>
     <sys:String x:Key="Main.OpenTranslation">Ouvrir la fenêtre de traduction</sys:String>
     <sys:String x:Key="Main.SettingsTip">Paramètres</sys:String>
     <sys:String x:Key="Main.Cost">Coût : session {0:0.00} $ · total {1:0.00} $</sys:String>

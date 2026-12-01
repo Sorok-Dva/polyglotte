@@ -20,7 +20,7 @@ public static class Program
         }
         if (args.Contains("--selftest", StringComparer.OrdinalIgnoreCase))
         {
-            if (OperatingSystem.IsWindows()) return WindowsSelfTest.RunFromCommandLine();
+            if (OperatingSystem.IsWindows()) return WindowsSelfTest.RunFromCommandLine(args); // --discord-volume : volume de Discord seul
             if (OperatingSystem.IsMacOS()) return MacSelfTest.RunFromCommandLine(args); // --devices-only : sans audio
             Console.Error.WriteLine("--selftest : pas disponible sur ce système.");
             return 2;

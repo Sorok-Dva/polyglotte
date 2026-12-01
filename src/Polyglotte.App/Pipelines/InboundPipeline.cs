@@ -12,6 +12,9 @@ namespace Polyglotte.App.Pipelines;
 /// queue de silence (<see cref="SpeechTail"/> ; Discord ne livre plus rien quand il se tait, la queue part alors après
 /// son délai d'arrêt du flux).
 /// Si le doublage est activé : traduction 24 kHz → 48 kHz → tampon plafonné → casque, au volume réglé.
+/// « Voix originales » : volume auquel l'utilisateur entend Discord, réglé par la capture
+/// (<see cref="IAppAudioCapture.SetOriginalVolume"/>) et restauré à la libération ; la traduction reçoit toujours la
+/// voix entière.
 /// </summary>
 internal sealed class InboundPipeline : IDisposable
 {
@@ -26,9 +29,12 @@ internal sealed class InboundPipeline : IDisposable
     private readonly PcmConverter? _dubUpsample;
     private volatile IRenderOutput? _dubOutput;
     private float _dubVolume;
+    private float _originalVolume;
     private volatile bool _attached;
 
-    public InboundPipeline(AppSettings settings, IPlatformServices platform, TranslationLane lane, Action onDeviceLost)
+    /// <param name="originalVoices">De quoi régler le volume des voix originales (null : Discord n'est jamais touché).</param>
+    public InboundPipeline(
+        AppSettings settings, IPlatformServices platform, TranslationLane lane, Action onDeviceLost, OriginalVoicesHost? originalVoices = null)
     {
         _platform = platform;
         _lane = lane;
@@ -36,7 +42,8 @@ internal sealed class InboundPipeline : IDisposable
         _tail = new SpeechTail(SpeechTailOptions.Default, TimeProvider.System, lane.SubmitTail);
         _gate.Closed += _tail.SpeechEnded;
         _dubVolume = Math.Clamp(settings.DubVolume, 0f, 1f);
-        _discord = platform.CreateDiscordCapture();
+        _originalVolume = OriginalVoices.Normalize(settings.OriginalVoicesVolume);
+        _discord = platform.CreateDiscordCapture(originalVoices);
         _discord.Frame16k += OnFrame;
         _discord.Level += DiscordLevel.Set;
         _discord.AttachedChanged += OnAttachedChanged;
@@ -75,8 +82,29 @@ internal sealed class InboundPipeline : IDisposable
         }
     }
 
-    /// <summary>Commence la recherche de Discord (après abonnement).</summary>
-    public void Start() => _discord.Start();
+    /// <summary>Volume des voix originales de Discord (0..1), appliqué à chaud. Tout thread.</summary>
+    public float OriginalVoicesVolume
+    {
+        get => Volatile.Read(ref _originalVolume);
+        set
+        {
+            var v = OriginalVoices.Normalize(value);
+            Volatile.Write(ref _originalVolume, v);
+            _discord.SetOriginalVolume(v);
+        }
+    }
+
+    /// <summary>Applique le volume des voix originales, puis commence la recherche de Discord (après abonnement).</summary>
+    public void Start()
+    {
+        var original = OriginalVoicesVolume;
+        if (original < 1f)
+        {
+            Log.Info("Voix originales de Discord à {Percent} %", (int)Math.Round(original * 100));
+            _discord.SetOriginalVolume(original);
+        }
+        _discord.Start();
+    }
 
     private IDisposable OpenDub(string deviceId, Action<IDisposable, string> lost)
     {

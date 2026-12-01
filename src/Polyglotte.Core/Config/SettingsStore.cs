@@ -73,7 +73,10 @@ public sealed class SettingsStore(string path)
         return new AppSettings();
     }
 
-    /// <summary>Remet aux valeurs par défaut les champs null (ou inconnus, pour la langue) d'un JSON édité à la main.</summary>
+    /// <summary>
+    /// Remet aux valeurs par défaut les champs null (ou inconnus, pour la langue) d'un JSON édité à la main ; ramène les
+    /// volumes de Discord sur 0..1.
+    /// </summary>
     private static AppSettings Normalize(AppSettings s)
     {
         var d = new AppSettings();
@@ -88,6 +91,10 @@ public sealed class SettingsStore(string path)
             Glossary = s.Glossary ?? d.Glossary,
             OutboundGate = s.OutboundGate ?? d.OutboundGate,
             InboundGate = s.InboundGate ?? d.InboundGate,
+            OriginalVoicesVolume = Audio.OriginalVoices.Normalize(s.OriginalVoicesVolume),
+            DiscordVolumeRestore = s.DiscordVolumeRestore is { } r
+                ? new AppVolumeRestore(Audio.OriginalVoices.Normalize(r.Original), Audio.OriginalVoices.Normalize(r.Applied))
+                : null,
         };
     }
 }

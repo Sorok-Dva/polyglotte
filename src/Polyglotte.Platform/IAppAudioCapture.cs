@@ -23,6 +23,14 @@ public interface IAppAudioCapture : IDisposable
     /// </summary>
     string? ProblemKey => null;
 
+    /// <summary>
+    /// Volume auquel l'utilisateur entend les voix originales de l'application (0..1 ; 1 : volume d'origine). Les trames
+    /// (<see cref="Frame16k"/>) n'en dépendent pas : la traduction reçoit toujours la voix entière. Windows : volume de
+    /// l'application dans le mélangeur de Windows ; macOS : l'application est coupée et rejouée dans le casque. Restauré
+    /// à 1 et à la libération. Sans effet sans <see cref="OriginalVoicesHost"/>. Non bloquant, tout thread.
+    /// </summary>
+    void SetOriginalVolume(float volume) { }
+
     /// <summary>Démarre la recherche de l'application. À appeler après l'abonnement aux événements.</summary>
     void Start();
 }

@@ -55,7 +55,11 @@ public sealed class WindowsPlatformServices : IPlatformServices
         }
     }
 
-    public IAppAudioCapture CreateDiscordCapture() => new DiscordCapture(ProcessLister.Snapshot);
+    public IAppAudioCapture CreateDiscordCapture(OriginalVoicesHost? originalVoices = null) =>
+        new DiscordCapture(ProcessLister.Snapshot, originalVoices);
+
+    public bool RestoreDiscordVolume(Polyglotte.Core.Config.AppVolumeRestore pending) =>
+        DiscordSessionVolume.RepairAfterCrash(ProcessLister.Snapshot, pending);
 
     public ICuePlayer CreateCuePlayer(Func<string?> headsetId) => new CuePlayer(() =>
     {

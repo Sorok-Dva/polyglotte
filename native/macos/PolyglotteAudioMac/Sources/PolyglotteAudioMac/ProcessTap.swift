@@ -105,12 +105,13 @@ final class TapSession: @unchecked Sendable {
     deinit { scratch.deallocate() }
 
     static func create(
-        processObjects: [UInt32], label: String, handleGate: CallbackGate, callback: PAAudioCallback, context: ClientContext
+        processObjects: [UInt32], label: String, options: TapOptions, handleGate: CallbackGate, callback: PAAudioCallback,
+        context: ClientContext
     ) throws(OpenFailure) -> TapSession {
         guard let gate = CallbackGate() else { throw OpenFailure(code: .internalError, message: "Out of memory.") }
         let session = TapSession(gate: gate, handleGate: handleGate, callback: callback, context: context)
         do throws(OpenFailure) {
-            try session.build(processObjects: processObjects, label: label)
+            try session.build(processObjects: processObjects, label: label, options: options)
         } catch {
             session.destroy()
             throw error
@@ -122,12 +123,17 @@ final class TapSession: @unchecked Sendable {
         OpenFailure(code: .audioUnit, message: "\(what) failed: \(HAL.describe(status)).", osStatus: status)
     }
 
-    private func build(processObjects: [UInt32], label: String) throws(OpenFailure) {
+    /// Muted only with PA_TAP_OPTION_MUTE; otherwise the user keeps hearing the tapped processes normally.
+    static func muteBehavior(for options: TapOptions) -> CATapMuteBehavior {
+        options.muted ? .muted : .unmuted
+    }
+
+    private func build(processObjects: [UInt32], label: String, options: TapOptions) throws(OpenFailure) {
         let description = CATapDescription(stereoMixdownOfProcesses: processObjects.map { AudioObjectID($0) })
         description.uuid = UUID()
         description.name = "Polyglotte (\(label))"
         description.isPrivate = true
-        description.muteBehavior = .unmuted // the user keeps hearing Discord normally
+        description.muteBehavior = Self.muteBehavior(for: options)
 
         var tap = AudioObjectID(kAudioObjectUnknown)
         var status = AudioHardwareCreateProcessTap(description, &tap)
@@ -231,6 +237,7 @@ final class TapHandle: GatedHandle, @unchecked Sendable {
     private static let pollInterval: DispatchTimeInterval = .seconds(3)
 
     private let prefix: String
+    private let options: TapOptions
     private let callback: PAAudioCallback
     private let context: ClientContext
     private let events: EventSink
@@ -246,8 +253,12 @@ final class TapHandle: GatedHandle, @unchecked Sendable {
     private var reevaluatePending = false
     private var timer: DispatchSourceTimer?
 
-    private init(gates: HandleGates, prefix: String, permission: PAPermission, callback: PAAudioCallback, eventCallback: PAEventCallback?, context: ClientContext) {
+    private init(
+        gates: HandleGates, prefix: String, options: TapOptions, permission: PAPermission, callback: PAAudioCallback,
+        eventCallback: PAEventCallback?, context: ClientContext
+    ) {
         self.prefix = prefix
+        self.options = options
         self.permission = permission
         self.callback = callback
         self.context = context
@@ -267,11 +278,14 @@ final class TapHandle: GatedHandle, @unchecked Sendable {
     }
 
     static func open(
-        prefix: String, callback: PAAudioCallback, eventCallback: PAEventCallback?, context: ClientContext
+        prefix: String, options: TapOptions, callback: PAAudioCallback, eventCallback: PAEventCallback?, context: ClientContext
     ) -> (TapHandle?, PATapStatus, String) {
         let permission = Permissions.audioCapture()
         guard let gates = HandleGates.make() else { return (nil, .error, "Out of memory.") }
-        let handle = TapHandle(gates: gates, prefix: prefix, permission: permission, callback: callback, eventCallback: eventCallback, context: context)
+        let handle = TapHandle(
+            gates: gates, prefix: prefix, options: options, permission: permission, callback: callback,
+            eventCallback: eventCallback, context: context
+        )
         var preflight = PATapStatus.error
         var createStatus: Int32?
         var failure: OpenFailure?
@@ -349,7 +363,9 @@ final class TapHandle: GatedHandle, @unchecked Sendable {
 
     /// On `queue`.
     private func attach(_ ids: [UInt32]) throws(OpenFailure) {
-        let session = try TapSession.create(processObjects: ids, label: prefix, handleGate: audioGate, callback: callback, context: context)
+        let session = try TapSession.create(
+            processObjects: ids, label: prefix, options: options, handleGate: audioGate, callback: callback, context: context
+        )
         self.session = session
         currentIDs = ids
         failedIDs = []

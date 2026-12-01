@@ -34,6 +34,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly DispatcherTimer _refreshTimer;
     private readonly DispatcherTimer _costTimer;
     private readonly DispatcherTimer _volumeSaveTimer;
+    private readonly DispatcherTimer _originalVolumeTimer;
     private readonly DispatcherTimer _devicesTimer;
     private readonly List<LocalizedText> _warnings = new();
     private IReadOnlyList<AudioDeviceInfo> _devices = [];
@@ -70,7 +71,8 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private bool _inboundEnabled;
     [ObservableProperty] private bool _textEnabled;
     [ObservableProperty] private bool _dubEnabled;
-    [ObservableProperty] private double _dubVolume;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(DubVolumeText))] private double _dubVolume;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OriginalVoicesVolumeText))] private double _originalVoicesVolume;
     [ObservableProperty] private bool _noCableOutput;
 
     public MainViewModel(SettingsService settings, string apiKey, IPlatformServices platform, ISecretStore secrets, Dispatcher dispatcher)
@@ -95,6 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
         _textEnabled = s.TextEnabled;
         _dubEnabled = s.DubEnabled;
         _dubVolume = s.DubVolume;
+        _originalVoicesVolume = s.OriginalVoicesVolume;
         _canChangeMode = s.OutboundEnabled;
         if (!s.OutboundEnabled)
         {
@@ -110,7 +113,14 @@ public sealed partial class MainViewModel : ObservableObject
         _volumeSaveTimer.Tick += (_, _) =>
         {
             _volumeSaveTimer.Stop();
-            Save(x => x with { DubVolume = (float)DubVolume });
+            SaveVolumes();
+        };
+        // Les voix originales : appliquées 100 ms après le dernier mouvement du curseur (Windows règle le mélangeur).
+        _originalVolumeTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(100) };
+        _originalVolumeTimer.Tick += (_, _) =>
+        {
+            _originalVolumeTimer.Stop();
+            if (_engine is { } engine) engine.OriginalVoicesVolume = (float)OriginalVoicesVolume;
         };
         _devicesTimer = new DispatcherTimer(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(500) };
         _devicesTimer.Tick += async (_, _) =>
@@ -137,6 +147,14 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<AudioDeviceInfo> Headsets { get; } = new();
 
     public IReadOnlyList<LanguageOption> Languages { get; } = LanguageOption.CreateAll();
+
+    /// <summary>« 80 % » : volume du doublage.</summary>
+    public string DubVolumeText => Percent(DubVolume);
+
+    /// <summary>« 100 % » : volume des voix originales de Discord.</summary>
+    public string OriginalVoicesVolumeText => Percent(OriginalVoicesVolume);
+
+    private static string Percent(double volume) => Loc.Format("Main.Percent", (int)Math.Round(Math.Clamp(volume, 0, 1) * 100));
 
     public string HotkeyMute => _settings.Current.HotkeyMute;
     public string HotkeyDirect => _settings.Current.HotkeyDirect;
@@ -216,10 +234,11 @@ public sealed partial class MainViewModel : ObservableObject
         _refreshTimer.Stop();
         _costTimer.Stop();
         _devicesTimer.Stop();
+        _originalVolumeTimer.Stop();
         if (_volumeSaveTimer.IsEnabled)
         {
             _volumeSaveTimer.Stop();
-            Save(x => x with { DubVolume = (float)DubVolume });
+            SaveVolumes();
         }
         await StopEngineAsync();
     }
@@ -244,6 +263,8 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(InboundTitle));
         OnPropertyChanged(nameof(FixSwappedText));
         OnPropertyChanged(nameof(HotkeyHint));
+        OnPropertyChanged(nameof(DubVolumeText));
+        OnPropertyChanged(nameof(OriginalVoicesVolumeText));
         OnPropertyChanged(nameof(IsFrench));
         OnPropertyChanged(nameof(IsEnglish));
         UpdateLastOutboundSentence();
@@ -434,6 +455,7 @@ public sealed partial class MainViewModel : ObservableObject
             TextEnabled = s.TextEnabled;
             DubEnabled = s.DubEnabled;
             DubVolume = s.DubVolume;
+            OriginalVoicesVolume = s.OriginalVoicesVolume;
         }
         finally
         {
@@ -496,6 +518,18 @@ public sealed partial class MainViewModel : ObservableObject
         _volumeSaveTimer.Stop();
         _volumeSaveTimer.Start();
     }
+
+    partial void OnOriginalVoicesVolumeChanged(double value)
+    {
+        _originalVolumeTimer.Stop();
+        _originalVolumeTimer.Start();
+        if (_loading) return;
+        _volumeSaveTimer.Stop();
+        _volumeSaveTimer.Start();
+    }
+
+    private void SaveVolumes() =>
+        Save(x => x with { DubVolume = (float)DubVolume, OriginalVoicesVolume = (float)OriginalVoicesVolume });
 
     private void ApplyAndRestart(Func<AppSettings, AppSettings> change)
     {

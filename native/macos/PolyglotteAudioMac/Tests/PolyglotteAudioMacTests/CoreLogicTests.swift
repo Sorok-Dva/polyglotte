@@ -205,6 +205,25 @@ final class StatusMappingTests: XCTestCase {
     }
 }
 
+final class TapOptionsTests: XCTestCase {
+    func testFlagValueMatchesTheHeader() {
+        XCTAssertEqual(TapOptions.muteFlag, 0x1) // PA_TAP_OPTION_MUTE
+        XCTAssertEqual(TapOptions.knownFlags, 0x1)
+    }
+
+    func testParse() {
+        XCTAssertEqual(TapOptions.parse(0), TapOptions(muted: false))
+        XCTAssertEqual(TapOptions.parse(0x1), TapOptions(muted: true))
+        XCTAssertNil(TapOptions.parse(0x2))
+        XCTAssertNil(TapOptions.parse(0x3))
+        XCTAssertNil(TapOptions.parse(UInt32.max))
+    }
+
+    func testDefaultIsUnmuted() {
+        XCTAssertFalse(TapOptions().muted)
+    }
+}
+
 final class HandleRegistryTests: XCTestCase {
     func testCloseIsIdempotent() {
         let registry = HandleRegistry()

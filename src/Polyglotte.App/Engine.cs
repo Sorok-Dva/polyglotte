@@ -64,9 +64,14 @@ public sealed class Engine : IAsyncDisposable
 
     /// <param name="initialRequested">Mode demandé au démarrage (Muet forcé si la voie sortante est désactivée).</param>
     /// <param name="lastNonMute">« Mode précédent » que <c>Ctrl+Alt+M</c> rétablit si l'on démarre en Muet.</param>
+    /// <param name="discordVolumeJournal">
+    /// Lecture et enregistrement de la baisse de Discord à restaurer après un arrêt brutal (Windows) ; null : le volume
+    /// des voix originales n'est jamais réglé.
+    /// </param>
     public Engine(
         AppSettings settings, string apiKey, IPlatformServices platform,
-        VoiceMode initialRequested = VoiceMode.Translate, VoiceMode lastNonMute = VoiceMode.Translate)
+        VoiceMode initialRequested = VoiceMode.Translate, VoiceMode lastNonMute = VoiceMode.Translate,
+        (Func<AppVolumeRestore?> Read, Action<AppVolumeRestore?> Write)? discordVolumeJournal = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentException.ThrowIfNullOrEmpty(apiKey);
@@ -92,7 +97,11 @@ public sealed class Engine : IAsyncDisposable
 
         _reconcileTimer = new Timer(_ => Reconcile(), null, Timeout.Infinite, Timeout.Infinite);
         _outbound = new OutboundPipeline(settings, platform, _outLane, Controller, _latency, ScheduleRetryAfterLoss);
-        if (settings.InboundEnabled) _inbound = new InboundPipeline(settings, platform, _inLane, ScheduleRetryAfterLoss);
+        // Casque relu à chaque ouverture (macOS : relecture des voix originales quand Discord est coupé).
+        var originalVoices = discordVolumeJournal is { } journal
+            ? new OriginalVoicesHost(() => _headsetId, journal.Read, journal.Write)
+            : null;
+        if (settings.InboundEnabled) _inbound = new InboundPipeline(settings, platform, _inLane, ScheduleRetryAfterLoss, originalVoices);
         // Casque relu à chaque son : un casque rallumé resservira sans réouverture.
         _cues = platform.CreateCuePlayer(() => _headsetId);
 
@@ -139,6 +148,13 @@ public sealed class Engine : IAsyncDisposable
     {
         get => _inbound?.DubVolume ?? _settings.DubVolume;
         set { if (_inbound is not null) _inbound.DubVolume = value; }
+    }
+
+    /// <summary>Volume des voix originales de Discord (0..1), appliqué à chaud ; sans effet si la voie est désactivée.</summary>
+    public float OriginalVoicesVolume
+    {
+        get => _inbound?.OriginalVoicesVolume ?? _settings.OriginalVoicesVolume;
+        set { if (_inbound is not null) _inbound.OriginalVoicesVolume = value; }
     }
 
     /// <summary>Clés de texte des problèmes de périphériques à afficher (micro introuvable…).</summary>

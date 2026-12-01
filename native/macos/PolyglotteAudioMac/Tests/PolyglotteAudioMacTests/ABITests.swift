@@ -1,3 +1,4 @@
+import CoreAudio
 import CPolyglotteSupport
 import Foundation
 import PolyglotteAudioCore
@@ -85,6 +86,29 @@ final class ABITests: XCTestCase {
         XCTAssertEqual(status, PATapStatus.error.rawValue)
     }
 
+    /// Rejected before any Core Audio call: unknown option bits, empty prefix, missing callback.
+    func testTapOpenExRejectsBadArgumentsWithoutTouchingCoreAudio() throws {
+        let audio: PAAudioCallback = { _, _, _, _, _ in }
+        var status: Int32 = 99
+        XCTAssertNil(pa_tap_open_bundle_prefix_ex("com.hnc.Discord", 0x80, audio, nil, nil, &status))
+        XCTAssertEqual(status, PATapStatus.error.rawValue)
+        XCTAssertTrue(try XCTUnwrap(take(pa_last_error())).contains("unknown option"))
+        status = 99
+        XCTAssertNil(pa_tap_open_bundle_prefix_ex("", TapOptions.muteFlag, audio, nil, nil, &status))
+        XCTAssertEqual(status, PATapStatus.error.rawValue)
+        status = 99
+        XCTAssertNil(pa_tap_open_bundle_prefix_ex("com.hnc.Discord", TapOptions.muteFlag, nil, nil, nil, &status))
+        XCTAssertEqual(status, PATapStatus.error.rawValue)
+    }
+
+    /// PA_TAP_OPTION_MUTE is the only way to mute: the plain open keeps the user hearing the app.
+    func testTapMuteBehaviorFollowsTheOption() {
+        XCTAssertEqual(TapSession.muteBehavior(for: TapOptions()), .unmuted)
+        XCTAssertEqual(TapSession.muteBehavior(for: TapOptions(muted: false)), .unmuted)
+        XCTAssertEqual(TapSession.muteBehavior(for: TapOptions(muted: true)), .muted)
+        XCTAssertEqual(TapOptions.parse(TapOptions.muteFlag).map { TapSession.muteBehavior(for: $0) }, .muted)
+    }
+
     func testTapDryRunJson() throws {
         let json = try XCTUnwrap(take(pa_tap_dry_run_json("com.example.NoSuchApp.\(UUID().uuidString)")))
         let report = try JSONDecoder().decode(TapDryRunReport.self, from: Data(json.utf8))
@@ -120,7 +144,7 @@ final class ABITests: XCTestCase {
     func testPermissionStatusesAreInRange() {
         XCTAssertTrue((0...2).contains(pa_mic_permission_status()))
         XCTAssertTrue((0...2).contains(pa_tap_permission_status()))
-        XCTAssertEqual(pa_abi_version(), 3)
+        XCTAssertEqual(pa_abi_version(), 4)
     }
 
     func testChannelMap() {

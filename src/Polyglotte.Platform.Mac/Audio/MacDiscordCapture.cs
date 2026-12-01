@@ -12,6 +12,9 @@ namespace Polyglotte.Platform.Mac.Audio;
 /// disparaissent (événements attaché / détaché). Audio float32 stéréo à la fréquence du tap → trames 16 kHz de 100 ms
 /// et niveau, comme sous Windows. Autorisation refusée : <see cref="ProblemKey"/> le signale, sans planter ; un tap
 /// refusé à l'ouverture est retenté toutes les 10 s (l'autorisation peut être donnée entre-temps).
+/// « Voix originales » sous 100 % (<see cref="SetOriginalVolume"/>, avec un <see cref="MacOriginalReplay"/>) : le tap est
+/// rouvert avec PA_TAP_OPTION_MUTE (Discord coupé) et l'audio capturé est rejoué dans le casque à ce volume ; à 100 %,
+/// il est rouvert sans coupure. Fermer le tap (ou quitter l'appli : le tap est privé) rend le son à Discord.
 /// </summary>
 internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
 {
@@ -22,6 +25,9 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
     private readonly object _gate = new();
     private readonly SerialPoster _events = new();
     private readonly CaptureQueue _queue;
+    private readonly MacOriginalReplay? _replay;
+    private volatile bool _wantMute; // réglage demandé : Discord coupé et rejoué
+    private bool _openedMute; // sous _gate : le tap ouvert coupe Discord
     private IntPtr _handle; // publié sous _gate ; lu sans verrou par les rafraîchissements
     private Task? _opening;
     private Timer? _retry;
@@ -38,8 +44,10 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
     private PcmConverter? _converter;
     private readonly FrameChunker _chunker = new(AudioConstants.InputFrameBytes);
 
-    public MacDiscordCapture()
+    /// <param name="replay">Relecture des voix originales (null : le volume de Discord n'est jamais touché).</param>
+    public MacDiscordCapture(MacOriginalReplay? replay = null)
     {
+        _replay = replay;
         _context = new CallbackContext(this, "Capture de Discord");
         _queue = new CaptureQueue("Discord (Core Audio)", OnBlock);
     }
@@ -59,6 +67,44 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
     public int LastOpenStatus { get; private set; } = -1;
 
     public string? LastMessage { get; private set; }
+
+    /// <summary>
+    /// Sous 1 : Discord est coupé par le tap et rejoué dans le casque à ce volume ; à 1, le tap est rouvert sans coupure.
+    /// Non bloquant (la réouverture se fait sur le pool), tout thread.
+    /// </summary>
+    public void SetOriginalVolume(float volume)
+    {
+        if (_replay is null || Volatile.Read(ref _disposed) != 0) return;
+        var v = OriginalVoices.Normalize(volume);
+        _replay.Volume = v;
+        var mute = v < 1f;
+        if (mute == _wantMute) return;
+        _wantMute = mute;
+        _events.Post(ApplyMute);
+    }
+
+    /// <summary>
+    /// File d'événements : rouvre le tap si sa coupure ne correspond plus au réglage. Pendant une ouverture en cours,
+    /// l'ouvreur relance ce contrôle à son retour. Même contrat que <see cref="OpenOnce"/> face à Dispose.
+    /// </summary>
+    private void ApplyMute()
+    {
+        IntPtr old;
+        lock (_gate)
+        {
+            if (Volatile.Read(ref _disposed) != 0 || !_started || _openInProgress) return;
+            if (_handle == IntPtr.Zero) return; // pas de tap : la prochaine ouverture lira le réglage
+            if (_openedMute == _wantMute) return;
+            old = _handle;
+            _handle = IntPtr.Zero;
+            _openInProgress = true; // Dispose laisse alors le contexte à OpenOnce
+        }
+        // Hors verrou et hors rappel : la fermeture attend les rappels en cours (aucun n'attend ce verrou).
+        var rc = PaNative.TapClose(old);
+        if (rc != PaNative.Ok) _context.KeepForever($"fermeture du tap : {PaNative.Describe(rc, PaNative.LastError())}");
+        PostRefresh();
+        OpenOnce();
+    }
 
     /// <summary>Ouvre le tap sur un thread du pool (ne bloque pas). À appeler après l'abonnement aux événements.</summary>
     public void Start()
@@ -95,9 +141,13 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
         var handle = IntPtr.Zero;
         var status = PaNative.TapError;
         string? error = null;
+        var mute = _wantMute;
         try
         {
-            handle = PaNative.TapOpenBundlePrefix(BundlePrefix, &OnAudio, &OnEvent, _context.Pointer, out status);
+            // Sans coupure : la fonction d'origine, comme avant le réglage « Voix originales ».
+            handle = mute
+                ? PaNative.TapOpenBundlePrefixEx(BundlePrefix, PaNative.TapOptionMute, &OnAudio, &OnEvent, _context.Pointer, out status)
+                : PaNative.TapOpenBundlePrefix(BundlePrefix, &OnAudio, &OnEvent, _context.Pointer, out status);
             if (handle == IntPtr.Zero) error = PaNative.LastError();
         }
         catch (Exception e)
@@ -115,11 +165,15 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
                 if (handle != IntPtr.Zero)
                 {
                     _handle = handle;
+                    _openedMute = mute;
+                    if (_replay is not null) _replay.Active = mute;
                     _problemKey = null;
-                    Report(null, $"Capture de Discord : tap ouvert (état {status}).");
+                    Report(null, $"Capture de Discord : tap ouvert (état {status}{(mute ? ", Discord coupé et rejoué" : "")}).");
                     PostRefresh(); // relit l'état réel quand il s'exécute (un événement peut l'avoir précédé)
+                    if (_wantMute != mute) _events.Post(ApplyMute); // réglage changé pendant l'ouverture
                     return;
                 }
+                if (_replay is not null) _replay.Active = false; // pas de tap : Discord n'est pas coupé
                 LastMessage = error;
                 _problemKey = status switch
                 {
@@ -207,6 +261,7 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
     private void OnBlock(ReadOnlyMemory<float> samples, int channels, double sampleRate)
     {
         if (Volatile.Read(ref _disposed) != 0) return;
+        _replay?.Push(samples.Span, channels, sampleRate); // seulement si le tap coupe Discord
         var rate = (int)Math.Round(sampleRate);
         if (_converter is null || _format != (rate, channels))
         {
@@ -282,6 +337,7 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
             if (rc != PaNative.Ok) _context.KeepForever($"fermeture du tap : {PaNative.Describe(rc, PaNative.LastError())}");
         }
         _queue.Dispose();
+        _replay?.Dispose(); // après la fermeture du tap : Discord n'est plus coupé
         _attached = false;
         if (openerOwnsContext)
             MacDiagnostics.Warn("Capture de Discord : ouverture encore en cours à la fermeture ; le tap sera refermé à son retour.");

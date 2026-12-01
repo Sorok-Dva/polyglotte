@@ -25,8 +25,9 @@ internal static class PaLibrary
     public static string? LoadedFrom { get; private set; }
 
     /// <summary>
-    /// Charge la bibliothèque et vérifie <c>pa_abi_version() == 2</c>. Lève <see cref="PlatformLibraryException"/>
-    /// (message en français, détail technique) si elle est absente ou d'une autre version.
+    /// Charge la bibliothèque et vérifie sa version (<see cref="PaNative.ExpectedAbiVersion"/>). Lève
+    /// <see cref="PlatformLibraryException"/> (message en français, détail technique) si elle est absente ou d'une autre
+    /// version.
     /// </summary>
     public static void EnsureLoaded()
     {

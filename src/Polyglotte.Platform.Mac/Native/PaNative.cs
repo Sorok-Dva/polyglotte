@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace Polyglotte.Platform.Mac.Native;
 
 /// <summary>
-/// P/Invoke vers libPolyglotteAudioMac.dylib (ABI C v3, documentée dans
+/// P/Invoke vers libPolyglotteAudioMac.dylib (ABI C v4, documentée dans
 /// native/macos/PolyglotteAudioMac/include/polyglotte_audio.h, qui fait foi). Appeler <see cref="PaLibrary.EnsureLoaded"/>
 /// avant tout autre appel (résolution de la dylib, contrôle de la version).
 /// </summary>
@@ -16,7 +16,7 @@ internal static unsafe partial class PaNative
 {
     public const string Library = "PolyglotteAudioMac";
     public const string FileName = "libPolyglotteAudioMac.dylib";
-    public const int ExpectedAbiVersion = 3;
+    public const int ExpectedAbiVersion = 4;
 
     // Codes d'erreur (PA_ERR_*) et résultat différé des fermetures.
     public const int Ok = 0;
@@ -35,6 +35,9 @@ internal static unsafe partial class PaNative
     public const int TapPermissionDenied = 2;
     public const int TapUnsupportedOs = 3;
     public const int TapError = 4;
+
+    // Options d'un tap (PA_TAP_OPTION_*) : Discord coupé tant que le tap existe.
+    public const uint TapOptionMute = 0x1;
 
     // Événements (PA_EVENT_*).
     public const int EventDeviceLost = 1;
@@ -104,6 +107,11 @@ internal static unsafe partial class PaNative
     [LibraryImport(Library, EntryPoint = "pa_tap_open_bundle_prefix", StringMarshalling = StringMarshalling.Utf8)]
     public static partial IntPtr TapOpenBundlePrefix(
         string prefix, delegate* unmanaged<IntPtr, float*, int, int, double, void> callback,
+        delegate* unmanaged<IntPtr, int, byte*, void> eventCallback, IntPtr ctx, out int status);
+
+    [LibraryImport(Library, EntryPoint = "pa_tap_open_bundle_prefix_ex", StringMarshalling = StringMarshalling.Utf8)]
+    public static partial IntPtr TapOpenBundlePrefixEx(
+        string prefix, uint options, delegate* unmanaged<IntPtr, float*, int, int, double, void> callback,
         delegate* unmanaged<IntPtr, int, byte*, void> eventCallback, IntPtr ctx, out int status);
 
     [LibraryImport(Library, EntryPoint = "pa_tap_is_attached")]

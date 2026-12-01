@@ -71,6 +71,7 @@ public partial class App : Application
 
             var settings = new SettingsService(Path.Combine(platform.SettingsDirectory, SettingsService.FileName));
             Loc.SetLanguage(settings.Current.UiLanguage);
+            await RestoreDiscordVolumeAsync(platform, settings);
             var secrets = platform.CreateSecretStore(
                 () => settings.Current.EncryptedApiKey, blob => settings.Update(s => s with { EncryptedApiKey = blob }));
 
@@ -114,6 +115,28 @@ public partial class App : Application
         {
             Log.Error(ex, "Démarrage impossible");
             await FailStartupAsync("Error.StartFailed", ex);
+        }
+    }
+
+    /// <summary>
+    /// Discord laissé baissé par un arrêt brutal (Windows : mélangeur de volume) : restauré avant tout moteur. Si Discord
+    /// n'est pas lancé, la trace est gardée (la capture la reprendra quand elle le trouvera). Ne lève pas.
+    /// </summary>
+    private static async Task RestoreDiscordVolumeAsync(IPlatformServices platform, SettingsService settings)
+    {
+        if (settings.Current.DiscordVolumeRestore is not { } pending) return;
+        Log.Warn("Discord est resté baissé par la session précédente ({Applied} → {Original}) : restauration",
+            pending.Applied, pending.Original);
+        try
+        {
+            if (await Task.Run(() => platform.RestoreDiscordVolume(pending)))
+                settings.Update(s => s with { DiscordVolumeRestore = null });
+            else
+                Log.Info("Discord introuvable : restauration de son volume reportée");
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, "Restauration du volume de Discord impossible");
         }
     }
 

@@ -4,7 +4,7 @@ Native macOS services for Polyglotte, as a Swift dynamic library with a C ABI. `
 
 - Lists Core Audio devices and reports changes.
 - Captures the microphone and plays to a chosen output device (AUHAL).
-- Captures only Discord's audio through a Core Audio process tap. The tap covers every process whose bundle ID starts with `com.hnc.Discord`, helpers included.
+- Captures only Discord's audio through a Core Audio process tap. The tap covers every process whose bundle ID starts with `com.hnc.Discord`, helpers included. With `PA_TAP_OPTION_MUTE` (`pa_tap_open_bundle_prefix_ex`) the tap also mutes Discord, so the app can replay it at a lower volume.
 - Stores the API key in the Keychain.
 - Registers global hotkeys with Carbon `RegisterEventHotKey`.
 

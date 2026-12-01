@@ -14,12 +14,17 @@ public static class WindowsSelfTest
 {
     private static int _failures;
 
-    /// <summary>Point d'entrée de <c>--selftest</c> : console du terminal, autotest, code de sortie (0 = tout passe).</summary>
-    public static int RunFromCommandLine()
+    /// <summary>
+    /// Point d'entrée de <c>--selftest</c> : console du terminal, autotest, code de sortie (0 = tout passe).
+    /// <c>--selftest --discord-volume</c> ne fait que l'étape du volume de Discord (sans micro ni son joué).
+    /// </summary>
+    public static int RunFromCommandLine(string[] args)
     {
         ConsoleOutput.Attach();
+        var volumeOnly = args.Contains("--discord-volume", StringComparer.OrdinalIgnoreCase);
         // Thread MTA du pool : les appels COM audio n'ont pas besoin du thread STA de l'interface.
-        var code = Task.Run(RunAsync).GetAwaiter().GetResult();
+        Func<Task<int>> run = volumeOnly ? RunDiscordVolumeAsync : RunAsync;
+        var code = Task.Run(run).GetAwaiter().GetResult();
         Console.Out.Flush();
         return code;
     }
@@ -50,6 +55,20 @@ public static class WindowsSelfTest
             Fail($"Exception inattendue : {e}");
         }
 
+        Console.WriteLine();
+        Console.WriteLine(_failures == 0
+            ? "=== RÉSULTAT : tous les contrôles automatiques sont passés (PASS) ==="
+            : $"=== RÉSULTAT : {_failures} contrôle(s) en ÉCHEC ===");
+        return _failures == 0 ? 0 : 1;
+    }
+
+    /// <summary>Étape seule du volume de Discord (<c>--selftest --discord-volume</c>).</summary>
+    public static async Task<int> RunDiscordVolumeAsync()
+    {
+        _failures = 0;
+        Console.WriteLine("=== Polyglotte : autotest du volume de Discord ===");
+        try { await StepDiscordVolume(); }
+        catch (Exception e) { Fail($"Exception inattendue : {e}"); }
         Console.WriteLine();
         Console.WriteLine(_failures == 0
             ? "=== RÉSULTAT : tous les contrôles automatiques sont passés (PASS) ==="
@@ -229,6 +248,112 @@ public static class WindowsSelfTest
         }
         if (!capture.Attached) Fail("détaché de Discord pendant l'écoute");
         else Pass(frames > 0 ? $"{frames} trames reçues de Discord" : "attaché, aucune trame (Discord silencieux : normal)");
+    }
+
+    // Volume de Discord (--discord-volume) ------------------------------------------------------
+    /// <summary>
+    /// Baisse Discord à 25 % dans le mélangeur, puis le restaure, en affichant ses sessions avant et après ; mesure en
+    /// même temps le niveau capturé (sans compensation) pour vérifier l'hypothèse
+    /// <see cref="DiscordSessionVolume.CaptureFollowsSessionVolume"/>. Ne joue rien et n'ouvre pas le micro.
+    /// </summary>
+    private static async Task StepDiscordVolume()
+    {
+        const float Lowered = 0.25f;
+        Console.WriteLine();
+        Console.WriteLine("[Volume de Discord] baisse à 25 % pendant ~4 s, puis restauration (aucun son joué par l'autotest)");
+        Console.WriteLine("  Pour la mesure : rejoins un salon vocal où quelqu'un parle en continu (ou un bot musique).");
+
+        if (PrintSessions("avant")) { Fail("aucune session audio de Discord (Discord lancé, dans un salon vocal ?)"); return; }
+        var before = Volumes();
+
+        using var capture = new DiscordCapture(ProcessLister.Snapshot); // sans réglage : niveau brut, non compensé
+        var power = new LevelWindow();
+        capture.Level += power.Add;
+        capture.Start();
+        for (var i = 0; i < 50 && !capture.Attached; i++) await Task.Delay(100);
+        if (!capture.Attached) Info("capture de Discord non attachée : pas de mesure de niveau");
+
+        await Task.Delay(500);
+        power.Reset();
+        await Task.Delay(TimeSpan.FromSeconds(4));
+        var full1 = power.Take();
+
+        var control = new DiscordSessionVolume(ProcessLister.Snapshot, null, _ => { });
+        try
+        {
+            control.SetVolume(Lowered);
+            if (!control.RefreshNow(out var error)) { Fail($"baisse impossible : {error}"); return; }
+            PrintSessions("baissé");
+            var lowered = Volumes();
+            var expected = before.ToDictionary(p => p.Key, p => p.Value * control.Factor);
+            if (lowered.Count > 0 && lowered.All(p => !expected.TryGetValue(p.Key, out var e) || Math.Abs(p.Value - e) < 0.01f))
+                Pass($"sessions de Discord à {control.Factor:P0} de leur volume d'origine");
+            else Fail("volumes après la baisse inattendus");
+            await Task.Delay(500);
+            power.Reset();
+            await Task.Delay(TimeSpan.FromSeconds(4));
+        }
+        finally
+        {
+            control.Dispose(); // restauration
+        }
+        var low = power.Take();
+        PrintSessions("restauré");
+        var after = Volumes();
+        if (before.All(p => !after.TryGetValue(p.Key, out var v) || Math.Abs(v - p.Value) < 0.01f))
+            Pass("volumes d'origine restaurés");
+        else Fail("volumes d'origine NON restaurés : vérifie Discord dans le mélangeur de volume de Windows");
+
+        await Task.Delay(500);
+        power.Reset();
+        await Task.Delay(TimeSpan.FromSeconds(4));
+        var full2 = power.Take();
+
+        Info($"niveau capturé : 100 % = {Db(full1)} ; 25 % = {Db(low)} ; 100 % = {Db(full2)}");
+        if (double.IsNegativeInfinity(full1) || double.IsNegativeInfinity(low) || double.IsNegativeInfinity(full2))
+        {
+            Info("mesure impossible (Discord silencieux sur une des fenêtres) : relance pendant que quelqu'un parle.");
+            return;
+        }
+        var delta = low - (full1 + full2) / 2;
+        Info($"écart à 25 % : {delta:+0.0;-0.0} dB (≈ -12 dB : la capture suit le volume ; ≈ 0 dB : elle ne le suit pas)");
+        Info($"hypothèse du code : la capture {(DiscordSessionVolume.CaptureFollowsSessionVolume ? "SUIT" : "ne suit PAS")} le volume de Discord");
+    }
+
+    /// <summary>Affiche les sessions de Discord ; vrai s'il n'y en a aucune.</summary>
+    private static bool PrintSessions(string when)
+    {
+        using var snapshot = DiscordAudioSessions.Take(ProcessLister.Snapshot);
+        Info($"sessions de Discord ({when}) : {snapshot.Details.Count}");
+        foreach (var (device, pid, volume) in snapshot.Details) Info($"  {volume,6:P0}  PID {pid}  {device}");
+        return snapshot.Details.Count == 0;
+    }
+
+    private static Dictionary<string, float> Volumes()
+    {
+        using var snapshot = DiscordAudioSessions.Take(ProcessLister.Snapshot);
+        return snapshot.Sessions.ToDictionary(x => x.Key, x => x.Volume);
+    }
+
+    /// <summary>Puissance moyenne des trames reçues sur une fenêtre (dBFS), -inf sans trame.</summary>
+    private sealed class LevelWindow
+    {
+        private readonly object _lock = new();
+        private double _sum;
+        private int _count;
+
+        public void Add(double dbfs)
+        {
+            if (double.IsNegativeInfinity(dbfs)) return;
+            lock (_lock) { _sum += Math.Pow(10, dbfs / 10); _count++; }
+        }
+
+        public void Reset() { lock (_lock) { _sum = 0; _count = 0; } }
+
+        public double Take()
+        {
+            lock (_lock) return _count == 0 || _sum <= 0 ? double.NegativeInfinity : 10 * Math.Log10(_sum / _count);
+        }
     }
 
     // 5. Direct -----------------------------------------------------------------------------------

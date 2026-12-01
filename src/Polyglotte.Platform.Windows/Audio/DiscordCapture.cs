@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Polyglotte.Core.Audio;
 using Polyglotte.Core.Platform;
 using Polyglotte.Platform;
@@ -8,13 +9,16 @@ namespace Polyglotte.Platform.Windows.Audio;
 /// <summary>
 /// Capture de l'audio de Discord : cherche la racine toutes les 3 s tant qu'elle n'est pas attachée,
 /// s'attache via la capture « process loopback », se détache quand le processus se termine.
-/// Aucune trame n'est produite tant que Discord est silencieux.
+/// Aucune trame n'est produite tant que Discord est silencieux. Avec un <see cref="OriginalVoicesHost"/>, règle aussi
+/// le volume de Discord dans le mélangeur de Windows (<see cref="DiscordSessionVolume"/>) et compense la capture en
+/// conséquence : la traduction reçoit la voix au niveau d'origine. Discord est restauré à la libération.
 /// </summary>
 public sealed class DiscordCapture : IAppAudioCapture
 {
     private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(3);
 
     private readonly Func<IReadOnlyList<ProcInfo>> _lister;
+    private readonly DiscordSessionVolume? _volume;
     // Jamais libéré : le worker peut encore l'attendre pendant Dispose.
     private readonly ManualResetEventSlim _stop = new(false);
     private Thread? _worker;
@@ -27,7 +31,18 @@ public sealed class DiscordCapture : IAppAudioCapture
     private PcmConverter? _converter;
     private FrameChunker? _chunker;
 
-    public DiscordCapture(Func<IReadOnlyList<ProcInfo>> lister) => _lister = lister;
+    public DiscordCapture(Func<IReadOnlyList<ProcInfo>> lister, OriginalVoicesHost? originalVoices = null)
+    {
+        _lister = lister;
+        if (originalVoices is not null)
+            _volume = new DiscordSessionVolume(lister, originalVoices.ReadRestore(), originalVoices.WriteRestore);
+    }
+
+    /// <summary>Baisse (ou restaure, à 1) Discord dans le mélangeur de Windows. Non bloquant, tout thread.</summary>
+    public void SetOriginalVolume(float volume)
+    {
+        if (Volatile.Read(ref _disposed) == 0) _volume?.SetVolume(volume);
+    }
 
     /// <summary>Levé sur le thread de capture. Aucun événement n'est levé une fois Dispose commencé.</summary>
     public event Action<byte[]>? Frame16k;
@@ -98,7 +113,7 @@ public sealed class DiscordCapture : IAppAudioCapture
         catch { process.Dispose(); return; }
 
         var converter = new PcmConverter(
-            new PcmFormat(ProcessLoopbackClient.SampleRate, ProcessLoopbackClient.Channels, PcmEncoding.Int16),
+            new PcmFormat(ProcessLoopbackClient.SampleRate, ProcessLoopbackClient.Channels, PcmEncoding.Float32),
             AudioConstants.InputSampleRate);
         var chunker = new FrameChunker(AudioConstants.InputFrameBytes);
         var client = new ProcessLoopbackClient(raw => OnRaw(raw, converter, chunker));
@@ -141,6 +156,9 @@ public sealed class DiscordCapture : IAppAudioCapture
     private void OnRaw(byte[] raw, PcmConverter converter, FrameChunker chunker)
     {
         if (_stop.IsSet) return;
+        // Discord baissé dans le mélangeur : la capture le reçoit baissé, on lui rend son niveau (float, écrêté à ±1).
+        if (_volume is { CaptureGain: var gain } && gain != 1f)
+            OriginalVoices.ApplyGain(MemoryMarshal.Cast<byte, float>(raw.AsSpan(0, raw.Length / 4 * 4)), gain);
         var pcm16 = converter.Convert(raw);
         if (pcm16.Length == 0) return;
         foreach (var frame in chunker.Push(pcm16))
@@ -177,5 +195,6 @@ public sealed class DiscordCapture : IAppAudioCapture
         // Depuis le worker lui-même (gestionnaire d'événement) on ne peut pas s'attendre : il se terminera seul.
         if (worker is not null && worker != Thread.CurrentThread) worker.Join(3000);
         Detach(); // si l'activation est encore en cours, TryAttach libérera son client (voir _stop)
+        _volume?.Dispose(); // restaure Discord dans le mélangeur
     }
 }

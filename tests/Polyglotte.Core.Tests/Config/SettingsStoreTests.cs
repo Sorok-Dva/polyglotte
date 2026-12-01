@@ -19,6 +19,8 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("en", s.OutboundTarget);
         Assert.Equal(-50, s.InboundGate.ThresholdDbfs);
         Assert.Equal(0.8f, s.DubVolume);
+        Assert.Equal(1f, s.OriginalVoicesVolume);
+        Assert.Null(s.DiscordVolumeRestore);
     }
 
     [Fact]
@@ -192,5 +194,33 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.False(loaded.CreditsShown);
         Assert.True(store.Save(loaded with { CreditsShown = true }));
         Assert.True(new SettingsStore(FilePath).Load().CreditsShown);
+    }
+
+    [Fact]
+    public void OriginalVoices_RoundTrip()
+    {
+        var store = new SettingsStore(FilePath);
+        var s = new AppSettings { OriginalVoicesVolume = 0.35f, DiscordVolumeRestore = new AppVolumeRestore(0.9f, 0.3f) };
+        Assert.True(store.Save(s));
+        Assert.Equal(s, store.Load());
+    }
+
+    [Theory]
+    [InlineData("1.7", 1f)]
+    [InlineData("-0.4", 0f)]
+    [InlineData("0.25", 0.25f)]
+    public void Load_OriginalVoicesVolume_Clamped(string json, float expected)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{\"OriginalVoicesVolume\":" + json + "}");
+        Assert.Equal(expected, new SettingsStore(FilePath).Load().OriginalVoicesVolume);
+    }
+
+    [Fact]
+    public void Load_DiscordVolumeRestore_OutOfRange_Clamped()
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{\"DiscordVolumeRestore\":{\"Original\":3,\"Applied\":-1}}");
+        Assert.Equal(new AppVolumeRestore(1f, 0f), new SettingsStore(FilePath).Load().DiscordVolumeRestore);
     }
 }
