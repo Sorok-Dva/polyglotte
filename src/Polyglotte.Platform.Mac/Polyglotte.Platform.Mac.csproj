@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Services macOS : P/Invoke vers libPolyglotteAudioMac.dylib (Swift, ABI C v3 : native/macos), Trousseau, raccourcis
+    Carbon, autotest. Cible net8.0 (comme Polyglotte.Platform.Windows) pour que l'appli Avalonia la référence sur tous
+    les systèmes : tout l'assembly est marqué « macOS seulement » et l'appli ne l'appelle que derrière
+    OperatingSystem.IsMacOS() (analyseur CA1416).
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.Versioning.SupportedOSPlatformAttribute">
+      <_Parameter1>macos</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <!--
+    La dylib, construite sur le Mac (scripts/build-mac.sh ou « swift build -c release »), est copiée à côté de
+    l'appli quand elle existe. Ailleurs (Windows, CI), rien n'est copié.
+  -->
+  <PropertyGroup>
+    <PolyglotteAudioMacDylib>$(MSBuildThisFileDirectory)../../native/macos/PolyglotteAudioMac/.build/release/libPolyglotteAudioMac.dylib</PolyglotteAudioMacDylib>
+  </PropertyGroup>
+  <ItemGroup Condition="Exists('$(PolyglotteAudioMacDylib)')">
+    <None Include="$(PolyglotteAudioMacDylib)" Link="libPolyglotteAudioMac.dylib" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Polyglotte.Platform.Mac.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Core" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Polyglotte.Platform\Polyglotte.Platform.csproj" />
+  </ItemGroup>
+
+</Project>
