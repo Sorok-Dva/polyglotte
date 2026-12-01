@@ -14,7 +14,7 @@ public static class ProjectLinks
     public const string NewIssue = "https://github.com/Sorok-Dva/polyglotte/issues/new/choose";
     public const string Discord = "https://discord.gg/5DsgkEPMwW";
     public const string GitHubSponsors = "https://github.com/sponsors/Sorok-Dva";
-    public const string BuyMeACoffee = "https://buymeacoffee.com/sorokdvadek";
+    public const string BuyMeACoffee = "https://buymeacoffee.com/sorokdva";
     public const string PayPal = "https://www.paypal.biz/sorokdvalabs";
 
     /// <summary>Toutes les adresses autorisées.</summary>
