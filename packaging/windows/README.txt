@@ -18,6 +18,10 @@ Installation
    https://aistudio.google.com/apikey), VB-CABLE, micro et casque, essai, puis
    Discord (Paramètres › Voix et vidéo › Périphérique d'entrée = « CABLE Output
    (VB-Audio Virtual Cable) »).
+5. Dans Discord (Voix et vidéo), pour ne pas couper le début et la fin de ta
+   voix traduite : Détection de la voix avec « Déterminer automatiquement la
+   sensibilité d'entrée » désactivé et un seuil bas ; désactive la suppression
+   du bruit (Krisp), l'annulation de l'écho et le contrôle automatique du gain.
 
 Aucune installation : pour désinstaller, supprime le dossier. Paramètres et
 journaux : %APPDATA%\Polyglotte (journaux dans le sous-dossier logs).
@@ -38,6 +42,10 @@ Setup
    https://aistudio.google.com/apikey), VB-CABLE, mic and headset, a trial,
    then Discord (Settings › Voice & Video › Input device = "CABLE Output
    (VB-Audio Virtual Cable)").
+5. In Discord (Voice & Video), so the start and end of your translated voice
+   are not cut: Voice Activity with "Automatically determine input
+   sensitivity" off and a low threshold; turn off Noise Suppression (Krisp),
+   Echo Cancellation and Automatic Gain Control.
 
 Nothing is installed: to uninstall, delete the folder. Settings and logs:
 %APPDATA%\Polyglotte (logs in its logs subfolder).

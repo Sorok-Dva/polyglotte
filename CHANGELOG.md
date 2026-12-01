@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The end of a sentence is no longer held back until you speak again**, and very short phrases ("ok, that works",
+  "yes") are translated at all: after each utterance Polyglotte streams 2 s of digital silence (the "speech tail",
+  both directions), because the streaming interpreter keeps the last words until it receives audio after them.
+  Measured with the new `tools/LatencyBench`; costs about $0.0012 per utterance and direction. The "last sentence
+  sent" line also stays open during the tail.
+- The **"To" picker** only lists the virtual cable (VB-CABLE / BlackHole); a headset saved there by mistake is ignored
+  with a warning, and a missing cable is shown in place of the list.
+- **Default headset**: without a saved choice, Polyglotte now takes the Windows default *communications* device, then
+  the default device (never the cable), instead of the first default it found.
+- Scrolling over a closed list in the main window no longer changes a target language or a device.
+
+### Added
+
+- **"My language"** setting (wizard and settings, default French): the "My voice" badge shows the pair ("FR → EN"),
+  the others' target language follows it by default, and an amber warning appears when your voice would be
+  "translated" into your own language.
+- Discord tips (README, wizard): Voice Activity without automatic sensitivity, and Noise Suppression (Krisp), Echo
+  Cancellation and Automatic Gain Control off, so the translated voice is not clipped.
+
 ## [0.1.0] - 2026-12-01
 
 First public release, for Windows 11 (x64) and macOS 14.2 or later (Apple Silicon).

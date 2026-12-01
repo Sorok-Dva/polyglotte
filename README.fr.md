@@ -147,7 +147,10 @@ build 20348 ou plus récent), qui peut être indisponible — la traduction sort
    ton casque.
 5. **Règle Discord** : *Paramètres utilisateur → Voix et vidéo* :
    - **Périphérique d'entrée** : `CABLE Output (VB-Audio Virtual Cable)`
-   - **Mode d'entrée** : **Détection de la voix** (Polyglotte n'envoie du son que quand il y a quelque chose à dire)
+   - **Mode d'entrée** : **Détection de la voix** (Polyglotte n'envoie du son que quand il y a quelque chose à dire),
+     avec **« Déterminer automatiquement la sensibilité d'entrée » désactivé** et un **seuil bas**
+   - **Désactive la suppression du bruit (Krisp), l'annulation de l'écho et le contrôle automatique du gain** : ils
+     peuvent couper le début et la fin de la voix traduite (c'est une voix de synthèse, déjà propre)
    - **Périphérique de sortie** : ton casque, comme d'habitude.
 
 Paramètres et journaux : `%APPDATA%\Polyglotte`. Pour désinstaller, supprime le dossier de l'appli (et celui-là).
@@ -178,7 +181,10 @@ Configuration : macOS 14.2 ou plus récent, Mac Apple Silicon.
 
    En cas de refus par erreur, réactive Polyglotte à cet endroit.
 5. **Suis l'assistant**, puis **règle Discord** : *Réglages → Voix et vidéo → Périphérique d'entrée* =
-   **BlackHole 2ch**, *Mode d'entrée* = **Détection de la voix**, sortie = ton casque.
+   **BlackHole 2ch**, *Mode d'entrée* = **Détection de la voix** avec « Déterminer automatiquement la sensibilité
+   d'entrée » **désactivé** et un **seuil bas**, sortie = ton casque. Pour de meilleurs résultats, **désactive aussi la
+   suppression du bruit (Krisp), l'annulation de l'écho et le contrôle automatique du gain** : ils peuvent couper le
+   début et la fin de la voix traduite.
 
 > L'appli étant signée ad hoc, macOS peut redemander les autorisations après une mise à jour. Si une autorisation
 > semble bloquée, retire Polyglotte de la liste dans Confidentialité et sécurité, puis ajoute-la de nouveau.
@@ -218,8 +224,11 @@ Polyglotte est gratuit ; l'API Gemini est facturée par Google sur ta clé.
 
 - **Offre payante** : environ **0,037 $ par minute de parole** et par sens (0,0053 $/min d'audio envoyé +
   0,0315 $/min d'audio reçu), soit environ 2,20 $ pour une heure de parole ininterrompue.
-- **Rien n'est facturé pendant les silences** : la porte de bruit n'envoie rien quand personne ne parle, et l'usage
-  cesse d'être compté (mesuré).
+- **Presque rien n'est facturé pendant les silences** : la porte de bruit n'envoie rien quand personne ne parle, et
+  l'usage cesse d'être compté (mesuré). Seule exception, la **queue de parole** : après chaque phrase, Polyglotte
+  envoie encore **2 secondes de silence numérique**, car le modèle garde les derniers mots tant qu'il ne reçoit pas
+  d'audio après eux (sans elle, « ok ça marche » perdrait « marche » jusqu'à ta phrase suivante). Cela ajoute environ
+  2 s × 0,037 $/min ≈ **0,0012 $ par phrase**, et par sens.
 - Exemple : une soirée où tu parles 20 minutes et où tes coéquipiers parlent 40 minutes au total coûte environ
   60 × 0,037 $ ≈ **2,20 $**.
 - **Offre gratuite** : Google propose une offre gratuite avec des limites de débit, mais **Google peut alors utiliser
