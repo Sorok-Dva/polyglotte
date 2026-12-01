@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Function keys alone as hotkeys**: F1–F24 can be bound without a modifier (handy for F13–F24 macro keys). On macOS,
+  F21–F24 are rejected (no native key code).
+
 ### Fixed
 
 - **No more alarming "unexpected error in the background" dialog** when a setting is toggled while a connection is

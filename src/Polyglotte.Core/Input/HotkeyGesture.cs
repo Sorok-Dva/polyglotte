@@ -15,7 +15,7 @@ public enum HotkeyModifiers
 /// <summary>
 /// Raccourci clavier global comme « Ctrl+Alt+M », indépendant de toute bibliothèque d'interface. Forme canonique :
 /// modificateurs dans l'ordre Ctrl, Alt, Shift, Win, puis la touche (nom canonique de <see cref="KnownKeys"/>).
-/// Il faut au moins un modificateur ; une touche de caractère (lettre, chiffre, espace, touche OEM, opérateur du pavé
+/// Il faut au moins un modificateur, sauf pour une touche de fonction F1–F24 qui peut être seule ; une touche de caractère (lettre, chiffre, espace, touche OEM, opérateur du pavé
 /// numérique) en exige un autre que Maj,
 /// sinon le raccourci global empêcherait de taper ce caractère.
 /// </summary>
@@ -76,7 +76,7 @@ public readonly record struct HotkeyGesture(HotkeyModifiers Modifiers, string Ke
 
     /// <summary>
     /// Texte d'un geste saisi (modificateurs enfoncés + touche canonique) : « Ctrl+Alt+M ». Sans modificateur, la touche
-    /// seule (que <see cref="TryParse"/> refusera, pour afficher l'erreur).
+    /// seule (« F16 » est valide ; « M » sera refusée par <see cref="TryParse"/>, pour afficher l'erreur).
     /// </summary>
     public static string Format(HotkeyModifiers modifiers, string key)
     {
@@ -103,9 +103,13 @@ public readonly record struct HotkeyGesture(HotkeyModifiers Modifiers, string Ke
         _ => null,
     };
 
+    /// <summary>Vrai pour « F1 » … « F24 ».</summary>
+    public static bool IsFunctionKey(string key) =>
+        key.Length is 2 or 3 && key[0] == 'F' && int.TryParse(key.AsSpan(1), out var n) && n is >= 1 and <= 24;
+
     private static bool IsAllowed(HotkeyModifiers modifiers, string key)
     {
-        if (modifiers == HotkeyModifiers.None) return false;
+        if (modifiers == HotkeyModifiers.None) return IsFunctionKey(key); // F1–F24 seules : jamais saisies comme texte
         var isCharacter = key == "Space" || (key.Length == 1 && char.IsAsciiLetterOrDigit(key[0])) || CharacterKeys.Contains(key);
         return !isCharacter || (modifiers & ~HotkeyModifiers.Shift) != 0;
     }

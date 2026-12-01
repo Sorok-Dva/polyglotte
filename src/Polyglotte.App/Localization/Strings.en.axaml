@@ -263,9 +263,9 @@
     <sys:String x:Key="Settings.HotkeyMute">Mute / previous mode:</sys:String>
     <sys:String x:Key="Settings.HotkeyDirect">Translate / Direct:</sys:String>
     <sys:String x:Key="Settings.HotkeyCaptureTip">Click here, then press the desired combination</sys:String>
-    <sys:String x:Key="Settings.HotkeyHint">Click a field, then press the combination (e.g. Ctrl+Alt+M). A hotkey already taken by another application is reported in the main window.</sys:String>
-    <sys:String x:Key="Settings.Hotkey.Invalid">Invalid hotkey: “{0}” (needs Ctrl, Alt, Shift or Windows, plus a key).</sys:String>
-    <sys:String x:Key="Settings.Hotkey.Invalid.Mac">Invalid hotkey: “{0}” (needs Ctrl, Alt (Option), Shift or Win (Cmd), plus a key).</sys:String>
+    <sys:String x:Key="Settings.HotkeyHint">Click a field, then press the combination (e.g. Ctrl+Alt+M, or a function key F1–F24 alone). A hotkey already taken by another application is reported in the main window.</sys:String>
+    <sys:String x:Key="Settings.Hotkey.Invalid">Invalid hotkey: “{0}” (needs Ctrl, Alt, Shift or Windows, plus a key, or a function key alone (F1–F24)).</sys:String>
+    <sys:String x:Key="Settings.Hotkey.Invalid.Mac">Invalid hotkey: “{0}” (needs Ctrl, Alt (Option), Shift or Win (Cmd), plus a key, or a function key alone (F1–F24)).</sys:String>
     <sys:String x:Key="Settings.Hotkey.Same">Both hotkeys are the same.</sys:String>
     <sys:String x:Key="Settings.Section.Glossary">Glossary</sys:String>
     <sys:String x:Key="Settings.GlossaryHint">Proper names and game terms to keep as is (bosses, places, classes…), separated by commas.</sys:String>
