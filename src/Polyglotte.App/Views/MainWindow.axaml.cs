@@ -1,5 +1,8 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 using Polyglotte.App.Localization;
 using Polyglotte.App.Logging;
 using Polyglotte.App.ViewModels;
@@ -26,10 +29,18 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel vm)
     {
         InitializeComponent();
+        // Une liste fermée qui a le focus change de valeur à la molette : une langue cible ou un périphérique changeait
+        // ainsi sans qu'on le voie (cible de ma voix passée à ma propre langue). Seul un choix explicite compte.
+        AddHandler(PointerWheelChangedEvent, OnWheelOverClosedComboBox, RoutingStrategies.Tunnel);
         DataContext = _vm = vm;
         if (vm is null) return;
         vm.HotkeysChanged += RegisterHotkeys;
         Opened += (_, _) => CreateHotkeys();
+    }
+
+    private static void OnWheelOverClosedComboBox(object? sender, PointerWheelEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<ComboBox>(includeSelf: true) is { IsDropDownOpen: false }) e.Handled = true;
     }
 
     // Thread de l'interface : les raccourcis vivent dans sa boucle de messages.
