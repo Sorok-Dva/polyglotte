@@ -143,7 +143,10 @@ unavailable — outgoing translation should still work.
 4. **Follow the first-run wizard**: API key, VB-CABLE check, microphone and headset, a short test in your headset.
 5. **Set up Discord**: *User Settings → Voice & Video*:
    - **Input Device**: `CABLE Output (VB-Audio Virtual Cable)`
-   - **Input Mode**: **Voice Activity** (Polyglotte only sends audio when there is something to say)
+   - **Input Mode**: **Voice Activity** (Polyglotte only sends audio when there is something to say), with
+     **"Automatically determine input sensitivity" off** and a **low threshold**
+   - **Turn off Noise Suppression (Krisp), Echo Cancellation and Automatic Gain Control**: they can clip the start and
+     the end of the translated voice (it is synthetic speech, already clean)
    - **Output Device**: your headset, as usual.
 
 Settings and logs live in `%APPDATA%\Polyglotte`. To uninstall, delete the folder (and that one).
@@ -173,7 +176,9 @@ Requirements: macOS 14.2 or later, Apple Silicon.
 
    If you refused by mistake, enable Polyglotte there again.
 5. **Follow the first-run wizard**, then **set up Discord**: *Settings → Voice & Video → Input Device* =
-   **BlackHole 2ch**, *Input Mode* = **Voice Activity**, output = your headset.
+   **BlackHole 2ch**, *Input Mode* = **Voice Activity** with "Automatically determine input sensitivity" **off** and a
+   **low threshold**, output = your headset. For best results, also **turn off Noise Suppression (Krisp), Echo
+   Cancellation and Automatic Gain Control**: they can clip the start and the end of the translated voice.
 
 > Because the build is signed ad hoc, macOS may ask for the permissions again after an update. If a permission seems
 > stuck, remove Polyglotte from the list in Privacy & Security and add it again.
@@ -211,8 +216,11 @@ Polyglotte is free; the Gemini API is billed by Google to your key.
 
 - **Paid tier**: about **$0.037 per minute of speech** per direction ($0.0053/min of audio sent + $0.0315/min of
   audio received), i.e. about $2.20 for a full hour of non-stop talking.
-- **Nothing is billed during silence**: the noise gate sends nothing while nobody speaks, and usage stops being
-  counted (measured).
+- **Almost nothing is billed during silence**: the noise gate sends nothing while nobody speaks, and usage stops
+  being counted (measured). The one exception is the **speech tail**: after each utterance Polyglotte keeps streaming
+  **2 seconds of digital silence**, because the model holds back the last words until it receives audio after them
+  (without it, "ok, that works" would lose "works" until you speak again). That adds about
+  2 s × $0.037/min ≈ **$0.0012 per utterance**, per direction.
 - Example: an evening where you speak 20 minutes and your teammates' speech adds up to 40 minutes costs roughly
   60 × $0.037 ≈ **$2.20**.
 - **Free tier**: Google offers a free tier with rate limits, but **Google may use what you send to improve its
