@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly MainViewModel _vm;
     private IGlobalHotkeys? _hotkeys;
     private TranslationWindow? _translation;
+    private CreditsWindow? _credits;
     private bool _closing;
     private bool _readyToClose;
     private bool _busy; // paramètres ou assistant ouverts
@@ -96,6 +97,29 @@ public partial class MainWindow : Window
         }
         if (_translation.WindowState == WindowState.Minimized) _translation.WindowState = WindowState.Normal;
         _translation.Activate();
+    }
+
+    private void OpenCredits_Click(object? sender, RoutedEventArgs e) => ShowCredits();
+
+    /// <summary>
+    /// « À propos » (bouton ⓘ, et une fois au premier lancement) : non modale, une seule à la fois. À sa fermeture
+    /// l'appli retient qu'elle a été montrée.
+    /// </summary>
+    public void ShowCredits()
+    {
+        if (_closing) return;
+        if (_credits is not null)
+        {
+            _credits.Activate();
+            return;
+        }
+        var credits = _credits = new CreditsWindow(_vm.Platform.OpenUrl);
+        credits.Closed += (_, _) =>
+        {
+            _credits = null;
+            if (!_vm.Settings.Current.CreditsShown) _vm.Settings.Update(s => s with { CreditsShown = true });
+        };
+        credits.Show(this);
     }
 
     private async void OpenSettings_Click(object? sender, RoutedEventArgs e)

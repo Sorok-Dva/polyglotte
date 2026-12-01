@@ -25,6 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **"About" window** shown once at first launch (and any time via the new ⓘ button in the header): credits, project
+  links, how to contribute, the Discord community and donation shortcuts (GitHub Sponsors, Buy Me a Coffee, PayPal).
+  Only a fixed list of https project links can be opened.
 - **"My language"** setting (wizard and settings, default French): the "My voice" badge shows the pair ("FR → EN"),
   the others' target language follows it by default, and an amber warning appears when your voice would be
   "translated" into your own language. When the two targets are swapped (my voice → my language, the others → another), a one-click

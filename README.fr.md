@@ -336,6 +336,12 @@ Rapports de bugs, essais sur d'autres configurations, traductions et pull reques
 sécurité que toute modification doit respecter) et le [code de conduite](CODE_OF_CONDUCT.md). Problèmes de sécurité :
 voir [SECURITY.md](SECURITY.md).
 
+Une question, une idée, ou juste envie de discuter avec d'autres joueurs ? Rejoins la **[communauté Discord](https://discord.gg/5DsgkEPMwW)**.
+
+<p>
+<a href="https://discord.gg/5DsgkEPMwW"><img src="https://img.shields.io/badge/Rejoindre%20le%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Rejoindre le Discord"></a>
+</p>
+
 ## Soutenir le projet
 
 Polyglotte est gratuit et open source, édité par **Sorokdva Labs**, un petit studio logiciel indépendant.
@@ -351,6 +357,10 @@ essais.
 
 Aucune obligation : une ⭐ sur le dépôt, un rapport de bug ou un mot à un ami qui joue en plusieurs langues aident
 aussi beaucoup. Merci !
+
+Au premier lancement, une fenêtre « À propos » présente ces liens (elle reste disponible via le bouton ⓘ) :
+
+<img src="docs/images/credits-en.png" alt="Fenêtre À propos : crédits, liens du projet, contribuer, Discord et dons" width="400">
 
 ## Avertissement
 

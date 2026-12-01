@@ -47,6 +47,7 @@
                                     Command="{Binding SetUiLanguageCommand}" CommandParameter="en" />
                         </StackPanel>
                     </Border>
+                    <Button Classes="icon" Content="ⓘ" ToolTip.Tip="{DynamicResource Main.AboutTip}" Click="OpenCredits_Click" />
                     <Button Classes="icon" Content="⚙" ToolTip.Tip="{DynamicResource Main.SettingsTip}" Click="OpenSettings_Click" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">

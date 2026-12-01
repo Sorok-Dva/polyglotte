@@ -291,6 +291,73 @@
         <Setter Property="Foreground" Value="{DynamicResource Text}" />
     </Style>
 
+    <!-- Fenêtre « À propos » : pied, lignes de liens, boutons aux couleurs des marques -->
+    <Style Selector="Border.footer">
+        <Setter Property="Background" Value="{DynamicResource Titlebar}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="20,12" />
+    </Style>
+    <Style Selector="Button.row">
+        <Setter Property="Background" Value="{DynamicResource Surface2}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+    <Style Selector="Button.row:pointerover">
+        <Setter Property="Background" Value="{DynamicResource Hover}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+    </Style>
+    <Style Selector="TextBlock.glyph">
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Foreground" Value="{DynamicResource Accent2}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.card.donate">
+        <Setter Property="Background" Value="#1A1730" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PairLine}" />
+    </Style>
+    <Style Selector="Button.cta">
+        <Setter Property="Padding" Value="16,11" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.sponsors">
+        <Setter Property="Background" Value="#EA4AAA" />
+        <Setter Property="BorderBrush" Value="#EA4AAA" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.sponsors:pointerover">
+        <Setter Property="Background" Value="#F063B8" />
+        <Setter Property="BorderBrush" Value="#F063B8" />
+    </Style>
+    <Style Selector="Button.bmc">
+        <Setter Property="Background" Value="#FFDD00" />
+        <Setter Property="BorderBrush" Value="#FFDD00" />
+        <Setter Property="Foreground" Value="Black" />
+    </Style>
+    <Style Selector="Button.bmc:pointerover">
+        <Setter Property="Background" Value="#FFE63D" />
+        <Setter Property="BorderBrush" Value="#FFE63D" />
+    </Style>
+    <Style Selector="Button.paypal">
+        <Setter Property="Background" Value="#003087" />
+        <Setter Property="BorderBrush" Value="#2F6FD6" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.paypal:pointerover">
+        <Setter Property="Background" Value="#0A3EA3" />
+        <Setter Property="BorderBrush" Value="#5B93EE" />
+    </Style>
+    <Style Selector="Button.discord">
+        <Setter Property="Background" Value="#5865F2" />
+        <Setter Property="BorderBrush" Value="#5865F2" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.discord:pointerover">
+        <Setter Property="Background" Value="#6D79F5" />
+        <Setter Property="BorderBrush" Value="#6D79F5" />
+    </Style>
+
     <!-- Sélecteur de langue de l'interface (FR | EN) -->
     <Style Selector="Border.langSwitch">
         <Setter Property="BorderBrush" Value="{DynamicResource Line}" />

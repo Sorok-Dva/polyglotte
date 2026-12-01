@@ -74,6 +74,12 @@ public sealed class WindowsPlatformServices : IPlatformServices
     public void OpenSoundSettings() =>
         Process.Start(new ProcessStartInfo("ms-settings:sound") { UseShellExecute = true })?.Dispose();
 
+    public void OpenUrl(string url)
+    {
+        if (!Polyglotte.Core.ProjectLinks.IsAllowed(url)) throw new ArgumentException("Adresse non autorisée.", nameof(url));
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
+    }
+
     private static AudioDeviceUnavailableException Missing(string deviceId) =>
         new($"Périphérique introuvable ou inactif ({deviceId}).");
 

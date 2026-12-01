@@ -6,3 +6,6 @@ contact_links:
   - name: Gemini API, billing or API key questions
     url: https://ai.google.dev/gemini-api/docs
     about: Questions about Gemini itself (quotas, billing, keys) are best answered by Google's documentation.
+  - name: Discord
+    url: https://discord.gg/5DsgkEPMwW
+    about: Chat with the community / Discuter avec la communauté

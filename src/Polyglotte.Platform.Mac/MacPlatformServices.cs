@@ -116,6 +116,18 @@ public sealed class MacPlatformServices : IPlatformServices
             throw new InvalidOperationException($"« open » a échoué (code {process.ExitCode}).");
     }
 
+    /// <summary>Navigateur par défaut (<c>open</c>), adresse du projet seulement.</summary>
+    public void OpenUrl(string url)
+    {
+        if (!Polyglotte.Core.ProjectLinks.IsAllowed(url)) throw new ArgumentException("Adresse non autorisée.", nameof(url));
+        var info = new ProcessStartInfo("/usr/bin/open") { UseShellExecute = false };
+        info.ArgumentList.Add(url);
+        using var process = Process.Start(info) ?? throw new InvalidOperationException("Impossible de lancer « open ».");
+        process.WaitForExit(5000);
+        if (process.HasExited && process.ExitCode != 0)
+            throw new InvalidOperationException($"« open » a échoué (code {process.ExitCode}).");
+    }
+
     private static AudioDeviceUnavailableException Missing(string deviceId) =>
         new($"Périphérique introuvable ou inactif ({deviceId}).");
 

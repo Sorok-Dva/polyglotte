@@ -107,6 +107,8 @@ public partial class App : Application
             }
             window.Show();
             vm.Start();
+            // Une fois : fenêtre non modale, après le démarrage du moteur (jamais bloquant pour l'audio).
+            if (!settings.Current.CreditsShown) window.ShowCredits();
         }
         catch (Exception ex)
         {
