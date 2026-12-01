@@ -2,9 +2,12 @@ name: Release
 
 # Pushing a tag such as v0.1.0 builds both packages and publishes a GitHub Release whose notes are the matching
 # section of CHANGELOG.md. The tag must match <Version> in Directory.Build.props.
+# Running it by hand (Actions tab, "Run workflow") is a dry run: both packages are built, smoke-tested and uploaded
+# as workflow artifacts, and no release is created.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -23,13 +26,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Tag matches Directory.Build.props
+      - name: Version (and tag check on a tag push)
         id: version
         env:
+          REF_TYPE: ${{ github.ref_type }}
           TAG: ${{ github.ref_name }}
         run: |
           version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n1)"
-          if [ "v$version" != "$TAG" ]; then
+          [ -n "$version" ] || { echo "Version not found in Directory.Build.props" >&2; exit 1; }
+          if [ "$REF_TYPE" = "tag" ] && [ "v$version" != "$TAG" ]; then
             echo "Tag $TAG does not match Directory.Build.props version $version" >&2
             exit 1
           fi
@@ -65,6 +70,18 @@ jobs:
         shell: pwsh
         run: ./scripts/publish-win.ps1
 
+      - name: Smoke test (--version)
+        shell: pwsh
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          # Piping the output makes PowerShell wait for the GUI-subsystem exe and capture what it writes.
+          $out = (& .\dist\win-x64\Polyglotte.exe --version | Out-String).Trim()
+          Write-Host "Output: $out (exit $LASTEXITCODE)"
+          if ($LASTEXITCODE -ne 0 -or $out -ne "Polyglotte $env:VERSION") {
+            throw "Expected 'Polyglotte $env:VERSION'"
+          }
+
       - uses: actions/upload-artifact@v4
         with:
           name: Polyglotte-win-x64
@@ -94,6 +111,15 @@ jobs:
       - name: Package
         run: DOTNET="$(command -v dotnet)" ./scripts/publish-mac.sh
 
+      - name: Smoke test (--version)
+        env:
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          out="$(dist/Polyglotte.app/Contents/MacOS/Polyglotte --version)"
+          echo "Output: $out"
+          [ "$out" = "Polyglotte $VERSION" ] || { echo "Expected 'Polyglotte $VERSION'" >&2; exit 1; }
+          codesign --verify --deep --strict dist/Polyglotte.app
+
       - uses: actions/upload-artifact@v4
         with:
           name: Polyglotte-macos-arm64
@@ -103,6 +129,8 @@ jobs:
   release:
     name: GitHub Release
     needs: [check, windows, macos]
+    # Only on a tag push: a manual run stops after the packages (dry run).
+    if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     permissions:
       contents: write
