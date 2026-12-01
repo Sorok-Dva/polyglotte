@@ -50,10 +50,10 @@ public interface IPlatformServices : IDisposable
 
     /// <summary>
     /// Restaure le volume de Discord laissé baissé par une exécution précédente (arrêt brutal), à appeler au démarrage.
-    /// Vrai si la trace peut être effacée (Discord trouvé et restauré, ou rien à faire sur ce système) ; faux si elle
-    /// est à garder (Discord absent : réessayé plus tard). Bloquant : hors du thread de l'interface. Ne lève pas.
+    /// Renvoie ce qui reste à réparer (périphériques où Discord n'a pas été vu ; null : rien), que la capture de
+    /// Discord reprendra. Bloquant : hors du thread de l'interface. Ne lève pas.
     /// </summary>
-    bool RestoreDiscordVolume(Polyglotte.Core.Config.AppVolumeRestore pending);
+    Polyglotte.Core.Config.AppVolumeRestore? RestoreDiscordVolume(Polyglotte.Core.Config.AppVolumeRestore pending);
 
     /// <summary>Lecteur des sons ; <paramref name="headsetId"/> est relu à chaque son (null : casque absent).</summary>
     ICuePlayer CreateCuePlayer(Func<string?> headsetId);

@@ -200,7 +200,8 @@ public sealed class SettingsStoreTests : IDisposable
     public void OriginalVoices_RoundTrip()
     {
         var store = new SettingsStore(FilePath);
-        var s = new AppSettings { OriginalVoicesVolume = 0.35f, DiscordVolumeRestore = new AppVolumeRestore(0.9f, 0.3f) };
+        var s = new AppSettings { OriginalVoicesVolume = 0.35f, DiscordVolumeRestore = new AppVolumeRestore(
+            [new AppVolumeEntry("{casque}", 0.8f, 0.24f), new AppVolumeEntry("{ecran}", 1f, 0.3f)]) };
         Assert.True(store.Save(s));
         Assert.Equal(s, store.Load());
     }
@@ -217,10 +218,31 @@ public sealed class SettingsStoreTests : IDisposable
     }
 
     [Fact]
-    public void Load_DiscordVolumeRestore_OutOfRange_Clamped()
+    public void Load_DiscordVolumeRestore_OutOfRange_Clamped_InvalidEntriesDropped()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        File.WriteAllText(FilePath, "{\"DiscordVolumeRestore\":{\"Original\":3,\"Applied\":-1}}");
-        Assert.Equal(new AppVolumeRestore(1f, 0f), new SettingsStore(FilePath).Load().DiscordVolumeRestore);
+        File.WriteAllText(FilePath, "{\"DiscordVolumeRestore\":{\"Entries\":[{\"Device\":\"d\",\"Original\":3,\"Applied\":-1},{\"Device\":null,\"Original\":1,\"Applied\":0.5},null]}}");
+        Assert.Equal(new AppVolumeRestore([new AppVolumeEntry("d", 1f, 0f)]), new SettingsStore(FilePath).Load().DiscordVolumeRestore);
+    }
+
+    [Theory]
+    [InlineData("{\"DiscordVolumeRestore\":{\"Entries\":[]}}")]
+    [InlineData("{\"DiscordVolumeRestore\":{\"Entries\":null}}")]
+    [InlineData("{\"DiscordVolumeRestore\":{}}")]
+    public void Load_DiscordVolumeRestore_WithoutEntries_IsNull(string json)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, json);
+        Assert.Null(new SettingsStore(FilePath).Load().DiscordVolumeRestore);
+    }
+
+    [Fact]
+    public void AppVolumeRestore_HasValueEquality()
+    {
+        var a = new AppVolumeRestore([new AppVolumeEntry("d", 1f, 0.5f)]);
+        var b = new AppVolumeRestore(new List<AppVolumeEntry> { new("d", 1f, 0.5f) });
+        Assert.Equal(a, b);
+        Assert.Equal(a.GetHashCode(), b.GetHashCode());
+        Assert.NotEqual(a, new AppVolumeRestore([new AppVolumeEntry("d", 1f, 0.4f)]));
     }
 }

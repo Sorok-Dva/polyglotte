@@ -12,9 +12,11 @@ namespace Polyglotte.Platform.Mac.Audio;
 /// disparaissent (événements attaché / détaché). Audio float32 stéréo à la fréquence du tap → trames 16 kHz de 100 ms
 /// et niveau, comme sous Windows. Autorisation refusée : <see cref="ProblemKey"/> le signale, sans planter ; un tap
 /// refusé à l'ouverture est retenté toutes les 10 s (l'autorisation peut être donnée entre-temps).
-/// « Voix originales » sous 100 % (<see cref="SetOriginalVolume"/>, avec un <see cref="MacOriginalReplay"/>) : le tap est
-/// rouvert avec PA_TAP_OPTION_MUTE (Discord coupé) et l'audio capturé est rejoué dans le casque à ce volume ; à 100 %,
-/// il est rouvert sans coupure. Fermer le tap (ou quitter l'appli : le tap est privé) rend le son à Discord.
+/// « Voix originales » sous 100 % (<see cref="SetOriginalVolume"/>, avec un <see cref="MacOriginalReplay"/>) : la
+/// relecture dans le casque est ouverte d'abord ; une fois qu'elle joue, le tap est rouvert avec PA_TAP_OPTION_MUTE
+/// (Discord coupé) et l'audio capturé y est rejoué à ce volume. Si elle tombe, le tap est rouvert sans coupure après au
+/// plus 1 s de grâce (Discord n'est jamais coupé sans relecture) ; à 100 %, aussi. Fermer le tap (ou quitter l'appli :
+/// le tap est privé) rend le son à Discord.
 /// </summary>
 internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
 {
@@ -27,6 +29,7 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
     private readonly CaptureQueue _queue;
     private readonly MacOriginalReplay? _replay;
     private volatile bool _wantMute; // réglage demandé : Discord coupé et rejoué
+    private Timer? _graceTimer; // sous _gate : réévaluation à la fin de la grâce
     private bool _openedMute; // sous _gate : le tap ouvert coupe Discord
     private IntPtr _handle; // publié sous _gate ; lu sans verrou par les rafraîchissements
     private Task? _opening;
@@ -48,6 +51,7 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
     public MacDiscordCapture(MacOriginalReplay? replay = null)
     {
         _replay = replay;
+        if (replay is not null) replay.HealthChanged += () => _events.Post(ApplyMute);
         _context = new CallbackContext(this, "Capture de Discord");
         _queue = new CaptureQueue("Discord (Core Audio)", OnBlock);
     }
@@ -80,12 +84,25 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
         var mute = v < 1f;
         if (mute == _wantMute) return;
         _wantMute = mute;
+        // Baisse : la relecture s'ouvre d'abord, ApplyMute coupera Discord quand elle jouera. Retour à 100 % : elle
+        // s'arrête une fois le tap rouvert sans coupure (StopReplayIfUnmuted), sans trou de son.
+        if (mute) _replay.Wanted = true;
         _events.Post(ApplyMute);
     }
 
+    /// <summary>Sous _gate : plus de baisse et Discord n'est pas coupé par un tap ouvert : la relecture s'arrête.</summary>
+    private void StopReplayIfUnmuted()
+    {
+        if (_replay is { Wanted: true } && !_wantMute && (_handle == IntPtr.Zero || !_openedMute)) _replay.Wanted = false;
+    }
+
+    /// <summary>Coupure voulue pour un tap qui coupe déjà Discord (<paramref name="tapMuted"/>) ou non.</summary>
+    private bool DesiredMute(bool tapMuted) => _wantMute && _replay is not null && _replay.MuteAllowed(tapMuted);
+
     /// <summary>
-    /// File d'événements : rouvre le tap si sa coupure ne correspond plus au réglage. Pendant une ouverture en cours,
-    /// l'ouvreur relance ce contrôle à son retour. Même contrat que <see cref="OpenOnce"/> face à Dispose.
+    /// File d'événements : rouvre le tap si sa coupure ne correspond plus au réglage et à l'état de la relecture.
+    /// Pendant une ouverture en cours, l'ouvreur relance ce contrôle à son retour. Même contrat que
+    /// <see cref="OpenOnce"/> face à Dispose.
     /// </summary>
     private void ApplyMute()
     {
@@ -93,8 +110,19 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
         lock (_gate)
         {
             if (Volatile.Read(ref _disposed) != 0 || !_started || _openInProgress) return;
+            StopReplayIfUnmuted();
             if (_handle == IntPtr.Zero) return; // pas de tap : la prochaine ouverture lira le réglage
-            if (_openedMute == _wantMute) return;
+            if (DesiredMute(_openedMute) == _openedMute)
+            {
+                // Relecture tombée, Discord encore coupé : on réévalue à la fin de la grâce.
+                if (_openedMute && _replay?.GraceRemaining is { } remaining)
+                {
+                    _graceTimer?.Dispose();
+                    _graceTimer = new Timer(_ => _events.Post(ApplyMute), null,
+                        remaining + TimeSpan.FromMilliseconds(20), Timeout.InfiniteTimeSpan);
+                }
+                return;
+            }
             old = _handle;
             _handle = IntPtr.Zero;
             _openInProgress = true; // Dispose laisse alors le contexte à OpenOnce
@@ -141,7 +169,7 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
         var handle = IntPtr.Zero;
         var status = PaNative.TapError;
         string? error = null;
-        var mute = _wantMute;
+        var mute = DesiredMute(tapMuted: false); // coupé seulement si la relecture joue déjà
         try
         {
             // Sans coupure : la fonction d'origine, comme avant le réglage « Voix originales ».
@@ -166,14 +194,16 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
                 {
                     _handle = handle;
                     _openedMute = mute;
-                    if (_replay is not null) _replay.Active = mute;
+                    if (_replay is not null) _replay.Feeding = mute;
+                    StopReplayIfUnmuted();
                     _problemKey = null;
                     Report(null, $"Capture de Discord : tap ouvert (état {status}{(mute ? ", Discord coupé et rejoué" : "")}).");
                     PostRefresh(); // relit l'état réel quand il s'exécute (un événement peut l'avoir précédé)
-                    if (_wantMute != mute) _events.Post(ApplyMute); // réglage changé pendant l'ouverture
+                    if (DesiredMute(mute) != mute) _events.Post(ApplyMute); // réglage ou relecture changés entre-temps
                     return;
                 }
-                if (_replay is not null) _replay.Active = false; // pas de tap : Discord n'est pas coupé
+                if (_replay is not null) _replay.Feeding = false; // pas de tap : Discord n'est pas coupé
+                StopReplayIfUnmuted();
                 LastMessage = error;
                 _problemKey = status switch
                 {
@@ -261,7 +291,7 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
     private void OnBlock(ReadOnlyMemory<float> samples, int channels, double sampleRate)
     {
         if (Volatile.Read(ref _disposed) != 0) return;
-        _replay?.Push(samples.Span, channels, sampleRate); // seulement si le tap coupe Discord
+        _replay?.Push(samples.Span, channels, sampleRate); // format retenu ; rejoué seulement si le tap coupe Discord
         var rate = (int)Math.Round(sampleRate);
         if (_converter is null || _format != (rate, channels))
         {
@@ -317,6 +347,8 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
         {
             _retry?.Dispose();
             _retry = null;
+            _graceTimer?.Dispose();
+            _graceTimer = null;
             opening = _opening;
         }
         try { opening?.Wait(TimeSpan.FromSeconds(3)); } catch { /* journalisé par OpenOnce */ }

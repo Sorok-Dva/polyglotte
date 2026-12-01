@@ -262,6 +262,8 @@ public static class WindowsSelfTest
         Console.WriteLine();
         Console.WriteLine("[Volume de Discord] baisse à 25 % pendant ~4 s, puis restauration (aucun son joué par l'autotest)");
         Console.WriteLine("  Pour la mesure : rejoins un salon vocal où quelqu'un parle en continu (ou un bot musique).");
+        Console.WriteLine("  Ferme Polyglotte avant : l'autotest écrit la baisse en cours dans settings.json (réparée au prochain");
+        Console.WriteLine("  démarrage si l'autotest est interrompu).");
 
         if (PrintSessions("avant")) { Fail("aucune session audio de Discord (Discord lancé, dans un salon vocal ?)"); return; }
         var before = Volumes();
@@ -278,7 +280,17 @@ public static class WindowsSelfTest
         await Task.Delay(TimeSpan.FromSeconds(4));
         var full1 = power.Take();
 
-        var control = new DiscordSessionVolume(ProcessLister.Snapshot, null, _ => { });
+        // Journal écrit dans settings.json comme le fait l'appli : un autotest interrompu pendant la baisse est réparé au
+        // prochain démarrage de Polyglotte (les volumes d'origine sont aussi affichés ci-dessus).
+        var store = new SettingsStore(Path.Combine(WindowsPlatformServices.DefaultSettingsDirectory, "settings.json"));
+        var pending = store.Load().DiscordVolumeRestore;
+        if (pending is not null) Info($"baisse précédente non réparée ({pending.Entries.Count} sortie(s)) : réparée d'abord");
+        var control = new DiscordSessionVolume(ProcessLister.Snapshot, pending, journal =>
+        {
+            var current = store.Load();
+            if (!store.Save(current with { DiscordVolumeRestore = journal }))
+                Info("ATTENTION : journal de la baisse non enregistré dans settings.json");
+        });
         try
         {
             control.SetVolume(Lowered);

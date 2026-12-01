@@ -11,14 +11,22 @@ namespace Polyglotte.Platform.Windows.Audio;
 /// (<see cref="DiscordProcessLocator.DiscordPids"/>) en font partie : jamais le jeu ni la session des sons système,
 /// jamais le volume général d'un périphérique. Thread MTA (pool) ; à libérer après usage.
 /// </summary>
-internal sealed class DiscordAudioSessions : IDisposable
+internal sealed class DiscordAudioSessions : IAppSessionSnapshot
 {
+    /// <summary>Source des passes de <see cref="OriginalVolumeController"/>.</summary>
+    public sealed class Source(Func<IReadOnlyList<ProcInfo>> lister) : IAppSessionSource
+    {
+        public IAppSessionSnapshot Take() => DiscordAudioSessions.Take(lister);
+    }
+
     private readonly List<IDisposable> _owned = new();
     private readonly Dictionary<string, SimpleAudioVolume> _volumes = new(StringComparer.Ordinal);
 
     private DiscordAudioSessions() { }
 
-    public List<AppSession> Sessions { get; } = new();
+    private readonly List<AppSession> _sessions = new();
+
+    public IReadOnlyList<AppSession> Sessions => _sessions;
 
     /// <summary>Pour l'autotest : périphérique, PID et volume de chaque session retenue.</summary>
     public List<(string DeviceName, int Pid, float Volume)> Details { get; } = new();
@@ -61,23 +69,26 @@ internal sealed class DiscordAudioSessions : IDisposable
             if (pid == 0 || !pids.Contains(pid)) continue;
             var volume = session.SimpleAudioVolume;
             if (volume is null) continue;
+            _owned.Add(volume);
             var key = device.ID + "|" + session.GetSessionInstanceIdentifier;
             var level = volume.Volume;
             _volumes[key] = volume;
-            Sessions.Add(new AppSession(device.ID, key, level));
+            _sessions.Add(new AppSession(device.ID, key, level));
             Details.Add((name, pid, level));
         }
     }
 
-    /// <summary>Applique les changements ; une session disparue entre-temps est ignorée.</summary>
-    public void Apply(IEnumerable<VolumeChange> changes)
+    /// <summary>Applique les changements ; faux si l'un d'eux a été refusé.</summary>
+    public bool Apply(IReadOnlyList<VolumeChange> changes)
     {
+        var ok = true;
         foreach (var change in changes)
         {
-            if (!_volumes.TryGetValue(change.Key, out var volume)) continue;
+            if (!_volumes.TryGetValue(change.Key, out var volume)) { ok = false; continue; }
             try { volume.Volume = Math.Clamp(change.Volume, 0f, 1f); }
-            catch (COMException) { /* session terminée entre-temps */ }
+            catch (COMException) { ok = false; /* session terminée entre-temps */ }
         }
+        return ok;
     }
 
     public void Dispose()

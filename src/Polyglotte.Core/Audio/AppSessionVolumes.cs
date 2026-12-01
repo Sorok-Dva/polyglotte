@@ -15,25 +15,42 @@ public readonly record struct VolumeChange(string Key, float Volume);
 /// volume d'origine de chaque session au premier passage, on lui applique le facteur, puis on rétablit l'origine.
 /// </summary>
 /// <remarks>
-/// Windows retient le volume d'une application d'un lancement à l'autre : une session disparue pendant la baisse
-/// (Discord fermé) reviendra baissée. Son périphérique reste « à réparer » et <see cref="Journal"/> reste non nul
-/// tant qu'une nouvelle session de ce périphérique n'a pas été restaurée. Une session réglée à la main entre-temps
-/// (volume différent de celui appliqué) est laissée telle quelle à la restauration. Non thread-safe.
+/// Windows retient le volume d'une application, par périphérique, d'un lancement à l'autre : une session disparue
+/// pendant la baisse (Discord fermé), ou une baisse laissée par un arrêt brutal, reviendra baissée. Le périphérique
+/// reste alors « à réparer » (entrée du <see cref="Journal"/>) jusqu'à ce qu'une session de Discord y soit vue : elle
+/// est restaurée si elle est encore au volume appliqué, sinon laissée telle quelle (réglée autrement entre-temps).
+/// Non thread-safe.
 /// </remarks>
 public sealed class AppSessionVolumes
 {
     private readonly Dictionary<string, Tracked> _tracked = new(StringComparer.Ordinal);
-    private readonly HashSet<string> _devicesToRepair = new(StringComparer.Ordinal);
     private readonly List<string> _order = new();
+    private readonly Dictionary<string, AppVolumeEntry> _pending = new(StringComparer.Ordinal);
 
-    /// <param name="pending">Baisse non restaurée d'une exécution précédente (arrêt brutal), ou null.</param>
-    public AppSessionVolumes(AppVolumeRestore? pending) => Journal = pending;
+    /// <param name="pending">Baisses non restaurées d'une exécution précédente (arrêt brutal), ou null.</param>
+    public AppSessionVolumes(AppVolumeRestore? pending)
+    {
+        foreach (var e in pending?.Entries ?? []) _pending[e.Device] = e;
+    }
 
-    /// <summary>À enregistrer pour réparer après un arrêt brutal ; null quand rien n'est (ou ne reste) baissé.</summary>
-    public AppVolumeRestore? Journal { get; private set; }
+    /// <summary>Une session est baissée, ou un périphérique attend d'être réparé : des passes restent à faire.</summary>
+    public bool NeedsWork => _tracked.Count > 0 || _pending.Count > 0;
 
-    /// <summary>Une session est baissée, ou un périphérique attend qu'une session y soit restaurée.</summary>
-    public bool IsLowered => _tracked.Count > 0 || _devicesToRepair.Count > 0;
+    /// <summary>À enregistrer pour réparer après un arrêt brutal (une entrée par périphérique) ; null si rien.</summary>
+    public AppVolumeRestore? Journal
+    {
+        get
+        {
+            var byDevice = new SortedDictionary<string, AppVolumeEntry>(StringComparer.Ordinal);
+            foreach (var key in _order)
+            {
+                var t = _tracked[key];
+                byDevice.TryAdd(t.Device, new AppVolumeEntry(t.Device, t.Original, t.Applied));
+            }
+            foreach (var (device, entry) in _pending) byDevice.TryAdd(device, entry);
+            return byDevice.Count == 0 ? null : new AppVolumeRestore(byDevice.Values.ToList());
+        }
+    }
 
     /// <summary>Applique <paramref name="factor"/> au volume d'origine de chaque session présente.</summary>
     public IReadOnlyList<VolumeChange> Lower(IReadOnlyList<AppSession> sessions, float factor)
@@ -46,21 +63,16 @@ public sealed class AppSessionVolumes
             seen.Add(s.Key);
             if (!_tracked.TryGetValue(s.Key, out var t))
             {
-                t = new Tracked(s.Device, OriginalVoices.OriginalFor(s.Volume, Journal));
+                t = new Tracked(s.Device, OriginalVoices.OriginalFor(s.Volume, _pending.GetValueOrDefault(s.Device)));
                 _tracked[s.Key] = t;
                 _order.Add(s.Key);
             }
             t.Applied = t.Original * factor;
-            _devicesToRepair.Remove(s.Device);
             if (!OriginalVoices.Same(s.Volume, t.Applied)) changes.Add(new VolumeChange(s.Key, t.Applied));
         }
-        ForgetMissing(seen);
-        // Sans session présente (Discord fermé), le journal garde le volume que Windows a retenu.
-        if (_order.Count > 0)
-        {
-            var first = _tracked[_order[0]];
-            Journal = new AppVolumeRestore(first.Original, first.Applied);
-        }
+        // Une session suivie sur le périphérique remplace son entrée à réparer.
+        foreach (var s in sessions) _pending.Remove(s.Device);
+        ForgetMissing(seen, seenDevices: null);
         return changes;
     }
 
@@ -69,36 +81,36 @@ public sealed class AppSessionVolumes
     {
         var changes = new List<VolumeChange>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var seenDevices = new HashSet<string>(StringComparer.Ordinal);
         foreach (var s in sessions)
         {
             seen.Add(s.Key);
-            if (_tracked.TryGetValue(s.Key, out var t))
-            {
-                if (OriginalVoices.Same(s.Volume, t.Applied) && !OriginalVoices.Same(s.Volume, t.Original))
-                    changes.Add(new VolumeChange(s.Key, t.Original));
-                _devicesToRepair.Remove(s.Device);
-            }
-            else if (Journal is { } j && OriginalVoices.Same(s.Volume, j.Applied) && !OriginalVoices.Same(j.Applied, j.Original))
-            {
-                changes.Add(new VolumeChange(s.Key, j.Original));
-                _devicesToRepair.Remove(s.Device);
-            }
+            seenDevices.Add(s.Device);
+            var (original, applied) = _tracked.TryGetValue(s.Key, out var t) ? (t.Original, t.Applied)
+                : _pending.TryGetValue(s.Device, out var e) ? (e.Original, e.Applied)
+                : (float.NaN, float.NaN);
+            if (float.IsNaN(original)) continue;
+            if (OriginalVoices.Same(s.Volume, applied) && !OriginalVoices.Same(s.Volume, original))
+                changes.Add(new VolumeChange(s.Key, original));
         }
-        ForgetMissing(seen);
+        foreach (var device in seenDevices) _pending.Remove(device);
+        ForgetMissing(seen, seenDevices);
         _tracked.Clear();
         _order.Clear();
-        if (_devicesToRepair.Count == 0) Journal = null;
         return changes;
     }
 
-    // Sessions suivies qui ont disparu : leur périphérique est à réparer (Windows y a retenu le volume baissé).
-    private void ForgetMissing(HashSet<string> seen)
+    // Sessions suivies qui ont disparu : leur périphérique est à réparer (Windows y a retenu le volume baissé), sauf si
+    // une autre session de Discord y est présente (Lower : encore suivie ; Restore : restaurée).
+    private void ForgetMissing(HashSet<string> seen, HashSet<string>? seenDevices)
     {
         foreach (var key in _order.Where(k => !seen.Contains(k)).ToList())
         {
-            _devicesToRepair.Add(_tracked[key].Device);
+            var t = _tracked[key];
             _tracked.Remove(key);
             _order.Remove(key);
+            var covered = seenDevices?.Contains(t.Device) ?? _tracked.Values.Any(x => x.Device == t.Device);
+            if (!covered) _pending.TryAdd(t.Device, new AppVolumeEntry(t.Device, t.Original, t.Applied));
         }
     }
 

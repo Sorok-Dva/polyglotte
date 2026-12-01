@@ -13,10 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   It turns teammates' original Discord voices down, live, while the translation keeps receiving their full voice.
   - Windows: Discord's sessions are lowered in the Windows volume mixer (never the game, never the master volume)
     and restored when the slider goes back to 100 %, when the incoming lane is turned off and when Polyglotte
-    closes. After a crash, Discord's volume is restored at the next start. The capture is compensated so the
-    translation keeps the original level; for that reason Discord goes no lower than 5 %.
-  - macOS: below 100 %, the process tap mutes Discord and Polyglotte replays it in the headset at the chosen
-    volume (native library ABI 4: `pa_tap_open_bundle_prefix_ex` with `PA_TAP_OPTION_MUTE`).
+    closes. After a crash, Discord's volume is restored, output by output, at the next start or as soon as Discord
+    shows up. The capture is compensated so the translation keeps the original level; for that reason Discord goes
+    no lower than 5 %, and the compensation backs off by itself if it makes the capture clip.
+  - macOS: below 100 %, Polyglotte replays Discord in the headset at the chosen volume and the process tap mutes
+    Discord only while that replay plays; if the replay fails, Discord is unmuted within a second (native library
+    ABI 4: `pa_tap_open_bundle_prefix_ex` with `PA_TAP_OPTION_MUTE`).
   - `--selftest --discord-volume` (Windows) lowers Discord to 25 % for a few seconds, restores it, and prints its
     sessions and captured levels.
 

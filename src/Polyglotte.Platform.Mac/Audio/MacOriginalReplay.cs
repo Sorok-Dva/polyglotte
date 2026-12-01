@@ -7,28 +7,33 @@ using Polyglotte.Platform.Mac.Native;
 namespace Polyglotte.Platform.Mac.Audio;
 
 /// <summary>
-/// macOS, « Voix originales » sous 100 % : le tap coupe Discord, et l'audio capturé est rejoué ici dans le casque au
-/// volume réglé. Tampon plafonné à 0,2 s (au-delà, le plus ancien est jeté : pas de dérive de latence). La sortie
-/// n'est jamais un câble virtuel ni un agrégat qui pourrait en contenir un (<see cref="DeviceResolver.IsSafeForSounds"/>).
-/// Ouvertures et fermetures sur une file ordonnée du pool, jamais sur le thread de capture ni sur un thread temps réel.
+/// macOS, « Voix originales » sous 100 % : rejoue dans le casque, au volume réglé, l'audio de Discord capturé par le
+/// tap. La sortie est ouverte d'abord (au format des blocs du tap encore non coupé) ; la capture ne coupe Discord que
+/// lorsqu'elle joue (<see cref="MuteAllowed"/>, règle de <see cref="ReplayHealth"/>) et le rétablit si elle tombe.
+/// Tampon plafonné à 0,2 s. Jamais vers un câble virtuel ni un agrégat qui pourrait en contenir un
+/// (<see cref="DeviceResolver.IsSafeForSounds"/>). Ouvertures et fermetures sur une file ordonnée du pool, jamais sur
+/// le thread de capture ni sur un thread temps réel.
 /// </summary>
 internal sealed class MacOriginalReplay : IDisposable
 {
     private static readonly TimeSpan MaxBuffered = TimeSpan.FromSeconds(0.2);
-    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(2);
 
     private readonly Func<string?> _headsetId;
     private readonly MacDeviceCatalog _catalog;
     private readonly SerialPoster _worker = new();
-    private readonly object _gate = new();
+    private readonly object _gate = new(); // ouvertures et fermetures
+    private readonly object _healthLock = new(); // très court : lu par la capture et à chaque bloc
+    private readonly ReplayHealth _health = new();
     private volatile LatencyCappedWaveProvider? _buffer; // non nul pendant qu'une sortie joue
-    private volatile bool _active;
-    private volatile float _volume = 1f;
-    private int _openRequested;
     private volatile MacRenderOutput? _output; // écrit sous _gate ; lu sans verrou pour le volume
+    private volatile bool _wanted;
+    private volatile bool _feeding;
+    private volatile float _volume = 1f;
+    private long _lastFormat; // (fréquence << 8) | canaux du dernier bloc du tap, 0 : inconnu
+    private int _openRequested;
     // Sous _gate :
     private (int Rate, int Channels) _format;
-    private DateTime _retryAfter;
+    private Timer? _retryTimer;
     private string? _lastProblem;
     private bool _disposed;
 
@@ -38,6 +43,9 @@ internal sealed class MacOriginalReplay : IDisposable
         _headsetId = headsetId;
         _catalog = catalog;
     }
+
+    /// <summary>La relecture vient de démarrer ou de tomber. Levé sur le pool, hors de tout verrou.</summary>
+    public event Action? HealthChanged;
 
     /// <summary>Volume de relecture (0..1). Tout thread, sans verrou (l'interface ne bloque jamais sur Core Audio).</summary>
     public float Volume
@@ -50,28 +58,53 @@ internal sealed class MacOriginalReplay : IDisposable
         }
     }
 
-    /// <summary>Vrai tant que le tap ouvert coupe Discord : il faut le rejouer. Tout thread, non bloquant.</summary>
-    public bool Active
+    /// <summary>Baisse demandée : la sortie est ouverte (et rouverte après une panne) tant que c'est vrai. Non bloquant.</summary>
+    public bool Wanted
     {
-        get => _active;
+        get => _wanted;
         set
         {
-            _active = value;
-            if (!value) _worker.Post(() => { lock (_gate) Close(); });
+            _wanted = value;
+            if (value) RequestOpen(Volatile.Read(ref _lastFormat));
+            else _worker.Post(Stop);
         }
+    }
+
+    /// <summary>Le tap ouvert coupe Discord : l'audio capturé part dans la relecture. Tout thread.</summary>
+    public bool Feeding
+    {
+        get => _feeding;
+        set => _feeding = value;
+    }
+
+    /// <summary>Discord peut-il être (ou rester) coupé ? Seulement si la relecture joue (ou pendant la grâce).</summary>
+    public bool MuteAllowed(bool tapMuted)
+    {
+        lock (_healthLock) return _wanted && _health.MuteAllowed(tapMuted, DateTime.UtcNow);
+    }
+
+    /// <summary>Temps de grâce restant avant de rétablir Discord (relecture tombée), ou null.</summary>
+    public TimeSpan? GraceRemaining
+    {
+        get { lock (_healthLock) return _health.GraceRemaining(DateTime.UtcNow); }
     }
 
     /// <summary>Thread de la file de capture : audio du tap (float32 entrelacé). Ne bloque pas.</summary>
     public void Push(ReadOnlySpan<float> samples, int channels, double sampleRate)
     {
-        if (!_active || channels < 1 || samples.IsEmpty) return;
-        var format = ((int)Math.Round(sampleRate), Math.Min(channels, 2));
+        if (channels < 1 || samples.IsEmpty) return;
+        var rate = (int)Math.Round(sampleRate);
+        var outChannels = Math.Min(channels, 2);
+        var packed = ((long)rate << 8) | (uint)outChannels;
+        Volatile.Write(ref _lastFormat, packed);
+        if (!_wanted) return;
         var buffer = _buffer;
-        if (buffer is null || buffer.WaveFormat.SampleRate != format.Item1 || buffer.WaveFormat.Channels != format.Item2)
+        if (buffer is null || buffer.WaveFormat.SampleRate != rate || buffer.WaveFormat.Channels != outChannels)
         {
-            if (Interlocked.Exchange(ref _openRequested, 1) == 0) _worker.Post(() => Open(format));
+            RequestOpen(packed);
             return;
         }
+        if (!_feeding) return; // Discord n'est pas coupé : on ne le double pas
         var bytes = ToReplayBytes(samples, channels);
         buffer.AddSamples(bytes, 0, bytes.Length);
     }
@@ -90,16 +123,33 @@ internal sealed class MacOriginalReplay : IDisposable
         return MemoryMarshal.AsBytes(stereo.AsSpan()).ToArray();
     }
 
+    // Tout thread. Une seule demande en file ; rien pendant le délai entre deux essais (sauf changement de format d'une
+    // sortie qui joue).
+    private void RequestOpen(long packed)
+    {
+        if (packed == 0 || !_wanted) return;
+        if (_buffer is null)
+        {
+            lock (_healthLock)
+            {
+                if (!_health.CanTryOpen(DateTime.UtcNow)) return;
+            }
+        }
+        if (Interlocked.Exchange(ref _openRequested, 1) != 0) return;
+        _worker.Post(() => Open(((int)(packed >> 8), (int)(packed & 0xFF))));
+    }
+
     // File ordonnée du pool.
     private void Open((int Rate, int Channels) format)
     {
+        var changed = false;
         lock (_gate)
         {
             Volatile.Write(ref _openRequested, 0);
-            if (_disposed || !_active) return;
+            if (_disposed || !_wanted) return;
             if (_output is not null && _format == format) return;
-            if (DateTime.UtcNow < _retryAfter) return;
-            Close();
+            var wasPlaying = _output is not null;
+            CloseOutput();
             try
             {
                 var id = _headsetId() ?? throw new AudioDeviceUnavailableException("casque introuvable");
@@ -115,14 +165,19 @@ internal sealed class MacOriginalReplay : IDisposable
                 output.Volume = _volume; // réglage changé pendant l'ouverture
                 _format = format;
                 _buffer = buffer;
+                lock (_healthLock) _health.Started();
+                changed = !wasPlaying;
                 Report(null, $"Voix originales : relecture dans le casque ({device.Name}, {format.Rate} Hz, {format.Channels} canaux).");
             }
             catch (Exception e)
             {
-                _retryAfter = DateTime.UtcNow + RetryDelay;
-                Report("failed", $"Voix originales : relecture impossible ({e.Message}) ; nouvel essai dans {RetryDelay.TotalSeconds:0} s.");
+                lock (_healthLock) _health.Failed(DateTime.UtcNow);
+                ScheduleRetry();
+                changed = true;
+                Report("failed", $"Voix originales : relecture impossible ({e.Message}) ; Discord n'est pas coupé, nouvel essai dans {ReplayHealth.RetryDelay.TotalSeconds:0} s.");
             }
         }
+        if (changed) RaiseHealthChanged();
     }
 
     private void OnLost(MacRenderOutput output, string message)
@@ -130,19 +185,48 @@ internal sealed class MacOriginalReplay : IDisposable
         lock (_gate)
         {
             if (!ReferenceEquals(_output, output)) return;
-            Close();
-            _retryAfter = DateTime.UtcNow + RetryDelay;
-            Report("lost", $"Voix originales : {message}");
+            CloseOutput();
+            lock (_healthLock) _health.Failed(DateTime.UtcNow);
+            ScheduleRetry();
+            Report("lost", $"Voix originales : {message} ; Discord est rétabli si la relecture ne revient pas.");
         }
+        RaiseHealthChanged();
+    }
+
+    private void Stop()
+    {
+        lock (_gate)
+        {
+            if (_wanted) return; // redemandée entre-temps
+            CloseOutput();
+            _retryTimer?.Dispose();
+            _retryTimer = null;
+            lock (_healthLock) _health.Stopped();
+        }
+        RaiseHealthChanged();
+    }
+
+    // Sous _gate.
+    private void ScheduleRetry()
+    {
+        _retryTimer?.Dispose();
+        _retryTimer = _disposed ? null : new Timer(_ => RequestOpen(Volatile.Read(ref _lastFormat)), null,
+            ReplayHealth.RetryDelay + TimeSpan.FromMilliseconds(50), Timeout.InfiniteTimeSpan);
     }
 
     // Sous _gate, hors de tout rappel natif : la fermeture attend le rappel de rendu en cours.
-    private void Close()
+    private void CloseOutput()
     {
         _buffer = null;
         var output = _output;
         _output = null;
         output?.Dispose();
+    }
+
+    private void RaiseHealthChanged()
+    {
+        try { HealthChanged?.Invoke(); }
+        catch (Exception e) { MacDiagnostics.Warn($"Voix originales : {e.Message}"); }
     }
 
     private void Report(string? state, string message)
@@ -155,11 +239,13 @@ internal sealed class MacOriginalReplay : IDisposable
     /// <summary>Ferme la sortie (bloque le temps de l'arrêt de Core Audio) : hors de l'interface.</summary>
     public void Dispose()
     {
-        _active = false;
+        _wanted = false;
         lock (_gate)
         {
             _disposed = true;
-            Close();
+            _retryTimer?.Dispose();
+            _retryTimer = null;
+            CloseOutput();
         }
     }
 }

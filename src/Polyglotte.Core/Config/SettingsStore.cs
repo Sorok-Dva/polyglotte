@@ -77,6 +77,16 @@ public sealed class SettingsStore(string path)
     /// Remet aux valeurs par défaut les champs null (ou inconnus, pour la langue) d'un JSON édité à la main ; ramène les
     /// volumes de Discord sur 0..1.
     /// </summary>
+    /// <summary>Entrées sans périphérique retirées, volumes ramenés sur 0..1 ; null s'il ne reste rien.</summary>
+    private static AppVolumeRestore? NormalizeRestore(AppVolumeRestore? r)
+    {
+        var entries = (r?.Entries ?? [])
+            .Where(e => e is not null && !string.IsNullOrEmpty(e.Device))
+            .Select(e => new AppVolumeEntry(e.Device, Audio.OriginalVoices.Normalize(e.Original), Audio.OriginalVoices.Normalize(e.Applied)))
+            .ToList();
+        return entries.Count == 0 ? null : new AppVolumeRestore(entries);
+    }
+
     private static AppSettings Normalize(AppSettings s)
     {
         var d = new AppSettings();
@@ -92,9 +102,7 @@ public sealed class SettingsStore(string path)
             OutboundGate = s.OutboundGate ?? d.OutboundGate,
             InboundGate = s.InboundGate ?? d.InboundGate,
             OriginalVoicesVolume = Audio.OriginalVoices.Normalize(s.OriginalVoicesVolume),
-            DiscordVolumeRestore = s.DiscordVolumeRestore is { } r
-                ? new AppVolumeRestore(Audio.OriginalVoices.Normalize(r.Original), Audio.OriginalVoices.Normalize(r.Applied))
-                : null,
+            DiscordVolumeRestore = NormalizeRestore(s.DiscordVolumeRestore),
         };
     }
 }

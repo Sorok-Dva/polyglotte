@@ -19,6 +19,9 @@ public sealed class DiscordCapture : IAppAudioCapture
 
     private readonly Func<IReadOnlyList<ProcInfo>> _lister;
     private readonly DiscordSessionVolume? _volume;
+    // Thread de capture seulement : repli de la compensation si elle sature (capture qui ne suivrait pas le volume).
+    private readonly CompensationClipGuard _clipGuard = new(
+        ProcessLoopbackClient.SampleRate * ProcessLoopbackClient.Channels, WindowsDiagnostics.Warn);
     // Jamais libéré : le worker peut encore l'attendre pendant Dispose.
     private readonly ManualResetEventSlim _stop = new(false);
     private Thread? _worker;
@@ -156,9 +159,10 @@ public sealed class DiscordCapture : IAppAudioCapture
     private void OnRaw(byte[] raw, PcmConverter converter, FrameChunker chunker)
     {
         if (_stop.IsSet) return;
-        // Discord baissé dans le mélangeur : la capture le reçoit baissé, on lui rend son niveau (float, écrêté à ±1).
+        // Discord baissé dans le mélangeur : la capture le reçoit baissé, on lui rend son niveau (float, écrêté à ±1,
+        // gain réduit par le garde-fou s'il sature).
         if (_volume is { CaptureGain: var gain } && gain != 1f)
-            OriginalVoices.ApplyGain(MemoryMarshal.Cast<byte, float>(raw.AsSpan(0, raw.Length / 4 * 4)), gain);
+            _clipGuard.Process(MemoryMarshal.Cast<byte, float>(raw.AsSpan(0, raw.Length / 4 * 4)), gain);
         var pcm16 = converter.Convert(raw);
         if (pcm16.Length == 0) return;
         foreach (var frame in chunker.Push(pcm16))

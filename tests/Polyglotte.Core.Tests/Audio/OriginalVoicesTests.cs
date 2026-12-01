@@ -42,18 +42,18 @@ public class OriginalVoicesTests
         Assert.Equal(expected, OriginalVoices.CompensationGain(factor, compensated), 3);
 
     [Fact]
-    public void ApplyGain_MultipliesAndClampsToFullScale()
+    public void ApplyGain_MultipliesClampsToFullScale_AndCountsClippedSamples()
     {
-        float[] samples = [0.01f, -0.02f, 0.2f, -0.5f, 0f];
-        OriginalVoices.ApplyGain(samples, 4f);
-        Assert.Equal([0.04f, -0.08f, 0.8f, -1f, 0f], samples);
+        float[] samples = [0.01f, -0.02f, 0.2f, -0.5f, 0f, 0.3f];
+        Assert.Equal(2, OriginalVoices.ApplyGain(samples, 4f));
+        Assert.Equal([0.04f, -0.08f, 0.8f, -1f, 0f, 1f], samples);
     }
 
     [Fact]
     public void ApplyGain_One_LeavesSamplesUntouched()
     {
         float[] samples = [0.3f, -1.5f];
-        OriginalVoices.ApplyGain(samples, 1f);
+        Assert.Equal(0, OriginalVoices.ApplyGain(samples, 1f));
         Assert.Equal([0.3f, -1.5f], samples);
     }
 
@@ -63,9 +63,9 @@ public class OriginalVoicesTests
 
     [Fact]
     public void OriginalFor_SessionStillAtTheVolumeWeApplied_IsTheJournaledOriginal() =>
-        Assert.Equal(0.9f, OriginalVoices.OriginalFor(0.3f, new AppVolumeRestore(0.9f, 0.3f)));
+        Assert.Equal(0.9f, OriginalVoices.OriginalFor(0.3f, new AppVolumeEntry("d", 0.9f, 0.3f)));
 
     [Fact]
     public void OriginalFor_SessionChangedSince_IsKeptAsIs() =>
-        Assert.Equal(0.6f, OriginalVoices.OriginalFor(0.6f, new AppVolumeRestore(1f, 0.3f)));
+        Assert.Equal(0.6f, OriginalVoices.OriginalFor(0.6f, new AppVolumeEntry("d", 1f, 0.3f)));
 }

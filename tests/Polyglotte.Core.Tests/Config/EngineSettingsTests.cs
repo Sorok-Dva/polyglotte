@@ -34,7 +34,7 @@ public class EngineSettingsTests
         { "TranslationFontSize", Base with { TranslationFontSize = 30 } },
         { "DubVolume", Base with { DubVolume = 0.2f } },
         { "OriginalVoicesVolume", Base with { OriginalVoicesVolume = 0.3f } },
-        { "DiscordVolumeRestore", Base with { DiscordVolumeRestore = new AppVolumeRestore(1f, 0.3f) } }, // tenue des comptes
+        { "DiscordVolumeRestore", Base with { DiscordVolumeRestore = new AppVolumeRestore([new AppVolumeEntry("d", 1f, 0.3f)]) } }, // tenue des comptes
         { "TextEnabled", Base with { TextEnabled = false } },
         { "HotkeyMute", Base with { HotkeyMute = "Ctrl+Shift+M" } },
         { "HotkeyDirect", Base with { HotkeyDirect = "Ctrl+Shift+D" } },

@@ -35,18 +35,30 @@ public static class OriginalVoices
     public static float CompensationGain(float factor, bool compensated) =>
         compensated ? 1f / Math.Max(Normalize(factor), MinCompensatedFactor) : 1f;
 
-    /// <summary>Multiplie les échantillons (float, pleine échelle ±1) par <paramref name="gain"/>, écrêtés à ±1.</summary>
-    public static void ApplyGain(Span<float> samples, float gain)
+    /// <summary>
+    /// Multiplie les échantillons (float, pleine échelle ±1) par <paramref name="gain"/>, écrêtés à ±1. Renvoie le
+    /// nombre d'échantillons écrêtés.
+    /// </summary>
+    public static int ApplyGain(Span<float> samples, float gain)
     {
-        if (gain == 1f) return;
-        for (var i = 0; i < samples.Length; i++) samples[i] = Math.Clamp(samples[i] * gain, -1f, 1f);
+        if (gain == 1f) return 0;
+        var clipped = 0;
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var v = samples[i] * gain;
+            if (v > 1f) { v = 1f; clipped++; }
+            else if (v < -1f) { v = -1f; clipped++; }
+            samples[i] = v;
+        }
+        return clipped;
     }
 
     /// <summary>
-    /// Volume d'origine d'une session vue pour la première fois : celui retenu par <paramref name="journal"/> si la
-    /// session est encore au volume que Polyglotte avait appliqué (baisse non restaurée), sinon son volume actuel.
+    /// Volume d'origine d'une session vue pour la première fois : celui retenu pour son périphérique
+    /// (<paramref name="journal"/>) si la session est encore au volume que Polyglotte avait appliqué (baisse non
+    /// restaurée), sinon son volume actuel.
     /// </summary>
-    public static float OriginalFor(float current, AppVolumeRestore? journal) =>
+    public static float OriginalFor(float current, AppVolumeEntry? journal) =>
         journal is { } j && Same(current, j.Applied) ? j.Original : current;
 
     /// <summary>Deux volumes égaux à <see cref="Tolerance"/> près.</summary>

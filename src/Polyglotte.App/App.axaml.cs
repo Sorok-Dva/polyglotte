@@ -119,20 +119,20 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Discord laissé baissé par un arrêt brutal (Windows : mélangeur de volume) : restauré avant tout moteur. Si Discord
-    /// n'est pas lancé, la trace est gardée (la capture la reprendra quand elle le trouvera). Ne lève pas.
+    /// Discord laissé baissé par un arrêt brutal (Windows : mélangeur de volume) : restauré avant tout moteur, sur chaque
+    /// périphérique où il est trouvé. Le reste est gardé : la capture de Discord le réparera quand elle le trouvera
+    /// (voie des autres activée). Ne lève pas.
     /// </summary>
     private static async Task RestoreDiscordVolumeAsync(IPlatformServices platform, SettingsService settings)
     {
         if (settings.Current.DiscordVolumeRestore is not { } pending) return;
-        Log.Warn("Discord est resté baissé par la session précédente ({Applied} → {Original}) : restauration",
-            pending.Applied, pending.Original);
+        Log.Warn("Discord est resté baissé par la session précédente ({Count} sortie(s)) : restauration", pending.Entries.Count);
         try
         {
-            if (await Task.Run(() => platform.RestoreDiscordVolume(pending)))
-                settings.Update(s => s with { DiscordVolumeRestore = null });
-            else
-                Log.Info("Discord introuvable : restauration de son volume reportée");
+            var remaining = await Task.Run(() => platform.RestoreDiscordVolume(pending));
+            if (!Equals(remaining, pending)) settings.Update(s => s with { DiscordVolumeRestore = remaining });
+            if (remaining is not null)
+                Log.Info("Discord introuvable sur {Count} sortie(s) : restauration reportée", remaining.Entries.Count);
         }
         catch (Exception e)
         {
