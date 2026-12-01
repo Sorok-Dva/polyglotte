@@ -40,6 +40,7 @@ public sealed class GeminiLiveSession(Func<ILiveTransport> transportFactory, str
                 await transport.ConnectAsync(Endpoint, headers, linked.Token).ConfigureAwait(false);
                 await transport.SendAsync(GeminiMessages.BuildSetup(setup), linked.Token).ConfigureAwait(false);
                 _loop = Task.Run(() => ReceiveLoopAsync(transport));
+                _loop.Forget(); // observée même si plus personne ne l'attend (CleanupAsync l'attend aussi)
                 await _setupDone.Task.WaitAsync(linked.Token).ConfigureAwait(false);
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)

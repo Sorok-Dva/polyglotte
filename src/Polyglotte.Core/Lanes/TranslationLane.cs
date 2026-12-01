@@ -89,6 +89,7 @@ public sealed class TranslationLane : IAsyncDisposable
         _time = time;
         _pending = new PendingAudioBuffer(BytesFor(options.MaxPendingAudio, InputBytesPerSecond));
         _loop = Task.Run(RunLoopAsync);
+        _loop.Forget(); // la boucle ne doit jamais finir en erreur non observée (DisposeAsync l'attend aussi)
     }
 
     private bool IsDisposed => Volatile.Read(ref _disposed) != 0;
@@ -366,11 +367,17 @@ public sealed class TranslationLane : IAsyncDisposable
         {
             connect = Task.FromException(ex);
         }
+        // L'erreur est lue ici, à la fin de la tâche : même si le résultat est abandonné (voie désactivée ou libérée,
+        // tentative périmée), l'exception est observée et ne remonte jamais en UnobservedTaskException.
         connect.ContinueWith(
-            t => Post(() => OnAttemptFinishedAsync(attempt, ErrorOf(t))),
+            t =>
+            {
+                var error = ErrorOf(t);
+                if (!Post(() => OnAttemptFinishedAsync(attempt, error))) DisposeInBackground(session);
+            },
             CancellationToken.None,
             TaskContinuationOptions.ExecuteSynchronously,
-            TaskScheduler.Default);
+            TaskScheduler.Default).Forget();
     }
 
     private static Exception? ErrorOf(Task t) =>
@@ -738,7 +745,7 @@ public sealed class TranslationLane : IAsyncDisposable
         foreach (var s in sessions) await DisposeQuietlyAsync(s).ConfigureAwait(false);
     }
 
-    private static void DisposeInBackground(ILiveSession session) => _ = DisposeQuietlyAsync(session);
+    private static void DisposeInBackground(ILiveSession session) => DisposeQuietlyAsync(session).Forget();
 
     private static async Task DisposeQuietlyAsync(ILiveSession session)
     {
