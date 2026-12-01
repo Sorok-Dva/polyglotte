@@ -56,6 +56,9 @@ public sealed record AppSettings
     public string? EncryptedApiKey { get; init; }
     public bool WizardCompleted { get; init; }
 
+    /// <summary>La fenêtre « À propos » (crédits, liens, dons) a déjà été montrée au premier lancement.</summary>
+    public bool CreditsShown { get; init; }
+
     public bool TranslationWindowTopmost { get; init; }
     public int TranslationFontSize { get; init; } = 18;
 

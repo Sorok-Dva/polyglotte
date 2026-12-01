@@ -23,6 +23,7 @@ public static class EngineSettings
         HotkeyDirect = "",
         CumulativeCostUsd = 0,
         WizardCompleted = false,
+        CreditsShown = false,
         EncryptedApiKey = null,
     };
 }

@@ -1,0 +1,124 @@
+<!-- À propos : crédits, liens du projet, contribuer, communauté, soutenir. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Polyglotte.App.ViewModels"
+        xmlns:c="using:Polyglotte.App.Controls"
+        xmlns:core="using:Polyglotte.Core"
+        x:Class="Polyglotte.App.Views.CreditsWindow"
+        x:DataType="vm:CreditsViewModel"
+        Title="{DynamicResource Credits.Title}" Width="500" SizeToContent="Height" MaxHeight="860" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <DockPanel>
+        <Border DockPanel.Dock="Bottom" Classes="footer">
+            <Button Classes="primary" HorizontalAlignment="Right" MinWidth="110" IsDefault="True" IsCancel="True"
+                    Content="{DynamicResource Credits.Continue}" Click="Continue_Click" />
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20,18,20,16" Spacing="10">
+
+                <!-- En-tête : marque, nom, version, slogan -->
+                <StackPanel HorizontalAlignment="Center" Spacing="6" Margin="0,0,0,4">
+                    <c:Logo Width="48" Height="48" HorizontalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                        <TextBlock Text="{DynamicResource Main.Title}" FontSize="24" FontWeight="Bold" />
+                        <Border Classes="pair" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Version, StringFormat=v{0}}" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                               Text="{DynamicResource Credits.Tagline}" />
+                </StackPanel>
+
+                <!-- Auteur et liens -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Classes="h2" Text="{DynamicResource Credits.MadeBy}" TextWrapping="Wrap" />
+                            <TextBlock Classes="muted" Text="{DynamicResource Credits.PublishedBy}" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,8,*" RowDefinitions="Auto,8,Auto">
+                            <Button Grid.Row="0" Grid.Column="0" Classes="row" Command="{Binding OpenCommand}"
+                                    CommandParameter="{x:Static core:ProjectLinks.Portfolio}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Classes="glyph" Text="◇" />
+                                    <TextBlock DockPanel.Dock="Right" Classes="faint" Text="↗" />
+                                    <TextBlock Text="{DynamicResource Credits.Link.Portfolio}" />
+                                </DockPanel>
+                            </Button>
+                            <Button Grid.Row="0" Grid.Column="2" Classes="row" Command="{Binding OpenCommand}"
+                                    CommandParameter="{x:Static core:ProjectLinks.Labs}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Classes="glyph" Text="✦" />
+                                    <TextBlock DockPanel.Dock="Right" Classes="faint" Text="↗" />
+                                    <TextBlock Text="Sorokdva Labs" />
+                                </DockPanel>
+                            </Button>
+                            <Button Grid.Row="2" Grid.Column="0" Classes="row" Command="{Binding OpenCommand}"
+                                    CommandParameter="{x:Static core:ProjectLinks.GitHubProfile}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Classes="glyph" Text="◆" />
+                                    <TextBlock DockPanel.Dock="Right" Classes="faint" Text="↗" />
+                                    <TextBlock Text="GitHub" />
+                                </DockPanel>
+                            </Button>
+                            <Button Grid.Row="2" Grid.Column="2" Classes="row" Command="{Binding OpenCommand}"
+                                    CommandParameter="{x:Static core:ProjectLinks.Repository}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Classes="glyph" Text="&lt;/&gt;" />
+                                    <TextBlock DockPanel.Dock="Right" Classes="faint" Text="↗" />
+                                    <TextBlock Text="{DynamicResource Credits.Link.Source}" />
+                                </DockPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Contribuer -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Credits.Contribute.Title}" />
+                        <TextBlock Classes="p" Text="{DynamicResource Credits.Contribute.Text}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Classes="primary" Content="{DynamicResource Credits.Contribute.Button}"
+                                    Command="{Binding OpenCommand}" CommandParameter="{x:Static core:ProjectLinks.Contributing}" />
+                            <Button Content="{DynamicResource Credits.Contribute.Bug}"
+                                    Command="{Binding OpenCommand}" CommandParameter="{x:Static core:ProjectLinks.NewIssue}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Communauté -->
+                <Border Classes="card">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="cta discord" VerticalAlignment="Center" Margin="12,0,0,0"
+                                Content="{DynamicResource Credits.Community.Discord}"
+                                Command="{Binding OpenCommand}" CommandParameter="{x:Static core:ProjectLinks.Discord}" />
+                        <StackPanel Spacing="3" VerticalAlignment="Center">
+                            <TextBlock Classes="cardTitle" HorizontalAlignment="Left" Text="{DynamicResource Credits.Community.Title}" />
+                            <TextBlock Classes="p" Text="{DynamicResource Credits.Community.Text}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Soutenir -->
+                <Border Classes="card donate">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Credits.Donate.Title}" />
+                        <TextBlock Classes="p" Text="{DynamicResource Credits.Donate.Text}" />
+                        <Grid ColumnDefinitions="*,8,*,8,*">
+                            <Button Grid.Column="0" Classes="cta sponsors" HorizontalAlignment="Stretch" Content="GitHub Sponsors"
+                                    Command="{Binding OpenCommand}" CommandParameter="{x:Static core:ProjectLinks.GitHubSponsors}" />
+                            <Button Grid.Column="2" Classes="cta bmc" HorizontalAlignment="Stretch" Content="Buy Me a Coffee"
+                                    Command="{Binding OpenCommand}" CommandParameter="{x:Static core:ProjectLinks.BuyMeACoffee}" />
+                            <Button Grid.Column="4" Classes="cta paypal" HorizontalAlignment="Stretch" Content="PayPal"
+                                    Command="{Binding OpenCommand}" CommandParameter="{x:Static core:ProjectLinks.PayPal}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

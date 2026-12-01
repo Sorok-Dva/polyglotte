@@ -279,4 +279,21 @@
     <sys:String x:Key="Settings.RerunWizard">Relancer l'assistant</sys:String>
     <sys:String x:Key="Settings.RerunWizardHint">La traduction est arrêtée pendant l'assistant, puis relancée. Les modifications non appliquées ici sont abandonnées.</sys:String>
     <sys:String x:Key="Settings.DeviceMissing">{0} (absent)</sys:String>
+    <sys:String x:Key="Credits.Title">À propos de Polyglotte</sys:String>
+    <sys:String x:Key="Credits.Tagline">Traduction vocale en temps réel pour Discord</sys:String>
+    <sys:String x:Key="Credits.MadeBy">Créé par Sorok-Dva (Сорок два)</sys:String>
+    <sys:String x:Key="Credits.PublishedBy">Publié par Sorokdva Labs</sys:String>
+    <sys:String x:Key="Credits.Link.Portfolio">Portfolio</sys:String>
+    <sys:String x:Key="Credits.Link.Source">Code source</sys:String>
+    <sys:String x:Key="Credits.Contribute.Title">Contribuer</sys:String>
+    <sys:String x:Key="Credits.Contribute.Text">Polyglotte est open source (MIT). Bugs, idées, traductions, code : toute aide est bienvenue.</sys:String>
+    <sys:String x:Key="Credits.Contribute.Button">Contribuer</sys:String>
+    <sys:String x:Key="Credits.Contribute.Bug">Signaler un bug</sys:String>
+    <sys:String x:Key="Credits.Community.Title">Communauté</sys:String>
+    <sys:String x:Key="Credits.Community.Text">Questions, idées, entraide entre joueurs.</sys:String>
+    <sys:String x:Key="Credits.Community.Discord">Rejoindre le Discord</sys:String>
+    <sys:String x:Key="Credits.Donate.Title">Soutenir Polyglotte</sys:String>
+    <sys:String x:Key="Credits.Donate.Text">Polyglotte est gratuit. Si l'appli t'aide en raid, tu peux soutenir son développement :</sys:String>
+    <sys:String x:Key="Credits.Continue">Continuer</sys:String>
+    <sys:String x:Key="Main.AboutTip">À propos</sys:String>
 </ResourceDictionary>

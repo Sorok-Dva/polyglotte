@@ -180,4 +180,17 @@ public sealed class SettingsStoreTests : IDisposable
         File.WriteAllText(FilePath, "{\"OutboundTarget\":\"de\"}");
         Assert.Equal("fr", new SettingsStore(FilePath).Load().SourceLanguage);
     }
+
+    [Fact]
+    public void CreditsShown_MissingInOlderFiles_IsFalse_AndPersists()
+    {
+        Assert.False(new AppSettings().CreditsShown);
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{\"WizardCompleted\":true}");
+        var store = new SettingsStore(FilePath);
+        var loaded = store.Load();
+        Assert.False(loaded.CreditsShown);
+        Assert.True(store.Save(loaded with { CreditsShown = true }));
+        Assert.True(new SettingsStore(FilePath).Load().CreditsShown);
+    }
 }

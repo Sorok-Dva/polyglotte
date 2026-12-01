@@ -64,4 +64,10 @@ public interface IPlatformServices : IDisposable
 
     /// <summary>Ouvre les réglages de son du système ; lève en cas d'échec.</summary>
     void OpenSoundSettings();
+
+    /// <summary>
+    /// Ouvre une adresse du projet (<see cref="Polyglotte.Core.ProjectLinks"/>) dans le navigateur par défaut. Refuse
+    /// (<see cref="ArgumentException"/>) toute autre adresse ; lève en cas d'échec du système.
+    /// </summary>
+    void OpenUrl(string url);
 }

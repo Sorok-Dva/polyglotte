@@ -38,6 +38,7 @@ public class EngineSettingsTests
         { "HotkeyDirect", Base with { HotkeyDirect = "Ctrl+Shift+D" } },
         { "CumulativeCostUsd", Base with { CumulativeCostUsd = 3m } },
         { "WizardCompleted", Base with { WizardCompleted = true } },
+        { "CreditsShown", Base with { CreditsShown = true } },
         { "EncryptedApiKey", Base with { EncryptedApiKey = "AAA" } }, // la clé est passée à part au moteur
     };
 

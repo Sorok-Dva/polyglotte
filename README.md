@@ -321,6 +321,12 @@ Bug reports, tests on other setups, translations and pull requests are very welc
 [CONTRIBUTING.md](CONTRIBUTING.md) first (development setup, tests, commit convention and the safety rules every
 change must keep), and the [Code of Conduct](CODE_OF_CONDUCT.md). Security issues: see [SECURITY.md](SECURITY.md).
 
+Questions, ideas or just want to chat with other players? Join the **[Discord community](https://discord.gg/5DsgkEPMwW)**.
+
+<p>
+<a href="https://discord.gg/5DsgkEPMwW"><img src="https://img.shields.io/badge/Join%20the%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord"></a>
+</p>
+
 ## Support the project
 
 Polyglotte is free and open source, published by **Sorokdva Labs**, a small independent software studio.
@@ -335,6 +341,10 @@ time, test hardware (headsets, a Mac, Windows machines) and the Gemini API costs
 
 No pressure: a ⭐ on the repository, a bug report or a word to a friend who games across languages helps a lot too.
 Thank you!
+
+The first time you open Polyglotte, an "About" window shows these links (and it stays available under the ⓘ button):
+
+<img src="docs/images/credits-en.png" alt="About window: credits, project links, contribute, Discord and donation buttons" width="400">
 
 ## Disclaimer
 
