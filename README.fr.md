@@ -351,7 +351,7 @@ essais.
 
 <p>
 <a href="https://github.com/sponsors/Sorok-Dva"><img src="https://img.shields.io/badge/Sponsor%20sur%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor sur GitHub"></a>
-<a href="https://buymeacoffee.com/sorokdvadek"><img src="https://img.shields.io/badge/Offrir%20un%20caf%C3%A9-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Offrir un café"></a>
+<a href="https://buymeacoffee.com/sorokdva"><img src="https://img.shields.io/badge/Offrir%20un%20caf%C3%A9-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Offrir un café"></a>
 <a href="https://www.paypal.biz/sorokdvalabs"><img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Faire un don avec PayPal"></a>
 </p>
 
