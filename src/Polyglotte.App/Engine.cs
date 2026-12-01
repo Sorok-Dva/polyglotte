@@ -217,6 +217,7 @@ public sealed class Engine : IAsyncDisposable
         lane.TurnComplete += turn;
         lane.TailSent += tail;
         lane.StateChanged += stateChanged;
+        lane.Diagnostic += message => Log.Warn("Voie {Lane} : anomalie interne ({Message})", lane.Id, message);
         transcripts.LineUpdated += updated;
         transcripts.LineClosed += closed;
         _detach.Add(() =>
@@ -348,7 +349,7 @@ public sealed class Engine : IAsyncDisposable
     }
 
     private static void Observe(Task task, string what) =>
-        task.Forget(e => Log.Error(e, "Échec : {What}", what));
+        task.Forget(ex => Log.Error(ex, "Échec : {What}", what));
 
     // ---- Arrêt ------------------------------------------------------------------------------
 

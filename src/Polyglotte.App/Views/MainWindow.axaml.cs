@@ -153,7 +153,7 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (_closing) return;
         _closing = true;
-        ShutdownThenCloseAsync().Forget(e => Log.Error(e, "Fermeture en échec"));
+        ShutdownThenCloseAsync().Forget(ex => Log.Error(ex, "Fermeture en échec"));
     }
 
     private async Task ShutdownThenCloseAsync()

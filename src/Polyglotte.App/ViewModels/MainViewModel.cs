@@ -500,7 +500,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void ApplyAndRestart(Func<AppSettings, AppSettings> change)
     {
         Save(change);
-        RestartEngineAsync().Forget(e => Log.Error(e, "Redémarrage du moteur en échec"));
+        RestartEngineAsync().Forget(ex => Log.Error(ex, "Redémarrage du moteur en échec"));
     }
 
     private void Save(Func<AppSettings, AppSettings> change)

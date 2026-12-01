@@ -70,11 +70,11 @@ public sealed class CuePlayer : ICuePlayer
             Playback? previous;
             lock (_lock)
             {
-                if (_disposed) { Task.Run(playback.Release).Forget(); return; }
+                if (_disposed) { Task.Run(playback.Release).Forget(WindowsDiagnostics.Failed("Sons : fermeture de la lecture")); return; }
                 previous = _current;
                 _current = playback;
             }
-            if (previous is not null) Task.Run(previous.Release).Forget();
+            if (previous is not null) Task.Run(previous.Release).Forget(WindowsDiagnostics.Failed("Sons : fermeture de la lecture"));
             output.Play();
             LastError = null;
         }
@@ -92,7 +92,7 @@ public sealed class CuePlayer : ICuePlayer
             if (ReferenceEquals(_current, playback)) _current = null;
         }
         // Libération hors du thread de rappel de WASAPI.
-        Task.Run(playback.Release).Forget();
+        Task.Run(playback.Release).Forget(WindowsDiagnostics.Failed("Sons : fermeture de la lecture"));
     }
 
     public void Dispose()
