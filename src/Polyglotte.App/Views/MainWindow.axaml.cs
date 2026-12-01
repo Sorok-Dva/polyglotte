@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Polyglotte.App.Localization;
@@ -152,7 +153,7 @@ public partial class MainWindow : Window
         e.Cancel = true;
         if (_closing) return;
         _closing = true;
-        _ = ShutdownThenCloseAsync();
+        ShutdownThenCloseAsync().Forget(e => Log.Error(e, "Fermeture en échec"));
     }
 
     private async Task ShutdownThenCloseAsync()

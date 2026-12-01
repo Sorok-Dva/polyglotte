@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using Polyglotte.App.Logging;
 using Polyglotte.App.Pipelines;
 using Polyglotte.Core.Billing;
@@ -347,7 +348,7 @@ public sealed class Engine : IAsyncDisposable
     }
 
     private static void Observe(Task task, string what) =>
-        task.ContinueWith(t => Log.Error(t.Exception, "Échec : {What}", what), TaskContinuationOptions.OnlyOnFaulted);
+        task.Forget(e => Log.Error(e, "Échec : {What}", what));
 
     // ---- Arrêt ------------------------------------------------------------------------------
 

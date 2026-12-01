@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using NAudio.Wave;
 using Polyglotte.App.Localization;
 using Polyglotte.App.Logging;
@@ -76,8 +77,7 @@ internal sealed class TranslationTrial : IAsyncDisposable
         {
             trial.OpenHeadset(platform, headsetId);
             trial.OpenMic(platform, micId);
-            trial._lane.EnableAsync().ContinueWith(
-                t => Log.Error(t.Exception, "Assistant : activation de la voie d'essai impossible"), TaskContinuationOptions.OnlyOnFaulted);
+            trial._lane.EnableAsync().Forget(e => Log.Error(e, "Assistant : activation de la voie d'essai impossible"));
             Log.Info("Assistant : essai de traduction démarré");
             return trial;
         }

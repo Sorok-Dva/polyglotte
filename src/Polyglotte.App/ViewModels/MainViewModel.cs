@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -499,7 +500,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void ApplyAndRestart(Func<AppSettings, AppSettings> change)
     {
         Save(change);
-        _ = RestartEngineAsync();
+        RestartEngineAsync().Forget(e => Log.Error(e, "Redémarrage du moteur en échec"));
     }
 
     private void Save(Func<AppSettings, AppSettings> change)

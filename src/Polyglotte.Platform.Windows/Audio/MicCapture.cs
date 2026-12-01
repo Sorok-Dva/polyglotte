@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 using Polyglotte.Core.Audio;
@@ -105,7 +106,7 @@ public sealed class MicCapture : IMicCapture
                 try { capture.Dispose(); } catch { }
             }
             if (Volatile.Read(ref _disposed) == 0) Lost?.Invoke(message);
-        });
+        }).Forget();
     }
 
     public void Stop()

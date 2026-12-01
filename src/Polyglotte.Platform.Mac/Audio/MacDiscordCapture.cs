@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using System.Runtime.InteropServices;
 using Polyglotte.Core.Audio;
 using Polyglotte.Core.Platform;
@@ -80,6 +81,7 @@ internal sealed unsafe class MacDiscordCapture : IAppAudioCapture
             if (Volatile.Read(ref _disposed) != 0 || _handle != IntPtr.Zero || _openInProgress) return;
             _openInProgress = true;
             _opening = Task.Run(OpenOnce);
+            _opening.Forget(e => MacDiagnostics.Warn($"Capture de Discord : ouverture en échec : {e.Message}"));
         }
     }
 

@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using Polyglotte.App.Localization;
 using Polyglotte.App.Logging;
 using Polyglotte.Core.Billing;
@@ -178,7 +179,7 @@ public sealed partial class MainViewModel
     public void ChangeApiKey(string apiKey)
     {
         _apiKey = apiKey;
-        _ = RestartEngineAsync();
+        RestartEngineAsync().Forget(e => Log.Error(e, "Redémarrage du moteur en échec"));
     }
 
     /// <summary>
@@ -203,7 +204,7 @@ public sealed partial class MainViewModel
         if (EngineSettings.RequiresRestart(before, after))
         {
             Log.Info("Paramètres modifiés : reconstruction du moteur");
-            _ = RestartEngineAsync();
+            RestartEngineAsync().Forget(e => Log.Error(e, "Redémarrage du moteur en échec"));
         }
         Refresh();
     }
