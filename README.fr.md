@@ -16,6 +16,7 @@ Ce que disent les autres te revient en sous-titres, ou doublé dans ton casque.
 [![Systèmes](https://img.shields.io/badge/syst%C3%A8mes-Windows%20%7C%20macOS-4c6ef5)](#installation)
 [![Sponsors](https://img.shields.io/github/sponsors/Sorok-Dva?logo=githubsponsors&label=sponsors)](https://github.com/sponsors/Sorok-Dva)
 
+[Site web](https://sorok-dva.github.io/polyglotte/?lang=fr) ·
 [Télécharger](https://github.com/Sorok-Dva/polyglotte/releases/latest) ·
 [Installation](#installation) ·
 [Fonctionnement](#fonctionnement) ·

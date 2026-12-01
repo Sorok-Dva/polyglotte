@@ -16,6 +16,7 @@ Teammates' speech comes back to you as subtitles, or dubbed in your headset.
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-4c6ef5)](#install)
 [![Sponsors](https://img.shields.io/github/sponsors/Sorok-Dva?logo=githubsponsors&label=sponsors)](https://github.com/sponsors/Sorok-Dva)
 
+[Website](https://sorok-dva.github.io/polyglotte/) ·
 [Download](https://github.com/Sorok-Dva/polyglotte/releases/latest) ·
 [Install](#install) ·
 [How it works](#how-it-works) ·
