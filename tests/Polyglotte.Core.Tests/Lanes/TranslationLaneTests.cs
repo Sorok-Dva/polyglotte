@@ -782,6 +782,7 @@ public class TranslationLaneTests
         s.SucceedConnect();
         await h.Quiet();
         Assert.Equal(new byte[] { 1, 7 }, Ids(s));
+        Assert.Equal(1, h.TailSents); // la ligne de transcription reste ouverte aussi pour la queue mise en attente
     }
 
     [Fact]

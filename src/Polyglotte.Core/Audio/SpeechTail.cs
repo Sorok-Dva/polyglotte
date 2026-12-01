@@ -27,10 +27,13 @@ public sealed class SpeechTail : IDisposable
     private readonly int _frames;
     private readonly TimeSpan _stallDelay;
     private readonly Action<byte[]> _sendSilence;
+    private readonly TimeProvider _time;
     private readonly object _lock = new();
     private readonly ITimer _stallTimer;
-    private readonly ITimer _frameTimer;
+    private ITimer? _frameTimer; // une minuterie par queue, dont l'état est sa génération
     private bool _speechPending; // parole envoyée depuis la dernière queue
+    private long _lastSpeechTs;
+    private int _generation; // change à chaque parole, queue, annulation : un rappel d'une autre génération est périmé
     private int _left;
     private bool _disposed;
 
@@ -45,8 +48,8 @@ public sealed class SpeechTail : IDisposable
         _frames = (int)Math.Ceiling(options.Silence / FramePeriod);
         _stallDelay = options.StallDelay;
         _sendSilence = sendSilence;
+        _time = time;
         _stallTimer = time.CreateTimer(_ => OnStall(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        _frameTimer = time.CreateTimer(_ => OnFrameDue(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
     public bool IsFlushing
@@ -62,6 +65,7 @@ public sealed class SpeechTail : IDisposable
             if (_disposed) return;
             StopFlushing();
             _speechPending = true;
+            _lastSpeechTs = _time.GetTimestamp();
             _stallTimer.Change(_stallDelay, Timeout.InfiniteTimeSpan);
         }
     }
@@ -83,9 +87,14 @@ public sealed class SpeechTail : IDisposable
         }
     }
 
+    // Un rappel déjà parti avant qu'une nouvelle trame de parole ne réarme la minuterie est périmé : ignoré.
     private void OnStall()
     {
-        lock (_lock) StartLocked();
+        lock (_lock)
+        {
+            if (_time.GetElapsedTime(_lastSpeechTs) < _stallDelay) return;
+            StartLocked();
+        }
     }
 
     private void StartLocked()
@@ -95,15 +104,16 @@ public sealed class SpeechTail : IDisposable
         _stallTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         if (_frames == 0) return;
         _left = _frames;
+        var generation = ++_generation;
         SendOneLocked();
-        if (_left > 0) _frameTimer.Change(FramePeriod, FramePeriod);
+        if (_left > 0) _frameTimer = _time.CreateTimer(g => OnFrameDue((int)g!), generation, FramePeriod, FramePeriod);
     }
 
-    private void OnFrameDue()
+    private void OnFrameDue(int generation)
     {
         lock (_lock)
         {
-            if (_disposed || _left == 0) return; // échéance périmée (annulée entre-temps)
+            if (_disposed || generation != _generation || _left == 0) return; // échéance d'une queue annulée ou finie
             SendOneLocked();
         }
     }
@@ -112,13 +122,15 @@ public sealed class SpeechTail : IDisposable
     {
         try { _sendSilence(new byte[AudioConstants.InputFrameBytes]); }
         catch (Exception) { /* un envoi défaillant n'arrête pas la minuterie */ }
-        if (--_left == 0) _frameTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        if (--_left == 0) StopFlushing();
     }
 
     private void StopFlushing()
     {
         _left = 0;
-        _frameTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _generation++;
+        _frameTimer?.Dispose();
+        _frameTimer = null;
     }
 
     public void Dispose()
@@ -127,10 +139,9 @@ public sealed class SpeechTail : IDisposable
         {
             if (_disposed) return;
             _disposed = true;
-            _left = 0;
             _speechPending = false;
+            StopFlushing();
         }
         _stallTimer.Dispose();
-        _frameTimer.Dispose();
     }
 }
