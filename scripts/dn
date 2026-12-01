@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Wrapper : lance le dotnet Windows depuis /mnt/c en convertissant les chemins existants.
+set -u
+args=()
+for a in "$@"; do
+  if [ -e "$a" ]; then
+    args+=("$(wslpath -w "$(realpath "$a")")")
+  else
+    args+=("$a")
+  fi
+done
+cd /mnt/c || exit 1
+"/mnt/c/Program Files/dotnet/dotnet.exe" "${args[@]}"
+exit $?

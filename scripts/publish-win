@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Windows package from WSL: runs scripts/publish-win.ps1 (the same script the release workflow uses) with Windows
+# PowerShell and the Windows .NET 8 SDK. On Windows itself, run scripts/publish-win.ps1 directly.
+#   dist/win-x64/Polyglotte.exe   single self-contained exe
+#   dist/Polyglotte-win-x64.zip   Polyglotte.exe + README.txt
+# dotnet: $DOTNET_WIN (Windows path), default C:\Program Files\dotnet\dotnet.exe.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+script="$(wslpath -w "$root/scripts/publish-win.ps1")"
+dotnet_win="${DOTNET_WIN:-C:\\Program Files\\dotnet\\dotnet.exe}"
+cd /mnt/c # cmd.exe and PowerShell cannot start in a \\wsl$ directory
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$script" -Dotnet "$dotnet_win"
