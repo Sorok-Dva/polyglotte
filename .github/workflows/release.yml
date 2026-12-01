@@ -1,0 +1,129 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 builds both packages and publishes a GitHub Release whose notes are the matching
+# section of CHANGELOG.md. The tag must match <Version> in Directory.Build.props.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "1"
+
+jobs:
+  check:
+    name: Check version and notes
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches Directory.Build.props
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props | head -n1)"
+          if [ "v$version" != "$TAG" ]; then
+            echo "Tag $TAG does not match Directory.Build.props version $version" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: ./scripts/changelog-notes.sh "$VERSION" > release-notes.md && cat release-notes.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: release-notes.md
+          if-no-files-found: error
+
+  windows:
+    name: Windows package
+    needs: check
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test
+        run: dotnet test Polyglotte.sln -c Release
+
+      - name: Package
+        shell: pwsh
+        run: ./scripts/publish-win.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Polyglotte-win-x64
+          path: dist/Polyglotte-win-x64.zip
+          if-no-files-found: error
+
+  macos:
+    name: macOS package
+    needs: check
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: ./scripts/ci-select-xcode.sh
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Test
+        run: |
+          (cd native/macos/PolyglotteAudioMac && swift test)
+          dotnet test Polyglotte.sln -c Release
+
+      - name: Package
+        run: DOTNET="$(command -v dotnet)" ./scripts/publish-mac.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Polyglotte-macos-arm64
+          path: dist/Polyglotte-macos-arm64.zip
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    needs: [check, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: |
+          prerelease=()
+          case "$VERSION" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$TAG" \
+            artifacts/Polyglotte-win-x64/Polyglotte-win-x64.zip \
+            artifacts/Polyglotte-macos-arm64/Polyglotte-macos-arm64.zip \
+            --title "Polyglotte $VERSION" \
+            --notes-file artifacts/release-notes/release-notes.md \
+            --verify-tag \
+            "${prerelease[@]}"
