@@ -1,0 +1,66 @@
+# Changelog
+
+All notable changes to Polyglotte are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-01
+
+First public release, for Windows 11 (x64) and macOS 14.2 or later (Apple Silicon).
+
+### Added
+
+- **Two-way real-time voice translation for Discord** with Gemini Live Translate
+  (`gemini-3.5-live-translate-preview`), one independent session per direction.
+- **Outgoing ("My voice")**: your microphone is translated into the target language and played, in your own voice,
+  into a virtual cable that Discord uses as its microphone (VB-CABLE on Windows, BlackHole 2ch on macOS).
+- **Incoming ("Others")**: only Discord's audio is captured (Windows process loopback on the Discord process tree,
+  Core Audio process tap on macOS), so game sounds and music are never sent. Teammates' speech is shown as
+  subtitles in the translation window, with the original text and detected language, and can optionally be dubbed
+  into your headset.
+- **Three voice modes**: Translate, Direct (your raw voice, low-latency passthrough) and Mute.
+  - Automatic fallback to Direct when translation is unavailable (connection lost, API error), with a clear
+    on-screen reason, and an automatic return to Translate when it recovers.
+  - A distinct sound in your headset for every mode change, manual or automatic. Sounds never go to Discord.
+- **Global hotkeys**: Ctrl+Alt+M (mute toggle) and Ctrl+Alt+D (Translate ↔ Direct) on Windows,
+  Ctrl+Option+M and Ctrl+Option+D on macOS. Both are configurable.
+- **Translation window** with adjustable font size, "always on top", copy and clear, and a **compact overlay mode**
+  (borderless, semi-transparent, last lines only).
+- **First-run wizard**: Gemini API key with a connection test, virtual cable detection (with a warning when the cable
+  became a Windows default device), microphone and headset choice with live meters, a "speak and hear yourself"
+  trial in your headset, and the Discord setup reminder.
+- **Settings**: target languages (13), devices, noise gate thresholds with live meters, idle timeout, glossary of
+  names to keep as is, hotkeys, free tier switch.
+- **Cost meter**: live session cost and persisted running total, from the usage reported by the API.
+- **Noise gate with pre-roll and tail** on both directions: nothing is sent to Gemini during silence, so silence is
+  never billed. Idle sessions close after a configurable delay and reopen on the next speech.
+- **Robustness**: automatic reconnection with session resumption, seamless hand-over before the server's ~10-minute
+  session limit, bounded playback buffers (no delay build-up), device hot-plug handling, Discord restart detection.
+- **French and English user interface**, switchable at any time.
+- **Packages**: a single self-contained `Polyglotte.exe` for Windows, and an ad-hoc signed `Polyglotte.app` for macOS.
+- `--version` and `--selftest` command-line options (the self-test checks devices, sounds, microphone and Discord
+  capture without calling the API).
+
+### Security
+
+- The Gemini API key is stored encrypted with DPAPI (Windows, current user) or in the login Keychain (macOS). It is
+  sent only in the `x-goog-api-key` header, never in a URL, and is never written to logs.
+- No audio and no transcript is ever written to disk. Logs contain neither audio nor key.
+- In Translate mode your raw voice never reaches the virtual cable; notification sounds never reach it in any mode.
+
+### Known issues
+
+- Translation starts 1 to 2.5 seconds after you begin speaking. This is inherent to simultaneous interpretation by
+  the model; use Direct mode for urgent callouts.
+- The Gemini model is a preview: its behaviour, quality and pricing may change.
+- Voice cloning can drift (after long silences, or when several people speak in quick succession).
+- Incoming translation cannot tell speakers apart: Discord provides a single mixed stream.
+- The builds are not code-signed by a trusted authority: Windows SmartScreen and macOS Gatekeeper warn on first
+  launch. On macOS, permissions may be asked again after an update.
+- macOS builds are Apple Silicon only (arm64).
+
+[Unreleased]: https://github.com/Sorok-Dva/polyglotte/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Sorok-Dva/polyglotte/releases/tag/v0.1.0
