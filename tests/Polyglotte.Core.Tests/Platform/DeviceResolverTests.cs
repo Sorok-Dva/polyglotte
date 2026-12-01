@@ -262,10 +262,36 @@ public class DeviceResolverTests
         Assert.Equal("cable", present.Device?.Id);
         Assert.True(present.SavedIsNotCable);
 
-        // Absent aussi : son nom suffit à savoir que ce n'est pas un câble.
+    }
+
+    [Fact]
+    public void ChooseCable_SavedChoiceAbsent_StaysMissing_EvenIfItsNameIsNotACable()
+    {
+        // Absent : on ne sait rien de sûr (un agrégat macOS contenant BlackHole a un nom quelconque) : jamais oublié.
         var absent = DeviceResolver.ChooseCable("gone", "Headphones (USB Headset)", [CableIn]);
-        Assert.Equal("cable", absent.Device?.Id);
-        Assert.True(absent.SavedIsNotCable);
+        Assert.Null(absent.Device);
+        Assert.False(absent.SavedIsNotCable);
+
+        var aggregate = DeviceResolver.ChooseCable(MultiOutputWithBlackHole.Id, MultiOutputWithBlackHole.Name, [MacDevices[4]]);
+        Assert.Null(aggregate.Device);
+        Assert.False(aggregate.SavedIsNotCable);
+    }
+
+    [Fact]
+    public void ChooseCable_SavedAggregateContainingTheCable_IsKept()
+    {
+        var choice = DeviceResolver.ChooseCable(MultiOutputWithBlackHole.Id, MultiOutputWithBlackHole.Name, [MacDevices[4], MultiOutputWithBlackHole]);
+        Assert.Equal(MultiOutputWithBlackHole.Id, choice.Device?.Id);
+        Assert.False(choice.SavedIsNotCable);
+    }
+
+    [Fact]
+    public void ChooseCable_SavedAggregateWithUnknownContent_IsNotForgotten()
+    {
+        // Contenu inconnu : la voix traduite part dans le câble trouvé (comme avant), mais le choix est gardé, sans alerte.
+        var choice = DeviceResolver.ChooseCable(AggregateWithUnknownContent.Id, AggregateWithUnknownContent.Name, [MacDevices[4], AggregateWithUnknownContent]);
+        Assert.Equal("BlackHole2ch_UID", choice.Device?.Id);
+        Assert.False(choice.SavedIsNotCable);
     }
 
     [Fact]

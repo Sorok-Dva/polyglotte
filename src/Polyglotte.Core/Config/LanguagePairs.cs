@@ -21,4 +21,19 @@ public static class LanguagePairs
         var followed = string.Equals(s.InboundTarget, s.SourceLanguage, StringComparison.OrdinalIgnoreCase);
         return s with { SourceLanguage = source, InboundTarget = followed ? source : s.InboundTarget };
     }
+
+    /// <summary>
+    /// Cibles inversées : ma voix part vers ma propre langue alors que celle des autres est une autre langue (réglage
+    /// fait à l'envers). Corrigeable d'un clic (<see cref="FixSwappedTargets"/>).
+    /// </summary>
+    public static bool HasSwappedTargets(AppSettings s) =>
+        TranslatesIntoOwnLanguage(s.SourceLanguage, s.OutboundTarget)
+        && !string.Equals(s.InboundTarget, s.SourceLanguage, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Remet les cibles à l'endroit : ma voix vers l'ancienne cible des autres (sinon l'anglais), les autres vers ma langue.</summary>
+    public static AppSettings FixSwappedTargets(AppSettings s)
+    {
+        var outbound = string.Equals(s.InboundTarget, s.SourceLanguage, StringComparison.OrdinalIgnoreCase) ? "en" : s.InboundTarget;
+        return s with { OutboundTarget = outbound, InboundTarget = s.SourceLanguage };
+    }
 }

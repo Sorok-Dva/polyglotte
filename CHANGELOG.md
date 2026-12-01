@@ -18,13 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with a warning, and a missing cable is shown in place of the list.
 - **Default headset**: without a saved choice, Polyglotte now takes the Windows default *communications* device, then
   the default device (never the cable), instead of the first default it found.
-- Scrolling over a closed list in the main window no longer changes a target language or a device.
+- Scrolling over a closed list (main window, settings, wizard) no longer changes a target language or a device:
+  the page scrolls instead.
 
 ### Added
 
 - **"My language"** setting (wizard and settings, default French): the "My voice" badge shows the pair ("FR → EN"),
   the others' target language follows it by default, and an amber warning appears when your voice would be
-  "translated" into your own language.
+  "translated" into your own language. When the two targets are swapped (my voice → my language, the others → another), a one-click
+  "Fix: FR → EN / → FR" button puts them back.
 - Discord tips (README, wizard): Voice Activity without automatic sensitivity, and Noise Suppression (Krisp), Echo
   Cancellation and Automatic Gain Control off, so the translated voice is not clipped.
 

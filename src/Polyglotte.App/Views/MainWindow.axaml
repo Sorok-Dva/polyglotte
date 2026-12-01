@@ -118,7 +118,11 @@
                     <Border Classes="banner" IsVisible="{Binding TranslatesIntoOwnLanguage}">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,10,0" VerticalAlignment="Top" />
-                            <TextBlock FontSize="12" Text="{DynamicResource Main.SameLanguageWarning}" />
+                            <StackPanel Spacing="8">
+                                <TextBlock FontSize="12" Text="{DynamicResource Main.SameLanguageWarning}" />
+                                <Button Classes="compact" HorizontalAlignment="Left" IsVisible="{Binding HasSwappedTargets}"
+                                        Content="{Binding FixSwappedText}" Command="{Binding FixSwappedTargetsCommand}" />
+                            </StackPanel>
                         </DockPanel>
                     </Border>
                     <c:LevelBar Value="{Binding MicLevel}" Gate="{Binding MicGate}" ToolTip.Tip="{DynamicResource Main.MicLevelTip}" />

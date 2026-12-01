@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Polyglotte.App.Localization;
 using Polyglotte.App.Logging;
 using Polyglotte.App.Pipelines;
@@ -59,9 +60,12 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string? _selectedMicId;
     [ObservableProperty] private string? _selectedCableId;
     [ObservableProperty] private string? _selectedHeadsetId;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OutboundPair), nameof(TranslatesIntoOwnLanguage))] private string _sourceLanguage;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OutboundTitle), nameof(OutboundPair), nameof(TranslatesIntoOwnLanguage))] private string _outboundTarget;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(InboundTitle), nameof(InboundPair))] private string _inboundTarget;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OutboundPair), nameof(TranslatesIntoOwnLanguage), nameof(HasSwappedTargets), nameof(FixSwappedText))]
+    private string _sourceLanguage;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OutboundTitle), nameof(OutboundPair), nameof(TranslatesIntoOwnLanguage), nameof(HasSwappedTargets), nameof(FixSwappedText))]
+    private string _outboundTarget;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(InboundTitle), nameof(InboundPair), nameof(HasSwappedTargets), nameof(FixSwappedText))]
+    private string _inboundTarget;
     [ObservableProperty] private bool _inboundEnabled;
     [ObservableProperty] private bool _textEnabled;
     [ObservableProperty] private bool _dubEnabled;
@@ -143,6 +147,32 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Ma voix serait « traduite » dans ma propre langue : avertissement ambre dans « Ma voix ».</summary>
     public bool TranslatesIntoOwnLanguage => LanguagePairs.TranslatesIntoOwnLanguage(SourceLanguage, OutboundTarget);
 
+    private AppSettings DisplayedPair => _settings.Current with
+    {
+        SourceLanguage = SourceLanguage, OutboundTarget = OutboundTarget, InboundTarget = InboundTarget,
+    };
+
+    /// <summary>Cibles inversées (ma voix vers ma langue, les autres vers une autre) : correction proposée d'un clic.</summary>
+    public bool HasSwappedTargets => LanguagePairs.HasSwappedTargets(DisplayedPair);
+
+    /// <summary>« Corriger : FR → EN / → FR ».</summary>
+    public string FixSwappedText
+    {
+        get
+        {
+            var f = LanguagePairs.FixSwappedTargets(DisplayedPair);
+            return Loc.Format("Main.FixSwapped", f.SourceLanguage.ToUpperInvariant(), f.OutboundTarget.ToUpperInvariant(), f.InboundTarget.ToUpperInvariant());
+        }
+    }
+
+    /// <summary>Remet les cibles à l'endroit, enregistre et reconstruit le moteur.</summary>
+    [RelayCommand]
+    private void FixSwappedTargets()
+    {
+        Log.Info("Cibles inversées corrigées d'un clic");
+        ApplySettings(LanguagePairs.FixSwappedTargets);
+    }
+
     public bool IsTranslate { get => RequestedMode == VoiceMode.Translate; set { if (value) SetMode(VoiceMode.Translate); } }
     public bool IsDirect { get => RequestedMode == VoiceMode.Direct; set { if (value) SetMode(VoiceMode.Direct); } }
     public bool IsMute { get => RequestedMode == VoiceMode.Mute; set { if (value) SetMode(VoiceMode.Mute); } }
@@ -211,6 +241,7 @@ public sealed partial class MainViewModel : ObservableObject
         foreach (var language in Languages) language.Refresh();
         OnPropertyChanged(nameof(OutboundTitle));
         OnPropertyChanged(nameof(InboundTitle));
+        OnPropertyChanged(nameof(FixSwappedText));
         OnPropertyChanged(nameof(HotkeyHint));
         OnPropertyChanged(nameof(IsFrench));
         OnPropertyChanged(nameof(IsEnglish));
@@ -371,11 +402,12 @@ public sealed partial class MainViewModel : ObservableObject
     private void ForgetNonCableOutput()
     {
         var s = _settings.Current;
-        if (!DeviceResolver.ChooseCable(s.CableDeviceId, s.CableDeviceName, _devices).SavedIsNotCable) return;
+        var choice = DeviceResolver.ChooseCable(s.CableDeviceId, s.CableDeviceName, _devices);
+        if (!choice.SavedIsNotCable) return;
         var name = s.CableDeviceName ?? s.CableDeviceId ?? "";
         Log.Warn("Sortie « Vers » enregistrée qui n'est pas le câble virtuel ({Device}) : ignorée", name);
         Save(x => x with { CableDeviceId = null, CableDeviceName = null });
-        AddWarning(new LocalizedText("Warn.CableNotVirtual", name));
+        AddWarning(new LocalizedText(choice.Device is null ? "Warn.CableNotVirtualNoCable" : "Warn.CableNotVirtual", name));
     }
 
     private static void Replace(ObservableCollection<AudioDeviceInfo> target, IEnumerable<AudioDeviceInfo> items)
