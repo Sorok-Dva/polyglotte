@@ -94,18 +94,22 @@ public static class DeviceResolver
     public static bool IsCableOutput(AudioDeviceInfo device) => !device.IsCapture && IsVirtualCable(device);
 
     /// <summary>
-    /// Câble retenu pour la voix traduite. Un choix enregistré qui est bien un câble est gardé (absent : introuvable,
-    /// jamais remplacé en silence). Un choix enregistré qui n'est pas un câble (un casque choisi par erreur) est ignoré :
-    /// on prend alors <see cref="FindCableInput"/>, et <see cref="CableChoice.SavedIsNotCable"/> le signale.
+    /// Câble retenu pour la voix traduite. Un choix enregistré absent reste introuvable (jamais remplacé en silence : son
+    /// nom ne prouve rien, un agrégat macOS qui contient BlackHole a un nom quelconque). Présent, il est gardé s'il est
+    /// le câble ou un agrégat qui le contient. Présent et sûrement pas un câble (contenu connu, sans câble : un casque
+    /// choisi par erreur) : ignoré au profit de <see cref="FindCableInput"/>, et <see cref="CableChoice.SavedIsNotCable"/>
+    /// demande de l'oublier. Agrégat au contenu inconnu : la voix part dans <see cref="FindCableInput"/>, mais le choix
+    /// n'est ni oublié ni signalé.
     /// </summary>
     public static CableChoice ChooseCable(string? id, string? name, IReadOnlyList<AudioDeviceInfo> devices)
     {
         if (id is null && name is null) return new CableChoice(FindCableInput(devices), false);
         var saved = Resolve(id, name, false, devices);
-        var notCable = saved is not null ? !IsVirtualCable(saved) : name is not null && !IsVirtualCable(name);
-        return notCable ? new CableChoice(FindCableInput(devices), true) : new CableChoice(saved, false);
+        if (saved is null || IsVirtualCable(saved)) return new CableChoice(saved, false);
+        var unknownContent = saved.IsAggregate && (saved.SubDevicesUnknown || saved.SubDeviceNames.Count == 0);
+        return new CableChoice(FindCableInput(devices), !unknownContent);
     }
 }
 
-/// <summary>Câble retenu ; <paramref name="SavedIsNotCable"/> : le choix enregistré n'était pas un câble et a été ignoré.</summary>
+/// <summary>Câble retenu ; <paramref name="SavedIsNotCable"/> : le choix enregistré, présent, n'est sûrement pas un câble (à oublier).</summary>
 public sealed record CableChoice(AudioDeviceInfo? Device, bool SavedIsNotCable);

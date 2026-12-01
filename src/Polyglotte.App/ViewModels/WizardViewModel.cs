@@ -321,7 +321,9 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
             // (casque : communication, puis multimédia, jamais le câble), sinon le premier.
             SelectedMicId = (mics.FirstOrDefault(d => d.Id == previousMic) ?? DeviceChoice.Mic(s, devices)
                 ?? FirstAllowed(inputs, mics) ?? mics.FirstOrDefault())?.Id;
-            SelectedHeadsetId = (headsets.FirstOrDefault(d => d.Id == previousHeadset) ?? DeviceChoice.Headset(s, devices, outputs))?.Id;
+            // Casque enregistré mais débranché : on propose quand même celui du système plutôt qu'aucun.
+            SelectedHeadsetId = (headsets.FirstOrDefault(d => d.Id == previousHeadset) ?? DeviceChoice.Headset(s, devices, outputs)
+                ?? DeviceResolver.DefaultHeadset(devices, outputs))?.Id;
         }
         catch (Exception e)
         {

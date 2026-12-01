@@ -60,6 +60,8 @@
     <sys:String x:Key="Warn.WizardFailed">L'assistant a échoué ({0}) : la traduction reprend avec les réglages enregistrés.</sys:String>
     <sys:String x:Key="Warn.CableNotVirtual">« {0} » n'est pas le câble virtuel : la sortie « Vers » revient à CABLE Input (sinon ta voix traduite n'arrive pas dans Discord).</sys:String>
     <sys:String x:Key="Warn.CableNotVirtual.Mac">« {0} » n'est pas le câble virtuel : la sortie « Vers » revient à BlackHole 2ch (sinon ta voix traduite n'arrive pas dans Discord).</sys:String>
+    <sys:String x:Key="Warn.CableNotVirtualNoCable">« {0} » n'est pas le câble virtuel, et VB-CABLE n'est pas installé : ta voix traduite ne peut pas aller dans Discord.</sys:String>
+    <sys:String x:Key="Warn.CableNotVirtualNoCable.Mac">« {0} » n'est pas le câble virtuel, et BlackHole n'est pas installé : ta voix traduite ne peut pas aller dans Discord.</sys:String>
 
     <sys:String x:Key="Main.Title">Polyglotte</sys:String>
     <sys:String x:Key="Main.Closing">Polyglotte — fermeture…</sys:String>
@@ -97,6 +99,7 @@
     <sys:String x:Key="Main.NoCable">VB-CABLE n'est pas installé : ta voix traduite ne peut pas aller dans Discord (⚙ › Relancer l'assistant).</sys:String>
     <sys:String x:Key="Main.NoCable.Mac">BlackHole n'est pas installé : ta voix traduite ne peut pas aller dans Discord (⚙ › Relancer l'assistant).</sys:String>
     <sys:String x:Key="Main.SameLanguageWarning">Ta voix sera retraduite dans ta propre langue : choisis une autre langue cible avec le badge ci-dessus.</sys:String>
+    <sys:String x:Key="Main.FixSwapped">Corriger : {0} → {1} / → {2}</sys:String>
     <sys:String x:Key="Main.TargetLanguage">Langue cible :</sys:String>
     <sys:String x:Key="Main.LastSentence">Dernière phrase :</sys:String>
     <sys:String x:Key="Main.Quoted">« {0} »</sys:String>
