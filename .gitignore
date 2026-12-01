@@ -1,0 +1,22 @@
+# Build output
+bin/
+obj/
+dist/
+*.user
+.vs/
+.vscode/
+.idea/
+
+# Swift (native/macos)
+.build/
+.swiftpm/
+
+# macOS
+.DS_Store
+
+# Local-only material (never published)
+spike-key.txt
+spike/
+.superpowers/
+.private/
+.claude/
