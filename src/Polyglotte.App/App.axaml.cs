@@ -1,3 +1,4 @@
+using Polyglotte.Core;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -40,7 +41,7 @@ public partial class App : Application
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
             desktop.Exit += OnExit;
             Loc.Init(null, PlatformSelector.Kind);
-            Dispatcher.UIThread.Post(() => _ = StartAsync());
+            Dispatcher.UIThread.Post(() => StartAsync().Forget(e => Log.Error(e, "Démarrage en échec")));
         }
         base.OnFrameworkInitializationCompleted();
     }
@@ -167,14 +168,12 @@ public partial class App : Application
         try { FatalMessage.Show(_platform, Loc.Get("Main.Title"), ErrorText("Error.Fatal", ex)); } catch { }
     }
 
-    // Thread du finaliseur : on journalise, on marque comme observée, et le message part sur l'interface sans attendre.
+    // Thread du finaliseur : une exception de tâche abandonnée est sans conséquence pour l'utilisateur (tâche lancée
+    // puis délaissée, ex. connexion interrompue par un changement de réglage) : on journalise, sans dialogue.
     private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
     {
-        Log.Error(e.Exception, "Exception de tâche non observée");
+        Log.Warn("Exception de tâche non observée : {Message}", e.Exception.GetBaseException().Message);
         e.SetObserved();
-        var ex = e.Exception.InnerExceptions.Count == 1 ? e.Exception.InnerException : e.Exception;
-        try { Dispatcher.UIThread.Post(() => _ = ShowErrorAsync("Error.Background", ex)); }
-        catch { }
     }
 
     private static string ErrorText(string titleKey, Exception? ex)

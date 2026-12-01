@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **No more alarming "unexpected error in the background" dialog** when a setting is toggled while a connection is
+  being opened: abandoned connection tasks are now always observed, and stray background exceptions are only logged.
 - **The end of a sentence is no longer held back until you speak again**, and very short phrases ("ok, that works",
   "yes") are translated at all: after each utterance Polyglotte streams 2 s of digital silence (the "speech tail",
   both directions), because the streaming interpreter keeps the last words until it receives audio after them.
