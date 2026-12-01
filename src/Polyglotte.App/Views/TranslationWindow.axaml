@@ -1,5 +1,5 @@
 <!--
-  Fenêtre de traduction (maquette 4) et mode compact (maquette 5) : en compact, la fenêtre devient une superposition
+  Fenêtre de traduction et mode compact : en compact, la fenêtre devient une superposition
   sans bordure, semi-transparente, toujours au premier plan, qui ne montre que les 3 dernières lignes. On la déplace en
   la faisant glisser ; double-clic ou bouton ⇱ pour revenir à la fenêtre normale.
 -->

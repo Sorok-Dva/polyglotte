@@ -1,4 +1,4 @@
-<!-- Fenêtre principale (maquette 1 à 3) : en-tête, contrôle de mode, bannière de repli, cartes « Ma voix » et « Les autres », pied de page. -->
+<!-- Fenêtre principale : en-tête, contrôle de mode, bannière de repli, cartes « Ma voix » et « Les autres », pied de page. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Polyglotte.App.ViewModels"

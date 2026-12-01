@@ -1,4 +1,4 @@
-<!-- Assistant de premier lancement (maquette 6) : progression en 5 segments, cartes de vérification ✔ / ⚠ / ✖. -->
+<!-- Assistant de premier lancement : progression en 5 segments, cartes de vérification ✔ / ⚠ / ✖. -->
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:Polyglotte.App.ViewModels"
