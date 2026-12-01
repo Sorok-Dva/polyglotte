@@ -89,7 +89,7 @@ public sealed class TranslationLane : IAsyncDisposable
         _time = time;
         _pending = new PendingAudioBuffer(BytesFor(options.MaxPendingAudio, InputBytesPerSecond));
         _loop = Task.Run(RunLoopAsync);
-        _loop.Forget(); // la boucle ne doit jamais finir en erreur non observée (DisposeAsync l'attend aussi)
+        _loop.Forget(ex => ReportDiagnostic($"boucle de la voie : {ex.GetType().Name} : {ex.Message}")); // DisposeAsync l'attend aussi
     }
 
     private bool IsDisposed => Volatile.Read(ref _disposed) != 0;
@@ -113,6 +113,9 @@ public sealed class TranslationLane : IAsyncDisposable
     }
 
     public event Action<LaneState>? StateChanged;
+
+    /// <summary>Anomalie interne (boucle de commandes morte, continuation en échec) ; texte sans secret. Ne pas bloquer ni lever.</summary>
+    public event Action<string>? Diagnostic;
 
     /// <summary>PCM 24 kHz Int16 mono.</summary>
     public event Action<byte[]>? AudioReceived;
@@ -232,24 +235,62 @@ public sealed class TranslationLane : IAsyncDisposable
         return done.Task;
     }
 
+    internal const string LoopDiedMessage = "boucle interne arrêtée";
+
+    /// <summary>Test seulement : appelé avant chaque commande, hors de la protection par commande (un échec tue la boucle).</summary>
+    internal Action? LoopFaultHookForTests { get; set; }
+
     private async Task RunLoopAsync()
     {
-        await foreach (var command in _commands.Reader.ReadAllAsync().ConfigureAwait(false))
+        Func<Task>? dequeued = null; // retirée de la file mais pas encore exécutée si la boucle meurt
+        try
         {
-            try
+            await foreach (var command in _commands.Reader.ReadAllAsync().ConfigureAwait(false))
             {
-                await command().ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                // Filet de sécurité : une commande défaillante ne doit pas tuer la boucle.
-                _lastError = ex.Message;
-            }
-            finally
-            {
-                CompleteOne();
+                dequeued = command;
+                LoopFaultHookForTests?.Invoke();
+                dequeued = null;
+                await RunCommandAsync(command).ConfigureAwait(false);
             }
         }
+        catch (Exception ex)
+        {
+            // Boucle morte : sans elle la voie ne ferait plus rien en silence. On la déclare en panne, on journalise
+            // et on achève les commandes déjà en file pour que les appelants (DisableAsync…) ne restent pas bloqués.
+            _commands.Writer.TryComplete();
+            if (dequeued is not null) await RunCommandAsync(dequeued).ConfigureAwait(false);
+            while (_commands.Reader.TryRead(out var pending)) await RunCommandAsync(pending).ConfigureAwait(false);
+            _lastError = LoopDiedMessage;
+            if (_state != LaneState.Failed)
+            {
+                _state = LaneState.Failed;
+                Raise(StateChanged, LaneState.Failed);
+            }
+            ReportDiagnostic($"boucle de la voie arrêtée : {ex.GetType().Name} : {ex.Message}");
+        }
+    }
+
+    private async Task RunCommandAsync(Func<Task> command)
+    {
+        try
+        {
+            await command().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            // Filet de sécurité : une commande défaillante ne doit pas tuer la boucle.
+            _lastError = ex.Message;
+        }
+        finally
+        {
+            CompleteOne();
+        }
+    }
+
+    private void ReportDiagnostic(string message)
+    {
+        try { Diagnostic?.Invoke(message); }
+        catch (Exception) { /* abonné */ }
     }
 
     private void CompleteOne()
@@ -377,7 +418,7 @@ public sealed class TranslationLane : IAsyncDisposable
             },
             CancellationToken.None,
             TaskContinuationOptions.ExecuteSynchronously,
-            TaskScheduler.Default).Forget();
+            TaskScheduler.Default).Forget(ex => ReportDiagnostic($"fin de connexion : {ex.GetType().Name} : {ex.Message}"));
     }
 
     private static Exception? ErrorOf(Task t) =>

@@ -82,10 +82,55 @@ public class TranslationLaneUnobservedTests
     }
 
     [Fact]
+    public async Task Forget_ThrowingLogger_IsIgnored()
+    {
+        var called = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task.FromException(new InvalidOperationException("boom")).Forget(_ =>
+        {
+            called.SetResult();
+            throw new InvalidOperationException("logger cassé");
+        });
+        await called.Task.WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    [Fact]
+    public async Task Forget_SucceededOrCanceledTask_DoesNotCallLogger()
+    {
+        var calls = 0;
+        Task.CompletedTask.Forget(_ => Interlocked.Increment(ref calls));
+        Task.FromCanceled(new CancellationToken(true)).Forget(_ => Interlocked.Increment(ref calls));
+        await Task.Delay(100);
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
     public async Task Forget_ObservesFaultAndReportsIt()
     {
         var seen = new TaskCompletionSource<Exception>(TaskCreationOptions.RunContinuationsAsynchronously);
         Task.FromException(new InvalidOperationException("boom")).Forget(seen.SetResult);
         Assert.Equal("boom", (await seen.Task.WaitAsync(TimeSpan.FromSeconds(5))).Message);
+    }
+
+    [Fact]
+    public async Task CommandLoopCrash_FailsTheLaneAndReportsDiagnostic()
+    {
+        var lane = new TranslationLane(
+            LaneId.Outbound,
+            LaneOptions.Default(new GeminiSetup("model", "en", true, "glossaire")),
+            () => new LateFailingSession(),
+            new FakeTimeProvider());
+        var states = new List<LaneState>();
+        var diagnostics = new List<string>();
+        lane.StateChanged += states.Add;
+        lane.Diagnostic += diagnostics.Add;
+        lane.LoopFaultHookForTests = () => throw new InvalidOperationException("crash injecté");
+
+        await lane.EnableAsync().WaitAsync(TimeSpan.FromSeconds(5)); // ne doit pas rester bloquée
+
+        Assert.Equal(LaneState.Failed, lane.State);
+        Assert.Equal(TranslationLane.LoopDiedMessage, lane.LastError);
+        Assert.Contains(LaneState.Failed, states);
+        Assert.Contains(diagnostics, d => d.Contains("crash injecté"));
+        await lane.DisposeAsync();
     }
 }
