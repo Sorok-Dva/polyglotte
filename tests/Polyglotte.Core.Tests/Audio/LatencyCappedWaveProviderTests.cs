@@ -30,6 +30,26 @@ public class LatencyCappedWaveProviderTests
     }
 
     [Fact]
+    public void OddReadCount_NeverSplitsASample_RingStaysAligned()
+    {
+        var p = new LatencyCappedWaveProvider(Bus, TimeSpan.FromSeconds(1));
+        var data = Ramp(0, 100);
+        p.AddSamples(data, 0, data.Length);
+
+        // 7 octets demandés : 3 échantillons entiers, puis un octet de silence (jamais la moitié d'un échantillon).
+        var odd = new byte[7];
+        Assert.Equal(7, p.Read(odd, 0, 7));
+        for (var i = 0; i < 3; i++) Assert.Equal((short)i, BitConverter.ToInt16(odd, i * 2));
+        Assert.Equal(0, odd[6]);
+        Assert.Equal(TimeSpan.FromSeconds(97.0 / 48000), p.Buffered);
+
+        // La lecture suivante repart sur une frontière d'échantillon.
+        var next = new byte[8];
+        p.Read(next, 0, 8);
+        for (var i = 0; i < 4; i++) Assert.Equal((short)(3 + i), BitConverter.ToInt16(next, i * 2));
+    }
+
+    [Fact]
     public void Overflow_AcrossSeveralAdds_KeepsNewestInOrder()
     {
         var p = new LatencyCappedWaveProvider(Bus, TimeSpan.FromMilliseconds(10)); // 480 échantillons
