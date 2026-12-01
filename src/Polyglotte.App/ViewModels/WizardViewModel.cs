@@ -8,6 +8,7 @@ using Polyglotte.App.Logging;
 using Polyglotte.App.Pipelines;
 using Polyglotte.App.Services;
 using Polyglotte.App.Views;
+using Polyglotte.Core.Config;
 using Polyglotte.Core.Lanes;
 using Polyglotte.Core.Localization;
 using Polyglotte.Core.Modes;
@@ -66,6 +67,8 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
 
     [ObservableProperty] private string? _selectedMicId;
     [ObservableProperty] private string? _selectedHeadsetId;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(TranslatesIntoOwnLanguage))] private string _sourceLanguage = "";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(TranslatesIntoOwnLanguage))] private string _outboundTarget = "";
     [ObservableProperty] private double _micLevel;
 
     [ObservableProperty]
@@ -92,6 +95,8 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
         _catalog = platform.Devices;
         _secrets = secrets;
         _dispatcher = dispatcher;
+        _sourceLanguage = settings.Current.SourceLanguage;
+        _outboundTarget = settings.Current.OutboundTarget;
         ApiKey = new ApiKeyEditorViewModel(() => _settings.Current, existingKey);
         ApiKey.PropertyChanged += OnApiKeyChanged;
         _cues = platform.CreateCuePlayer(() => _cueHeadsetId);
@@ -112,6 +117,12 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
 
     public IReadOnlyList<UiLanguageOption> UiLanguages { get; } =
         Core.Localization.UiLanguages.All.Select(c => new UiLanguageOption(c, Core.Localization.UiLanguages.NativeName(c))).ToList();
+
+    /// <summary>Langues proposées pour « Ma langue » et la cible de ma voix (enregistrées à la fin, utilisées par l'essai).</summary>
+    public IReadOnlyList<LanguageOption> Languages { get; } = LanguageOption.CreateAll();
+
+    /// <summary>Ma voix serait « traduite » dans ma propre langue : avertissement.</summary>
+    public bool TranslatesIntoOwnLanguage => LanguagePairs.TranslatesIntoOwnLanguage(SourceLanguage, OutboundTarget);
 
     public ObservableCollection<AudioDeviceInfo> Mics { get; } = new();
     public ObservableCollection<AudioDeviceInfo> Headsets { get; } = new();
@@ -218,8 +229,10 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
         var mic = Mics.FirstOrDefault(d => d.Id == SelectedMicId);
         var headset = Headsets.FirstOrDefault(d => d.Id == SelectedHeadsetId);
         var cable = _cable;
-        var saved = _settings.Update(s => s with
+        var (source, target) = (SourceLanguage, OutboundTarget);
+        var saved = _settings.Update(s => LanguagePairs.WithSourceLanguage(s, source) with
         {
+            OutboundTarget = target,
             MicDeviceId = mic?.Id ?? s.MicDeviceId,
             MicDeviceName = mic?.Name ?? s.MicDeviceName,
             HeadsetDeviceId = headset?.Id ?? s.HeadsetDeviceId,
@@ -245,6 +258,7 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
 
     private void OnLanguageChanged()
     {
+        foreach (var language in Languages) language.Refresh();
         OnPropertyChanged(nameof(StepText));
         OnPropertyChanged(nameof(StepTitle));
         OnPropertyChanged(nameof(StepShort));
@@ -294,7 +308,7 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
     {
         try
         {
-            var (devices, outputs, inputs) = await Task.Run(() => (_catalog.List(), _catalog.Defaults(false), _catalog.Defaults(true)));
+            var (devices, outputs, inputs) = await Task.Run(() => (_catalog.List(), DeviceChoice.HeadsetDefaults(_catalog), _catalog.Defaults(true)));
             var mics = devices.Where(d => d.IsCapture && DeviceChoice.IsAllowedForMic(d)).ToList();
             var headsets = devices.Where(d => !d.IsCapture && DeviceChoice.IsAllowedForHeadset(d)).ToList();
             // Vider les listes remet la sélection à null : on retient d'abord le choix fait dans l'assistant (retour arrière).
@@ -303,12 +317,11 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
             Replace(Mics, mics);
             Replace(Headsets, headsets);
             var s = _settings.Current;
-            // Choix déjà fait, sinon enregistré, sinon celui de PreferredDeviceHint, sinon le périphérique par défaut du système,
-            // sinon le premier.
+            // Choix déjà fait, sinon enregistré, sinon celui de PreferredDeviceHint, sinon le périphérique par défaut du système
+            // (casque : communication, puis multimédia, jamais le câble), sinon le premier.
             SelectedMicId = (mics.FirstOrDefault(d => d.Id == previousMic) ?? DeviceChoice.Mic(s, devices)
                 ?? FirstAllowed(inputs, mics) ?? mics.FirstOrDefault())?.Id;
-            SelectedHeadsetId = (headsets.FirstOrDefault(d => d.Id == previousHeadset) ?? DeviceChoice.Headset(s, devices)
-                ?? FirstAllowed(outputs, headsets) ?? headsets.FirstOrDefault())?.Id;
+            SelectedHeadsetId = (headsets.FirstOrDefault(d => d.Id == previousHeadset) ?? DeviceChoice.Headset(s, devices, outputs))?.Id;
         }
         catch (Exception e)
         {
@@ -422,7 +435,7 @@ public sealed partial class WizardViewModel : ObservableObject, IAsyncDisposable
         {
             if (_disposed || !IsTestStep || _trial is not null) return;
             if (ApiKey.EffectiveKey is not { } key || SelectedMicId is not { } micId || SelectedHeadsetId is not { } headsetId) return;
-            var settings = _settings.Current;
+            var settings = LanguagePairs.WithSourceLanguage(_settings.Current, SourceLanguage) with { OutboundTarget = OutboundTarget };
             var trial = await Task.Run(() => TranslationTrial.Start(settings, key, _platform, micId, headsetId));
             if (_disposed || !IsTestStep)
             {

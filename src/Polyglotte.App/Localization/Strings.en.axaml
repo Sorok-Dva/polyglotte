@@ -58,6 +58,8 @@
     <sys:String x:Key="Warn.HotkeysUnavailable">Keyboard shortcuts unavailable</sys:String>
     <sys:String x:Key="Warn.HotkeyUnavailable">Hotkey “{0}” ({1}) unavailable: already used by another application, or invalid.</sys:String>
     <sys:String x:Key="Warn.WizardFailed">The wizard failed ({0}): translation resumes with the saved settings.</sys:String>
+    <sys:String x:Key="Warn.CableNotVirtual">“{0}” is not the virtual cable: the “To” output is back to CABLE Input (otherwise your translated voice never reaches Discord).</sys:String>
+    <sys:String x:Key="Warn.CableNotVirtual.Mac">“{0}” is not the virtual cable: the “To” output is back to BlackHole 2ch (otherwise your translated voice never reaches Discord).</sys:String>
 
     <sys:String x:Key="Main.Title">Polyglotte</sys:String>
     <sys:String x:Key="Main.Closing">Polyglotte — closing…</sys:String>
@@ -92,6 +94,9 @@
     <sys:String x:Key="Main.To">To:</sys:String>
     <sys:String x:Key="Main.CableTip">Output Discord listens to (CABLE Input)</sys:String>
     <sys:String x:Key="Main.CableTip.Mac">Output Discord listens to (BlackHole 2ch)</sys:String>
+    <sys:String x:Key="Main.NoCable">VB-CABLE is not installed: your translated voice cannot reach Discord (⚙ › Run the wizard again).</sys:String>
+    <sys:String x:Key="Main.NoCable.Mac">BlackHole is not installed: your translated voice cannot reach Discord (⚙ › Run the wizard again).</sys:String>
+    <sys:String x:Key="Main.SameLanguageWarning">Your voice will be re-translated into your own language: pick another target language with the badge above.</sys:String>
     <sys:String x:Key="Main.TargetLanguage">Target language:</sys:String>
     <sys:String x:Key="Main.LastSentence">Last sentence:</sys:String>
     <sys:String x:Key="Main.Quoted">“{0}”</sys:String>
@@ -162,7 +167,7 @@
     <sys:String x:Key="Wizard.ApiKey.Title">Gemini API key</sys:String>
     <sys:String x:Key="Wizard.Cable.Title">VB-CABLE (virtual microphone for Discord)</sys:String>
     <sys:String x:Key="Wizard.Cable.Title.Mac">BlackHole (virtual microphone for Discord)</sys:String>
-    <sys:String x:Key="Wizard.Devices.Title">Microphone and headset</sys:String>
+    <sys:String x:Key="Wizard.Devices.Title">Microphone, headset and languages</sys:String>
     <sys:String x:Key="Wizard.Test.Title">Try it</sys:String>
     <sys:String x:Key="Wizard.Discord.Title">Discord setup</sys:String>
     <sys:String x:Key="Wizard.Cable.Intro">Polyglotte sends your translated voice to “CABLE Input”; Discord hears it as a microphone named “CABLE Output”. This free virtual cable is provided by VB-Audio.</sys:String>
@@ -200,6 +205,9 @@
     <sys:String x:Key="Wizard.Devices.Intro">Choose the microphone you speak into and the headset where you want to hear Polyglotte's sounds (and the dubbed voice). Speak: the bar should move.</sys:String>
     <sys:String x:Key="Wizard.Devices.Headset">Headset:</sys:String>
     <sys:String x:Key="Wizard.Devices.Hint">The virtual cable is never offered here: neither your raw voice nor the sounds go to Discord.</sys:String>
+    <sys:String x:Key="Wizard.Devices.Languages">Your voice is translated from your language into the target language (the other players'); what they say is translated into your language.</sys:String>
+    <sys:String x:Key="Wizard.Devices.SourceLanguage">My language</sys:String>
+    <sys:String x:Key="Wizard.Devices.OutboundTarget">Translate into</sys:String>
     <sys:String x:Key="Wizard.Test.Intro">Click “Start the test” and say a sentence: its translation plays in your headset (nothing is sent to Discord). The test uses Gemini and costs a few cents at most.</sys:String>
     <sys:String x:Key="Wizard.Test.Start">Start the test</sys:String>
     <sys:String x:Key="Wizard.Test.Stop">Stop</sys:String>
@@ -216,6 +224,7 @@
     <sys:String x:Key="Wizard.Discord.Settings">In Discord → Settings → Voice &amp; Video: Input device = CABLE Output, Input mode = Voice Activity.</sys:String>
     <sys:String x:Key="Wizard.Discord.Settings.Mac">In Discord → Settings → Voice &amp; Video: Input device = BlackHole 2ch, Input mode = Voice Activity.</sys:String>
     <sys:String x:Key="Wizard.Discord.Output">Keep your headset as Discord's output device: Polyglotte listens to Discord directly to translate the others.</sys:String>
+    <sys:String x:Key="Wizard.Discord.Quality">So that the start and end of your translated voice are not cut, still in Voice &amp; Video: turn off “Automatically determine input sensitivity” and set a low threshold; also turn off Noise Suppression (Krisp), Echo Cancellation and Automatic Gain Control.</sys:String>
     <sys:String x:Key="Wizard.Discord.Hotkeys">Hotkeys: {0} mutes or restores your voice, {1} switches between Translate and Direct. Change them in the settings (⚙).</sys:String>
     <sys:String x:Key="Wizard.Discord.Hotkeys.Mac">Hotkeys: {0} mutes or restores your voice, {1} switches between Translate and Direct (Alt = Option key). Change them in the settings (⚙).</sys:String>
     <sys:String x:Key="Wizard.Discord.Consent">Let your guild know that you are using voice translation.</sys:String>
@@ -230,6 +239,9 @@
     <sys:String x:Key="Settings.OutboundTarget">Target language:</sys:String>
     <sys:String x:Key="Settings.InboundEnabled">Translate what others say (Discord)</sys:String>
     <sys:String x:Key="Settings.InboundTarget">Target language:</sys:String>
+    <sys:String x:Key="Settings.SourceLanguage">My language:</sys:String>
+    <sys:String x:Key="Settings.SourceLanguageHint">The language you speak. What the others say is translated into it by default.</sys:String>
+    <sys:String x:Key="Settings.SameLanguageWarning">⚠ Your voice will be re-translated into your own language: pick another target language.</sys:String>
     <sys:String x:Key="Settings.Section.Devices">Devices</sys:String>
     <sys:String x:Key="Settings.Section.Gates">Noise gates</sys:String>
     <sys:String x:Key="Settings.GateHint">Below the threshold, nothing is sent to Gemini (no cost). Set it just above the level shown when nobody speaks.</sys:String>

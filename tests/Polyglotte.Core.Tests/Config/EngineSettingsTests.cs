@@ -29,6 +29,7 @@ public class EngineSettingsTests
     public static TheoryData<string, AppSettings> LiveChanges => new()
     {
         { "UiLanguage", Base with { UiLanguage = "en" } },
+        { "SourceLanguage", Base with { SourceLanguage = "de" } }, // affichage seulement (badges, avertissement)
         { "TranslationWindowTopmost", Base with { TranslationWindowTopmost = true } },
         { "TranslationFontSize", Base with { TranslationFontSize = 30 } },
         { "DubVolume", Base with { DubVolume = 0.2f } },

@@ -167,8 +167,17 @@ public sealed class SettingsStoreTests : IDisposable
     public void Load_NullStringsInJson_NormalizedToDefaults()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-        File.WriteAllText(FilePath, "{\"Glossary\":null,\"OutboundTarget\":null,\"InboundTarget\":null,\"HotkeyMute\":null,\"HotkeyDirect\":null,\"OutboundGate\":null,\"UiLanguage\":null}");
+        File.WriteAllText(FilePath, "{\"Glossary\":null,\"OutboundTarget\":null,\"InboundTarget\":null,\"HotkeyMute\":null,\"HotkeyDirect\":null,\"OutboundGate\":null,\"UiLanguage\":null,\"SourceLanguage\":null}");
         var s = new SettingsStore(FilePath).Load();
         Assert.Equal(new AppSettings(), s);
+    }
+
+    [Fact]
+    public void SourceLanguage_DefaultsToFrench_AndOlderFilesGetTheDefault()
+    {
+        Assert.Equal("fr", new AppSettings().SourceLanguage);
+        Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+        File.WriteAllText(FilePath, "{\"OutboundTarget\":\"de\"}");
+        Assert.Equal("fr", new SettingsStore(FilePath).Load().SourceLanguage);
     }
 }

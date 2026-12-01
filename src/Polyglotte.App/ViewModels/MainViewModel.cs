@@ -35,6 +35,7 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly DispatcherTimer _devicesTimer;
     private readonly List<LocalizedText> _warnings = new();
     private IReadOnlyList<AudioDeviceInfo> _devices = [];
+    private IReadOnlyList<AudioDeviceInfo?> _headsetDefaults = [];
     private bool _loading;
 
     [ObservableProperty]
@@ -58,12 +59,14 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] private string? _selectedMicId;
     [ObservableProperty] private string? _selectedCableId;
     [ObservableProperty] private string? _selectedHeadsetId;
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OutboundTitle), nameof(OutboundPair))] private string _outboundTarget;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OutboundPair), nameof(TranslatesIntoOwnLanguage))] private string _sourceLanguage;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(OutboundTitle), nameof(OutboundPair), nameof(TranslatesIntoOwnLanguage))] private string _outboundTarget;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(InboundTitle), nameof(InboundPair))] private string _inboundTarget;
     [ObservableProperty] private bool _inboundEnabled;
     [ObservableProperty] private bool _textEnabled;
     [ObservableProperty] private bool _dubEnabled;
     [ObservableProperty] private double _dubVolume;
+    [ObservableProperty] private bool _noCableOutput;
 
     public MainViewModel(SettingsService settings, string apiKey, IPlatformServices platform, ISecretStore secrets, Dispatcher dispatcher)
     {
@@ -80,6 +83,7 @@ public sealed partial class MainViewModel : ObservableObject
         };
 
         var s = settings.Current;
+        _sourceLanguage = s.SourceLanguage;
         _outboundTarget = s.OutboundTarget;
         _inboundTarget = s.InboundTarget;
         _inboundEnabled = s.InboundEnabled;
@@ -123,6 +127,7 @@ public sealed partial class MainViewModel : ObservableObject
     public ISecretStore Secrets { get; }
 
     public ObservableCollection<AudioDeviceInfo> Mics { get; } = new();
+    /// <summary>Sorties proposées pour la voix traduite (« Vers ») : le câble virtuel seulement.</summary>
     public ObservableCollection<AudioDeviceInfo> Outputs { get; } = new();
     public ObservableCollection<AudioDeviceInfo> Headsets { get; } = new();
 
@@ -134,6 +139,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string OutboundTitle => Loc.Format("Main.OutboundTitle", OutboundTarget.ToUpperInvariant());
     public string InboundTitle => Loc.Format("Main.InboundTitle", InboundTarget.ToUpperInvariant());
+
+    /// <summary>Ma voix serait « traduite » dans ma propre langue : avertissement ambre dans « Ma voix ».</summary>
+    public bool TranslatesIntoOwnLanguage => LanguagePairs.TranslatesIntoOwnLanguage(SourceLanguage, OutboundTarget);
 
     public bool IsTranslate { get => RequestedMode == VoiceMode.Translate; set { if (value) SetMode(VoiceMode.Translate); } }
     public bool IsDirect { get => RequestedMode == VoiceMode.Direct; set { if (value) SetMode(VoiceMode.Direct); } }
@@ -333,7 +341,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private async Task RefreshDevicesAsync()
     {
-        try { _devices = await Task.Run(_catalog.List); }
+        try { (_devices, _headsetDefaults) = await Task.Run(() => (_catalog.List(), DeviceChoice.HeadsetDefaults(_catalog))); }
         catch (Exception e)
         {
             Log.Error(e, "Liste des périphériques impossible");
@@ -343,15 +351,31 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             Replace(Mics, _devices.Where(d => d.IsCapture && DeviceChoice.IsAllowedForMic(d)));
-            Replace(Outputs, _devices.Where(d => !d.IsCapture));
+            Replace(Outputs, _devices.Where(DeviceResolver.IsCableOutput));
             Replace(Headsets, _devices.Where(d => !d.IsCapture && DeviceChoice.IsAllowedForHeadset(d)));
+            NoCableOutput = Outputs.Count == 0;
         }
         finally
         {
             _loading = false;
         }
+        ForgetNonCableOutput();
         LoadFromSettings();
         DevicesRefreshed?.Invoke();
+    }
+
+    /// <summary>
+    /// Un « Vers » enregistré qui n'est pas le câble virtuel (un casque choisi par erreur) : la voix traduite irait dans
+    /// le casque et Discord n'entendrait rien. Il est ignoré (le câble trouvé le remplace), oublié, et signalé.
+    /// </summary>
+    private void ForgetNonCableOutput()
+    {
+        var s = _settings.Current;
+        if (!DeviceResolver.ChooseCable(s.CableDeviceId, s.CableDeviceName, _devices).SavedIsNotCable) return;
+        var name = s.CableDeviceName ?? s.CableDeviceId ?? "";
+        Log.Warn("Sortie « Vers » enregistrée qui n'est pas le câble virtuel ({Device}) : ignorée", name);
+        Save(x => x with { CableDeviceId = null, CableDeviceName = null });
+        AddWarning(new LocalizedText("Warn.CableNotVirtual", name));
     }
 
     private static void Replace(ObservableCollection<AudioDeviceInfo> target, IEnumerable<AudioDeviceInfo> items)
@@ -369,7 +393,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             SelectedMicId = DeviceChoice.Mic(s, _devices)?.Id;
             SelectedCableId = DeviceChoice.Cable(s, _devices)?.Id;
-            SelectedHeadsetId = DeviceChoice.Headset(s, _devices)?.Id;
+            SelectedHeadsetId = DeviceChoice.Headset(s, _devices, _headsetDefaults)?.Id;
+            SourceLanguage = s.SourceLanguage;
             OutboundTarget = s.OutboundTarget;
             InboundTarget = s.InboundTarget;
             InboundEnabled = s.InboundEnabled;

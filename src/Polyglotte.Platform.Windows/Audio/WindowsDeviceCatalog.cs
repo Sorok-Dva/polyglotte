@@ -38,11 +38,19 @@ public sealed class WindowsDeviceCatalog : IAudioDeviceCatalog, IDisposable
     /// Périphériques par défaut de Windows (rôles Console et Multimédia) pour un sens ; null pour un rôle sans
     /// périphérique par défaut.
     /// </summary>
-    public IReadOnlyList<AudioDeviceInfo?> Defaults(bool capture)
+    public IReadOnlyList<AudioDeviceInfo?> Defaults(bool capture) => DefaultsFor(capture, Role.Console, Role.Multimedia);
+
+    /// <summary>
+    /// Sorties par défaut pour le casque : le périphérique de communication (souvent le casque de jeu, quand le
+    /// périphérique par défaut est une console de mixage ou des enceintes), puis le multimédia.
+    /// </summary>
+    public IReadOnlyList<AudioDeviceInfo?> HeadsetDefaults() => DefaultsFor(false, Role.Communications, Role.Multimedia);
+
+    private List<AudioDeviceInfo?> DefaultsFor(bool capture, params Role[] roles)
     {
         var flow = capture ? DataFlow.Capture : DataFlow.Render;
-        var result = new List<AudioDeviceInfo?>(2);
-        foreach (var role in new[] { Role.Console, Role.Multimedia })
+        var result = new List<AudioDeviceInfo?>(roles.Length);
+        foreach (var role in roles)
         {
             try
             {

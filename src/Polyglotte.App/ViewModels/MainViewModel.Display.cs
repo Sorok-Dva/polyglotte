@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Polyglotte.App.Localization;
+using Polyglotte.Core.Config;
 using Polyglotte.Core.Lanes;
 using Polyglotte.Core.Localization;
 using Polyglotte.Core.Modes;
@@ -36,8 +37,8 @@ public sealed partial class MainViewModel
     [ObservableProperty] private double _micGate = -1;
     [ObservableProperty] private double _discordGate = -1;
 
-    /// <summary>Badge de paire de la voie sortante : « → EN ».</summary>
-    public string OutboundPair => "→ " + OutboundTarget.ToUpperInvariant();
+    /// <summary>Badge de paire de la voie sortante : « FR → EN » (ma langue → cible).</summary>
+    public string OutboundPair => LanguagePairs.OutboundBadge(SourceLanguage, OutboundTarget);
 
     /// <summary>Badge de paire de la voie entrante : « → FR ».</summary>
     public string InboundPair => "→ " + InboundTarget.ToUpperInvariant();

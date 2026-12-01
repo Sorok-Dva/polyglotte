@@ -29,7 +29,8 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     private readonly Dictionary<string, string> _names = new();
 
     [ObservableProperty] private string _uiLanguage = "";
-    [ObservableProperty] private string _outboundTarget = "";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(TranslatesIntoOwnLanguage))] private string _sourceLanguage = "";
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(TranslatesIntoOwnLanguage))] private string _outboundTarget = "";
     [ObservableProperty] private string _inboundTarget = "";
     [ObservableProperty] private string? _micId;
     [ObservableProperty] private string? _headsetId;
@@ -69,6 +70,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     public ObservableCollection<DeviceItem> OutputOptions { get; } = new();
 
     public IReadOnlyList<int> IdleChoices { get; private set; } = StandardIdleMinutes;
+
+    /// <summary>Ma voix serait « traduite » dans ma propre langue : avertissement.</summary>
+    public bool TranslatesIntoOwnLanguage => LanguagePairs.TranslatesIntoOwnLanguage(SourceLanguage, OutboundTarget);
 
     public string OutboundGateText => Loc.Format("Settings.GateValue", OutboundGateDbfs);
     public string InboundGateText => Loc.Format("Settings.GateValue", InboundGateDbfs);
@@ -110,6 +114,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
     {
         var s = _main.Settings.Current;
         UiLanguage = s.UiLanguage;
+        _loadingLanguages = true;
+        SourceLanguage = s.SourceLanguage;
+        _loadingLanguages = false;
         OutboundTarget = s.OutboundTarget;
         InboundTarget = s.InboundTarget;
         Remember(s.MicDeviceId, s.MicDeviceName);
@@ -139,6 +146,14 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         FreeTier = s.FreeTier;
     }
 
+    private bool _loadingLanguages;
+
+    // Comme LanguagePairs.WithSourceLanguage, sur la copie de travail : la cible des autres suit ma langue si elle la valait.
+    partial void OnSourceLanguageChanged(string? oldValue, string newValue)
+    {
+        if (!_loadingLanguages && string.Equals(InboundTarget, oldValue, StringComparison.OrdinalIgnoreCase)) InboundTarget = newValue;
+    }
+
     private bool CanApply() => HotkeyError is null;
 
     [RelayCommand(CanExecute = nameof(CanApply))]
@@ -152,6 +167,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         _main.ApplySettings(s => s with
         {
             UiLanguage = UiLanguage,
+            SourceLanguage = SourceLanguage,
             OutboundTarget = OutboundTarget,
             InboundTarget = InboundTarget,
             MicDeviceId = mic is { } newMic ? newMic.Id : s.MicDeviceId,
@@ -194,7 +210,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IDisposable
         var (mic, headset, cable) = (MicId, HeadsetId, CableId);
         Rebuild(MicOptions, _main.Devices.Where(d => d.IsCapture && DeviceChoice.IsAllowedForMic(d)), mic);
         Rebuild(HeadsetOptions, _main.Devices.Where(d => !d.IsCapture && DeviceChoice.IsAllowedForHeadset(d)), headset);
-        Rebuild(OutputOptions, _main.Devices.Where(d => !d.IsCapture), cable);
+        Rebuild(OutputOptions, _main.Devices.Where(DeviceResolver.IsCableOutput), cable);
         (MicId, HeadsetId, CableId) = (mic, headset, cable);
     }
 

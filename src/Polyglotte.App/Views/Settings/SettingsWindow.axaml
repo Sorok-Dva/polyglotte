@@ -60,12 +60,20 @@
                 <Border Classes="card">
                     <StackPanel Spacing="10">
                         <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Translation}" />
-                        <ToggleButton Classes="tog" IsChecked="{Binding OutboundEnabled}" Content="{DynamicResource Settings.OutboundEnabled}" />
+                        <Grid ColumnDefinitions="170,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.SourceLanguage}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageName}"
+                                      SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding SourceLanguage, Mode=TwoWay}" />
+                        </Grid>
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.SourceLanguageHint}" />
+                        <ToggleButton Classes="tog" Margin="0,4,0,0" IsChecked="{Binding OutboundEnabled}" Content="{DynamicResource Settings.OutboundEnabled}" />
                         <Grid ColumnDefinitions="170,*">
                             <TextBlock Classes="label" Text="{DynamicResource Settings.OutboundTarget}" />
                             <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageName}"
                                       SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding OutboundTarget, Mode=TwoWay}" />
                         </Grid>
+                        <TextBlock Classes="warn" TextWrapping="Wrap" Text="{DynamicResource Settings.SameLanguageWarning}"
+                                   IsVisible="{Binding TranslatesIntoOwnLanguage}" />
                         <ToggleButton Classes="tog" Margin="0,4,0,0" IsChecked="{Binding InboundEnabled}" Content="{DynamicResource Settings.InboundEnabled}" />
                         <Grid ColumnDefinitions="170,*">
                             <TextBlock Classes="label" Text="{DynamicResource Settings.InboundTarget}" />

@@ -34,6 +34,8 @@ internal sealed unsafe class MacDeviceCatalog : IAudioDeviceCatalog, IDisposable
         return [capture ? list.DefaultInput : list.DefaultOutput];
     }
 
+    public IReadOnlyList<AudioDeviceInfo?> HeadsetDefaults() => [Snapshot().DefaultOutput];
+
     /// <summary>Liste et périphériques par défaut lus en une fois.</summary>
     public static CoreAudioDeviceList Snapshot() => CoreAudioDevices.Parse(PaNative.DevicesJson());
 
