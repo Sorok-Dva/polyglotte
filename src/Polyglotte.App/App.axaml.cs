@@ -21,7 +21,11 @@ public partial class App : Application
     private MainViewModel? _vm;
     private int _errorDialogOpen;
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        ComboBoxWheelGuard.Register();
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
