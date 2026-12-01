@@ -1,0 +1,118 @@
+<!--
+  Fenêtre de traduction (maquette 4) et mode compact (maquette 5) : en compact, la fenêtre devient une superposition
+  sans bordure, semi-transparente, toujours au premier plan, qui ne montre que les 3 dernières lignes. On la déplace en
+  la faisant glisser ; double-clic ou bouton ⇱ pour revenir à la fenêtre normale.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Polyglotte.App.ViewModels"
+        x:Class="Polyglotte.App.Views.TranslationWindow"
+        x:DataType="vm:TranslationViewModel"
+        Title="{DynamicResource Translation.Title}" Width="460" Height="560" MinWidth="320" MinHeight="120"
+        Topmost="{Binding EffectiveTopmost}">
+
+    <Panel>
+        <!-- Fenêtre normale -->
+        <DockPanel IsVisible="{Binding !IsCompact}">
+            <Border Classes="header" DockPanel.Dock="Top">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <ToggleButton Classes="icon" Content="📌" IsChecked="{Binding Topmost}" ToolTip.Tip="{DynamicResource Translation.Topmost}" />
+                        <Button Classes="icon" Content="A±" ToolTip.Tip="{DynamicResource Translation.FontSizeTip}">
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Button Classes="icon" Content="A−" Command="{Binding SmallerFontCommand}"
+                                                ToolTip.Tip="{DynamicResource Translation.Smaller}" />
+                                        <TextBlock MinWidth="26" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold"
+                                                   Text="{Binding FontSize}" />
+                                        <Button Classes="icon" Content="A+" Command="{Binding LargerFontCommand}"
+                                                ToolTip.Tip="{DynamicResource Translation.Larger}" />
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Classes="icon" Content="⇲" Command="{Binding ToggleCompactCommand}" ToolTip.Tip="{DynamicResource Translation.CompactTip}" />
+                        <Button Classes="icon" Content="⧉" Command="{Binding CopyCommand}" ToolTip.Tip="{DynamicResource Translation.Copy}" />
+                        <Button Classes="icon" Content="⌫" Command="{Binding ClearCommand}" ToolTip.Tip="{DynamicResource Translation.Clear}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <TextBlock Classes="brand" Text="{DynamicResource Translation.Header}" />
+                        <Border Classes="chip">
+                            <TextBlock Text="{Binding InboundPair}" />
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock DockPanel.Dock="Bottom" Classes="hint" Margin="16,4,16,8" Text="{Binding Message}"
+                       IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+            <Panel>
+                <TextBlock Classes="hint" Margin="16" Text="{DynamicResource Translation.Empty}" IsVisible="{Binding IsEmpty}" />
+                <ScrollViewer Name="Scroller" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl Name="Lines" ItemsSource="{Binding Items}" Margin="16,14" FontSize="{Binding FontSize}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="12" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TranscriptItemViewModel">
+                                <Grid ColumnDefinitions="44,*">
+                                    <TextBlock Classes="faint small" Margin="0,4,0,0" Text="{Binding ShortTime}" />
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Classes="tx" Classes.me="{Binding IsOutbound}" Classes.live="{Binding IsLive}">
+                                            <Run Text="{Binding Translated}" /><InlineUIContainer><TextBlock Classes="cursor" Text=" ▍" IsVisible="{Binding IsLive}" /></InlineUIContainer>
+                                        </TextBlock>
+                                        <DockPanel Margin="0,3,0,0">
+                                            <Border Classes="badge" DockPanel.Dock="Left" Margin="0,0,6,0" IsVisible="{Binding HasLanguage}">
+                                                <TextBlock Text="{Binding Language}" />
+                                            </Border>
+                                            <TextBlock Classes="faint" TextWrapping="Wrap" Text="{Binding OriginalText}"
+                                                       FontSize="{Binding $parent[ItemsControl].((vm:TranslationViewModel)DataContext).SmallFontSize}" />
+                                        </DockPanel>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Panel>
+        </DockPanel>
+
+        <!-- Mode compact : superposition semi-transparente, 3 dernières lignes -->
+        <Border Name="Overlay" Classes="overlay" IsVisible="{Binding IsCompact}" Background="{DynamicResource OverlayBg}"
+                PointerPressed="Overlay_PointerPressed" DoubleTapped="Overlay_DoubleTapped" Cursor="SizeAll">
+            <DockPanel>
+                <Button Classes="icon" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0" Content="⇱"
+                        Command="{Binding ToggleCompactCommand}" ToolTip.Tip="{DynamicResource Translation.NormalTip}" Cursor="Hand" />
+                <Panel>
+                    <TextBlock Classes="hint" Text="{DynamicResource Translation.Empty}" IsVisible="{Binding IsEmpty}" />
+                    <ItemsControl ItemsSource="{Binding Recent}" FontSize="{Binding FontSize}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:TranscriptItemViewModel">
+                                <DockPanel>
+                                    <Border Classes="badge" DockPanel.Dock="Left" Margin="0,4,8,0" VerticalAlignment="Top" IsVisible="{Binding HasLanguage}">
+                                        <TextBlock Text="{Binding Language}" />
+                                    </Border>
+                                    <TextBlock Classes="tx" Classes.me="{Binding IsOutbound}" Classes.live="{Binding IsLive}">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect OffsetX="0" OffsetY="1" BlurRadius="2" Color="#99000000" />
+                                        </TextBlock.Effect>
+                                        <Run Text="{Binding Translated}" /><InlineUIContainer><TextBlock Classes="cursor" Text=" ▍" IsVisible="{Binding IsLive}" /></InlineUIContainer>
+                                    </TextBlock>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </Panel>
+</Window>

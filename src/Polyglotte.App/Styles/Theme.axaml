@@ -1,0 +1,105 @@
+<!--
+  Jetons de couleur de Polyglotte (maquette .private/design/mockup.html). Thème sombre, une couleur d'accent violette,
+  un code couleur fixe pour le mode : vert = Traduire, ambre = Direct, rouge = Muet, gris = au repos.
+  Les clés « ComboBox… », « TextControl… »… remplacent celles du thème Fluent pour que ses contrôles suivent la palette.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Fonds -->
+    <Color x:Key="BgColor">#0B0D12</Color>
+    <Color x:Key="WinColor">#12151C</Color>
+    <Color x:Key="TitlebarColor">#10131A</Color>
+    <Color x:Key="SurfaceColor">#181C25</Color>
+    <Color x:Key="Surface2Color">#1F2430</Color>
+    <Color x:Key="BorderColor">#2A303D</Color>
+
+    <!-- Textes -->
+    <Color x:Key="TextColor">#ECEEF2</Color>
+    <Color x:Key="MutedColor">#8C94A3</Color>
+    <Color x:Key="FaintColor">#5A6273</Color>
+
+    <!-- Accent et états -->
+    <Color x:Key="AccentColor">#7C5CFF</Color>
+    <Color x:Key="Accent2Color">#A48BFF</Color>
+    <Color x:Key="TranslateColor">#22D37A</Color>
+    <Color x:Key="DirectColor">#FFB020</Color>
+    <Color x:Key="MuteColor">#FF4D5E</Color>
+    <Color x:Key="IdleColor">#5B6472</Color>
+
+    <SolidColorBrush x:Key="Bg" Color="{StaticResource BgColor}" />
+    <SolidColorBrush x:Key="Win" Color="{StaticResource WinColor}" />
+    <SolidColorBrush x:Key="Titlebar" Color="{StaticResource TitlebarColor}" />
+    <SolidColorBrush x:Key="Surface" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="Surface2" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="Line" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="Text" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="Muted" Color="{StaticResource MutedColor}" />
+    <SolidColorBrush x:Key="Faint" Color="{StaticResource FaintColor}" />
+    <SolidColorBrush x:Key="Accent" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentHover" Color="#8D72FF" />
+    <SolidColorBrush x:Key="AccentPressed" Color="#6A4BEB" />
+    <SolidColorBrush x:Key="Accent2" Color="{StaticResource Accent2Color}" />
+    <SolidColorBrush x:Key="Translate" Color="{StaticResource TranslateColor}" />
+    <SolidColorBrush x:Key="Direct" Color="{StaticResource DirectColor}" />
+    <SolidColorBrush x:Key="Mute" Color="{StaticResource MuteColor}" />
+    <SolidColorBrush x:Key="Idle" Color="{StaticResource IdleColor}" />
+
+    <!-- Variantes translucides (rgba de la maquette) -->
+    <SolidColorBrush x:Key="TranslateBg" Color="#2422D37A" />
+    <SolidColorBrush x:Key="TranslateLine" Color="#7322D37A" />
+    <SolidColorBrush x:Key="DirectBg" Color="#24FFB020" />
+    <SolidColorBrush x:Key="DirectLine" Color="#80FFB020" />
+    <SolidColorBrush x:Key="DirectBannerLine" Color="#66FFB020" />
+    <SolidColorBrush x:Key="DirectText" Color="#FFD58A" />
+    <SolidColorBrush x:Key="DirectTextSoft" Color="#E8C98A" />
+    <SolidColorBrush x:Key="MuteBg" Color="#24FF4D5E" />
+    <SolidColorBrush x:Key="MuteLine" Color="#80FF4D5E" />
+    <SolidColorBrush x:Key="PairBg" Color="#1F7C5CFF" />
+    <SolidColorBrush x:Key="PairLine" Color="#597C5CFF" />
+    <SolidColorBrush x:Key="Hover" Color="#262C3A" />
+    <SolidColorBrush x:Key="OverlayBg" Color="#B80A0C12" />
+    <SolidColorBrush x:Key="OverlayLine" Color="#14FFFFFF" />
+
+    <!-- Rayons -->
+    <CornerRadius x:Key="CardRadius">14</CornerRadius>
+    <CornerRadius x:Key="FieldRadius">9</CornerRadius>
+    <CornerRadius x:Key="ButtonRadius">10</CornerRadius>
+    <CornerRadius x:Key="PillRadius">999</CornerRadius>
+
+    <!-- Thème Fluent : clés remplacées -->
+    <CornerRadius x:Key="ControlCornerRadius">9</CornerRadius>
+    <CornerRadius x:Key="OverlayCornerRadius">10</CornerRadius>
+    <SolidColorBrush x:Key="ComboBoxBackground" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#262C3A" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundPressed" Color="#262C3A" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundUnfocused" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="ComboBoxBackgroundDisabled" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#3A4252" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="ComboBoxBorderBrushDisabled" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="ComboBoxForeground" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="ComboBoxForegroundFocused" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="ComboBoxForegroundFocusedPressed" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="ComboBoxForegroundDisabled" Color="{StaticResource FaintColor}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownGlyphForeground" Color="{StaticResource FaintColor}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBackground" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="ComboBoxDropDownBorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundPointerOver" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelected" Color="#2A7C5CFF" />
+    <SolidColorBrush x:Key="ComboBoxItemBackgroundSelectedPointerOver" Color="#3A7C5CFF" />
+    <SolidColorBrush x:Key="TextControlBackground" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="#262C3A" />
+    <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="{StaticResource SurfaceColor}" />
+    <SolidColorBrush x:Key="TextControlBorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#3A4252" />
+    <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="{StaticResource AccentColor}" />
+    <SolidColorBrush x:Key="TextControlForeground" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="TextControlForegroundFocused" Color="{StaticResource TextColor}" />
+    <SolidColorBrush x:Key="ToolTipBackground" Color="{StaticResource Surface2Color}" />
+    <SolidColorBrush x:Key="ToolTipBorderBrush" Color="{StaticResource BorderColor}" />
+    <SolidColorBrush x:Key="FlyoutPresenterBackground" Color="{StaticResource SurfaceColor}" />
+</ResourceDictionary>

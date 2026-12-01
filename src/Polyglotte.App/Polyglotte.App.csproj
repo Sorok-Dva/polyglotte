@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Interface Avalonia, commune à Windows et macOS (net8.0). Les services du système sont choisis au démarrage
+    (Services/PlatformSelector.cs) ; Polyglotte.Platform.Windows n'est appelée que derrière OperatingSystem.IsWindows(),
+    Polyglotte.Platform.Mac que derrière OperatingSystem.IsMacOS().
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>Polyglotte.App</RootNamespace>
+    <AssemblyName>Polyglotte</AssemblyName>
+    <ApplicationIcon>..\..\assets\polyglotte.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="NAudio.Core" Version="2.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\assets\polyglotte.ico" Link="Assets\polyglotte.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Polyglotte.Core\Polyglotte.Core.csproj" />
+    <ProjectReference Include="..\Polyglotte.Platform\Polyglotte.Platform.csproj" />
+    <ProjectReference Include="..\Polyglotte.Platform.Windows\Polyglotte.Platform.Windows.csproj" />
+    <ProjectReference Include="..\Polyglotte.Platform.Mac\Polyglotte.Platform.Mac.csproj" />
+  </ItemGroup>
+
+</Project>

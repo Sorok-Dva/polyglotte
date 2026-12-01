@@ -1,0 +1,19 @@
+<!-- Saisie et test d'une clé API Gemini (assistant et changement de clé). La clé est masquée. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Polyglotte.App.ViewModels"
+             x:Class="Polyglotte.App.Views.ApiKeyEditor"
+             x:DataType="vm:ApiKeyEditorViewModel">
+    <StackPanel Spacing="10">
+        <TextBlock Classes="p" Text="{DynamicResource ApiKey.Intro}" />
+        <Button Classes="link" Content="{DynamicResource ApiKey.GetKeyLink}" Click="GetKey_Click" />
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="compact" Margin="8,0,0,0" Content="{DynamicResource ApiKey.Test}"
+                    Command="{Binding TestCommand}" />
+            <TextBox Name="KeyBox" PasswordChar="•" Text="{Binding Key}" />
+        </DockPanel>
+        <TextBlock Classes="hint" Text="{DynamicResource ApiKey.KeepExisting}" IsVisible="{Binding HasExistingKey}" />
+        <TextBlock Classes="result" Classes.ok="{Binding IsOk}" Classes.error="{Binding IsRefused}" Text="{Binding ResultText}"
+                   IsVisible="{Binding ResultText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </StackPanel>
+</UserControl>

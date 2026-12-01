@@ -1,0 +1,202 @@
+<!-- Paramètres (modale) : mêmes cartes, champs et interrupteurs que la fenêtre principale. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Polyglotte.App.ViewModels"
+        xmlns:c="using:Polyglotte.App.Controls"
+        x:Class="Polyglotte.App.Views.Settings.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="{DynamicResource Settings.Title}" Width="560" Height="720" MinWidth="460" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+    <Window.Resources>
+        <DataTemplate x:Key="DeviceLabel" x:DataType="vm:DeviceItem">
+            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+        <DataTemplate x:Key="LanguageName" x:DataType="vm:LanguageOption">
+            <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+        <DataTemplate x:Key="UiLanguageName" x:DataType="vm:UiLanguageOption">
+            <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <Border Classes="header" DockPanel.Dock="Top">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <c:Logo VerticalAlignment="Center" />
+                <TextBlock Classes="brand" Text="{DynamicResource Main.SettingsTip}" />
+            </StackPanel>
+        </Border>
+
+        <!-- Boutons -->
+        <Border DockPanel.Dock="Bottom" Padding="16,12" Background="{DynamicResource Titlebar}" BorderBrush="{DynamicResource Line}"
+                BorderThickness="0,1,0,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+                    <Button Classes="primary compact" MinWidth="80" IsDefault="True" Content="{DynamicResource Common.Ok}" Command="{Binding OkCommand}" />
+                    <Button Classes="compact" MinWidth="80" Content="{DynamicResource Common.Apply}" Command="{Binding ApplyCommand}" />
+                    <Button Classes="compact" MinWidth="80" IsCancel="True" Content="{DynamicResource Common.Cancel}" Click="Cancel_Click" />
+                </StackPanel>
+                <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding Message}" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="16" Spacing="14">
+
+                <!-- Interface -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Interface}" />
+                        <Grid ColumnDefinitions="170,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.UiLanguage}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding UiLanguages}" ItemTemplate="{StaticResource UiLanguageName}"
+                                      SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding UiLanguage, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Traduction -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Translation}" />
+                        <ToggleButton Classes="tog" IsChecked="{Binding OutboundEnabled}" Content="{DynamicResource Settings.OutboundEnabled}" />
+                        <Grid ColumnDefinitions="170,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.OutboundTarget}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageName}"
+                                      SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding OutboundTarget, Mode=TwoWay}" />
+                        </Grid>
+                        <ToggleButton Classes="tog" Margin="0,4,0,0" IsChecked="{Binding InboundEnabled}" Content="{DynamicResource Settings.InboundEnabled}" />
+                        <Grid ColumnDefinitions="170,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.InboundTarget}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" ItemTemplate="{StaticResource LanguageName}"
+                                      SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding InboundTarget, Mode=TwoWay}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Périphériques -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Devices}" />
+                        <Grid ColumnDefinitions="90,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Main.Field.Mic}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding MicOptions}" ItemTemplate="{StaticResource DeviceLabel}"
+                                      SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding MicId, Mode=TwoWay}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Main.Field.Headset}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding HeadsetOptions}" ItemTemplate="{StaticResource DeviceLabel}"
+                                      SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding HeadsetId, Mode=TwoWay}"
+                                      ToolTip.Tip="{DynamicResource Main.HeadsetTip}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Main.Field.To}" />
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding OutputOptions}" ItemTemplate="{StaticResource DeviceLabel}"
+                                      SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding CableId, Mode=TwoWay}"
+                                      ToolTip.Tip="{DynamicResource Main.CableTip}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Portes de bruit -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Gates}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.GateHint}" />
+                        <Grid ColumnDefinitions="90,*,110">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.GateOutbound}" />
+                            <Slider Grid.Column="1" Minimum="-70" Maximum="-20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding OutboundGateDbfs}" Margin="0,-8" />
+                            <TextBlock Grid.Column="2" Classes="label" Margin="10,0,0,0" Text="{Binding OutboundGateText}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*,110">
+                            <c:LevelBar Grid.Column="1" Value="{Binding MicMeter}" Gate="{Binding OutboundGatePosition}" />
+                            <TextBlock Grid.Column="2" Classes="hint" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding MicLevelText}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*,110" Margin="0,6,0,0">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.GateInbound}" />
+                            <Slider Grid.Column="1" Minimum="-70" Maximum="-20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                    Value="{Binding InboundGateDbfs}" Margin="0,-8" />
+                            <TextBlock Grid.Column="2" Classes="label" Margin="10,0,0,0" Text="{Binding InboundGateText}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="90,*,110">
+                            <c:LevelBar Grid.Column="1" Value="{Binding DiscordMeter}" Gate="{Binding InboundGatePosition}" />
+                            <TextBlock Grid.Column="2" Classes="hint" Margin="10,0,0,0" VerticalAlignment="Center" Text="{Binding DiscordLevelText}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Connexion -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Connection}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.IdleTimeout}" />
+                            <ComboBox Width="80" HorizontalAlignment="Left" ItemsSource="{Binding IdleChoices}"
+                                      SelectedItem="{Binding IdleTimeoutMinutes, Mode=TwoWay}" />
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.Minutes}" />
+                        </StackPanel>
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.IdleHint}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Raccourcis -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Hotkeys}" />
+                        <Grid ColumnDefinitions="170,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.HotkeyMute}" />
+                            <TextBox Name="HotkeyMuteBox" Grid.Column="1" IsReadOnly="True" Tag="Mute" Text="{Binding HotkeyMute}"
+                                     ToolTip.Tip="{DynamicResource Settings.HotkeyCaptureTip}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="170,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Settings.HotkeyDirect}" />
+                            <TextBox Name="HotkeyDirectBox" Grid.Column="1" IsReadOnly="True" Tag="Direct" Text="{Binding HotkeyDirect}"
+                                     ToolTip.Tip="{DynamicResource Settings.HotkeyCaptureTip}" />
+                        </Grid>
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.HotkeyHint}" />
+                        <TextBlock Classes="error" Text="{Binding HotkeyError}"
+                                   IsVisible="{Binding HotkeyError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Glossaire -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Glossary}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.GlossaryHint}" />
+                        <TextBox Height="90" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" Text="{Binding Glossary}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.GlossaryNextConnection}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Doublage -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Dub}" />
+                        <ToggleButton Classes="tog" IsChecked="{Binding DubEnabled}" Content="{DynamicResource Settings.DubEnabled}" />
+                        <Grid ColumnDefinitions="90,*">
+                            <TextBlock Classes="label" Text="{DynamicResource Main.Field.Volume}" />
+                            <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding DubVolume}" Margin="0,-8" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Offre et clé -->
+                <Border Classes="card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="cardTitle" Text="{DynamicResource Settings.Section.Account}" />
+                        <ToggleButton Classes="tog" IsChecked="{Binding FreeTier}" Content="{DynamicResource Settings.FreeTier}" />
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.FreeTierNote}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+                            <Button Classes="compact" Content="{DynamicResource Settings.ChangeKey}" Command="{Binding ChangeKeyCommand}" />
+                            <Button Classes="compact" Content="{DynamicResource Settings.RerunWizard}" Command="{Binding RerunWizardCommand}" />
+                        </StackPanel>
+                        <TextBlock Classes="hint" Text="{DynamicResource Settings.RerunWizardHint}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

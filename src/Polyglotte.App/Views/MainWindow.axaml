@@ -1,0 +1,195 @@
+<!-- Fenêtre principale (maquette 1 à 3) : en-tête, contrôle de mode, bannière de repli, cartes « Ma voix » et « Les autres », pied de page. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Polyglotte.App.ViewModels"
+        xmlns:v="using:Polyglotte.App.Views"
+        xmlns:c="using:Polyglotte.App.Controls"
+        xmlns:m="using:Polyglotte.Core.Modes"
+        xmlns:p="using:Polyglotte.Core.Platform"
+        x:Class="Polyglotte.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{DynamicResource Main.Title}" Width="440" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <DataTemplate x:Key="DeviceName" x:DataType="p:AudioDeviceInfo">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+        <DataTemplate x:Key="LanguageName" x:DataType="vm:LanguageOption">
+            <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+        <DataTemplate x:Key="LanguagePair" x:DataType="vm:LanguageOption">
+            <TextBlock Text="{Binding Pair}" />
+        </DataTemplate>
+    </Window.Resources>
+
+    <StackPanel>
+
+        <!-- En-tête : marque, état de la clé, langue de l'interface, paramètres -->
+        <Border Classes="header">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Classes="chip">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Ellipse Classes="dot" Fill="{Binding KeyChipTone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                            <TextBlock Text="{Binding KeyChipText}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="langSwitch">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Classes="lang" Classes.on="{Binding IsFrench}" Content="FR"
+                                    Command="{Binding SetUiLanguageCommand}" CommandParameter="fr" />
+                            <Button Classes="lang" Classes.on="{Binding IsEnglish}" Content="EN"
+                                    Command="{Binding SetUiLanguageCommand}" CommandParameter="en" />
+                        </StackPanel>
+                    </Border>
+                    <Button Classes="icon" Content="⚙" ToolTip.Tip="{DynamicResource Main.SettingsTip}" Click="OpenSettings_Click" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <c:Logo VerticalAlignment="Center" />
+                    <TextBlock Classes="brand" Text="{DynamicResource Main.Title}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <StackPanel Margin="16" Spacing="14">
+
+            <!-- Mode : le segment allumé est ce qui part vraiment vers Discord -->
+            <Border Classes="mode" IsEnabled="{Binding CanChangeMode}">
+                <Grid ColumnDefinitions="*,6,*,6,*">
+                    <Button Grid.Column="0" Classes="seg tr" Classes.on="{Binding TranslateOn}"
+                            Command="{Binding SelectModeCommand}" CommandParameter="{x:Static m:VoiceMode.Translate}">
+                        <StackPanel>
+                            <TextBlock Classes="segTitle" Text="{DynamicResource Mode.Translate}" />
+                            <TextBlock Classes="segHint" Text="{Binding TranslateHint}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Classes="seg di" Classes.on="{Binding DirectOn}"
+                            Command="{Binding SelectModeCommand}" CommandParameter="{x:Static m:VoiceMode.Direct}">
+                        <StackPanel>
+                            <TextBlock Classes="segTitle" Text="{DynamicResource Mode.Direct}" />
+                            <TextBlock Classes="segHint" Text="{Binding DirectHint}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="4" Classes="seg mu" Classes.on="{Binding MuteOn}"
+                            Command="{Binding SelectModeCommand}" CommandParameter="{x:Static m:VoiceMode.Mute}">
+                        <StackPanel>
+                            <TextBlock Classes="segTitle" Text="{DynamicResource Mode.Mute}" />
+                            <TextBlock Classes="segHint" Text="{Binding MuteHint}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- Repli automatique en Direct : bien visible -->
+            <Border Classes="banner" IsVisible="{Binding IsFallback}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,10,0" VerticalAlignment="Top" />
+                    <TextBlock><Run FontWeight="SemiBold" Text="{DynamicResource Main.Fallback.Title}" /><Run Text=" " /><Run Text="{Binding FallbackText}" /></TextBlock>
+                </DockPanel>
+            </Border>
+
+            <!-- Ma voix -->
+            <Border Classes="card">
+                <StackPanel Spacing="12">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse Classes="dot" Fill="{Binding OutboundTone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                            <TextBlock Classes="label" Text="{Binding OutboundStateText}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="cardTitle" Text="{DynamicResource Main.Card.MyVoice}" />
+                            <ComboBox Classes="pair" ItemsSource="{Binding Languages}"
+                                      SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding OutboundTarget, Mode=TwoWay}"
+                                      ItemTemplate="{StaticResource LanguageName}" SelectionBoxItemTemplate="{StaticResource LanguagePair}"
+                                      ToolTip.Tip="{DynamicResource Main.TargetLanguage}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid ColumnDefinitions="64,*">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Field.Mic}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Mics}" ItemTemplate="{StaticResource DeviceName}"
+                                  SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedMicId, Mode=TwoWay}" />
+                    </Grid>
+                    <c:LevelBar Value="{Binding MicLevel}" Gate="{Binding MicGate}" ToolTip.Tip="{DynamicResource Main.MicLevelTip}" />
+                    <Grid ColumnDefinitions="64,*">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Field.To}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Outputs}" ItemTemplate="{StaticResource DeviceName}"
+                                  SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedCableId, Mode=TwoWay}"
+                                  ToolTip.Tip="{DynamicResource Main.CableTip}" />
+                    </Grid>
+                    <Border Classes="last">
+                        <StackPanel Spacing="3">
+                            <TextBlock Classes="faint small" Text="{DynamicResource Main.LastSent}" />
+                            <TextBlock Text="{Binding LastOutboundSentence}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- Les autres -->
+            <Border Classes="card" Classes.dimmed="{Binding !InboundEnabled}">
+                <StackPanel Spacing="12">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Ellipse Classes="dot" Fill="{Binding InboundTone, Converter={x:Static v:ToneBrushConverter.Instance}}" />
+                            <TextBlock Classes="label" Text="{Binding InboundStatusText}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="cardTitle" Text="{DynamicResource Main.Card.Others}" />
+                            <ComboBox Classes="pair" ItemsSource="{Binding Languages}"
+                                      SelectedValueBinding="{ReflectionBinding Code}" SelectedValue="{Binding InboundTarget, Mode=TwoWay}"
+                                      ItemTemplate="{StaticResource LanguageName}" SelectionBoxItemTemplate="{StaticResource LanguagePair}"
+                                      ToolTip.Tip="{DynamicResource Main.TargetLanguage}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <c:LevelBar Value="{Binding DiscordLevel}" Gate="{Binding DiscordGate}" ToolTip.Tip="{DynamicResource Main.DiscordLevelTip}" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="8">
+                        <ToggleButton Classes="tog" IsChecked="{Binding InboundEnabled}" Content="{DynamicResource Main.Inbound.Enabled}"
+                                      ToolTip.Tip="{DynamicResource Main.InboundToggleTip}" />
+                        <ToggleButton Classes="tog" IsChecked="{Binding TextEnabled}" Content="{DynamicResource Main.Text}" />
+                        <ToggleButton Classes="tog" IsChecked="{Binding DubEnabled}" Content="{DynamicResource Main.Toggle.Dub}" />
+                    </WrapPanel>
+                    <Grid ColumnDefinitions="64,*">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Field.Headset}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Headsets}" ItemTemplate="{StaticResource DeviceName}"
+                                  SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedHeadsetId, Mode=TwoWay}"
+                                  ToolTip.Tip="{DynamicResource Main.HeadsetTip}" />
+                    </Grid>
+                    <Grid ColumnDefinitions="64,*" IsVisible="{Binding DubEnabled}">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Field.Volume}" />
+                        <Slider Grid.Column="1" Minimum="0" Maximum="1" Value="{Binding DubVolume}" Margin="0,-8" />
+                    </Grid>
+                    <Button HorizontalAlignment="Stretch" Click="OpenTranslation_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="▤" />
+                            <TextBlock Text="{DynamicResource Main.OpenTranslation}" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Problèmes de périphériques, raccourcis, paramètres -->
+            <Border Classes="banner" IsVisible="{Binding StatusText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Text="⚠" Margin="0,0,10,0" VerticalAlignment="Top" />
+                    <TextBlock Text="{Binding StatusText}" FontSize="12" />
+                </DockPanel>
+            </Border>
+
+            <!-- Coût et latence -->
+            <DockPanel Margin="2,0,2,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+                    <TextBlock Classes="label" Text="{DynamicResource Main.Footer.Latency}" />
+                    <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding LatencyText}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Classes="label" Text="{DynamicResource Main.Footer.Session}" />
+                    <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding SessionCostText}" />
+                    <TextBlock Classes="label" Text="·" />
+                    <TextBlock Classes="label" Text="{DynamicResource Main.Footer.Total}" />
+                    <TextBlock FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding TotalCostText}" />
+                </StackPanel>
+            </DockPanel>
+        </StackPanel>
+    </StackPanel>
+</Window>

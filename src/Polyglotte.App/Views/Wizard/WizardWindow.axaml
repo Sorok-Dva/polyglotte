@@ -1,0 +1,191 @@
+<!-- Assistant de premier lancement (maquette 6) : progression en 5 segments, cartes de vérification ✔ / ⚠ / ✖. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Polyglotte.App.ViewModels"
+        xmlns:v="using:Polyglotte.App.Views"
+        xmlns:c="using:Polyglotte.App.Controls"
+        xmlns:p="using:Polyglotte.Core.Platform"
+        x:Class="Polyglotte.App.Views.Wizard.WizardWindow"
+        x:DataType="vm:WizardViewModel"
+        Title="{DynamicResource Wizard.Title}" Width="520" Height="620" MinWidth="460" MinHeight="460"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <DataTemplate x:Key="DeviceName" x:DataType="p:AudioDeviceInfo">
+            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+    </Window.Resources>
+
+    <DockPanel>
+        <!-- En-tête -->
+        <Border Classes="header" DockPanel.Dock="Top">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Border Classes="langSwitch">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Classes="lang" Classes.on="{Binding IsFrench}" Content="FR"
+                                    Command="{Binding SetUiLanguageCommand}" CommandParameter="fr" />
+                            <Button Classes="lang" Classes.on="{Binding IsEnglish}" Content="EN"
+                                    Command="{Binding SetUiLanguageCommand}" CommandParameter="en" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Classes="label" Text="{Binding StepShort}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <c:Logo VerticalAlignment="Center" />
+                    <TextBlock Classes="brand" Text="{DynamicResource Wizard.Welcome}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Progression -->
+        <ItemsControl DockPanel.Dock="Top" Margin="13,14,13,0" ItemsSource="{Binding Progress}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Rows="1" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:WizardSegment">
+                    <Border Classes="step" Classes.done="{Binding Done}" Classes.cur="{Binding Current}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- Navigation -->
+        <DockPanel DockPanel.Dock="Bottom" Margin="16,8,16,16">
+            <Button DockPanel.Dock="Left" Classes="compact" Command="{Binding BackCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="←" />
+                    <TextBlock Text="{DynamicResource Common.Back}" />
+                </StackPanel>
+            </Button>
+            <Panel HorizontalAlignment="Right">
+                <Button Classes="primary compact" IsDefault="True" Command="{Binding NextCommand}" IsVisible="{Binding !IsDiscordStep}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{DynamicResource Common.Next}" />
+                        <TextBlock Text="→" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="primary compact" IsDefault="True" Command="{Binding FinishCommand}" IsVisible="{Binding IsDiscordStep}"
+                        Content="{DynamicResource Wizard.Finish}" />
+            </Panel>
+        </DockPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="16" Spacing="12">
+                <TextBlock Classes="h2" Text="{Binding StepTitle}" />
+
+                <!-- 1. Clé API -->
+                <Panel IsVisible="{Binding IsApiKeyStep}">
+                    <v:ApiKeyEditor Name="KeyEditor" DataContext="{Binding ApiKey}" />
+                </Panel>
+
+                <!-- 2. VB-CABLE -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsCableStep}">
+                    <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.Intro}" />
+
+                    <Border Classes="check" IsVisible="{Binding CableFound}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Classes="icon ok" Text="✔" Margin="0,0,10,0" VerticalAlignment="Top" />
+                            <StackPanel Spacing="2">
+                                <TextBlock FontWeight="SemiBold" Text="{DynamicResource Wizard.Cable.Installed}" />
+                                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding CableName}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Classes="check error" IsVisible="{Binding CableMissingChecked}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Classes="icon error" Text="✖" Margin="0,0,10,0" VerticalAlignment="Top" />
+                            <StackPanel Spacing="6">
+                                <TextBlock FontWeight="SemiBold" Text="{DynamicResource Wizard.Cable.NotInstalled}" />
+                                <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.Step1}" />
+                                <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.Step2}" />
+                                <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.Step3}" />
+                                <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.Step4}" />
+                                <Button Classes="primary compact" HorizontalAlignment="Left" Margin="0,4,0,0"
+                                        Content="{DynamicResource Wizard.Cable.Download}" Command="{Binding OpenVbCableCommand}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Classes="check warn" IsVisible="{Binding HasDefaultProblem}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Left" Classes="icon warn" Text="⚠" Margin="0,0,10,0" VerticalAlignment="Top" />
+                            <StackPanel Spacing="6">
+                                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{DynamicResource Wizard.Cable.DefaultTitle}" />
+                                <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.DefaultOutput}" IsVisible="{Binding DefaultOutputIsCable}" />
+                                <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.DefaultInput}" IsVisible="{Binding DefaultInputIsCable}" />
+                                <TextBlock Classes="p" Text="{DynamicResource Wizard.Cable.DefaultHowTo}" />
+                                <WrapPanel Margin="0,4,0,0">
+                                    <Button Classes="primary compact" Margin="0,0,8,8" Content="{DynamicResource Wizard.Cable.OpenSoundSettings}"
+                                            Command="{Binding OpenSoundSettingsCommand}" />
+                                    <Button Classes="compact" Margin="0,0,8,8" Content="{DynamicResource Wizard.Cable.Recheck}"
+                                            Command="{Binding CheckCableCommand}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <Button Classes="compact" HorizontalAlignment="Left" Content="{DynamicResource Wizard.Cable.Recheck}"
+                            Command="{Binding CheckCableCommand}" IsVisible="{Binding !HasDefaultProblem}" />
+                </StackPanel>
+
+                <!-- 3. Micro et casque -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsDevicesStep}">
+                    <TextBlock Classes="p" Text="{DynamicResource Wizard.Devices.Intro}" />
+                    <Grid ColumnDefinitions="80,*">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Field.Mic}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Mics}" ItemTemplate="{StaticResource DeviceName}"
+                                  SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedMicId, Mode=TwoWay}" />
+                    </Grid>
+                    <c:LevelBar Value="{Binding MicLevel}" ToolTip.Tip="{DynamicResource Main.MicLevelTip}" />
+                    <Grid ColumnDefinitions="80,*">
+                        <TextBlock Classes="label" Text="{DynamicResource Main.Field.Headset}" />
+                        <ComboBox Grid.Column="1" ItemsSource="{Binding Headsets}" ItemTemplate="{StaticResource DeviceName}"
+                                  SelectedValueBinding="{ReflectionBinding Id}" SelectedValue="{Binding SelectedHeadsetId, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Classes="hint" Text="{DynamicResource Wizard.Devices.Hint}" />
+                </StackPanel>
+
+                <!-- 4. Essai -->
+                <StackPanel Spacing="12" IsVisible="{Binding IsTestStep}">
+                    <TextBlock Classes="p" Text="{DynamicResource Wizard.Test.Intro}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Classes="primary compact" Content="{DynamicResource Wizard.Test.Start}" Command="{Binding StartTestCommand}" />
+                        <Button Classes="compact" Content="{DynamicResource Wizard.Test.Stop}" Command="{Binding StopTestCommand}" />
+                    </StackPanel>
+                    <c:LevelBar Value="{Binding MicLevel}" ToolTip.Tip="{DynamicResource Main.MicLevelTip}" />
+                    <TextBlock Classes="hint" Text="{Binding TestStatus}" />
+                    <Border Classes="last">
+                        <StackPanel Spacing="3">
+                            <TextBlock Classes="faint small" Text="{DynamicResource Wizard.Test.Heard}" />
+                            <TextBlock TextWrapping="Wrap" Text="{Binding HeardText}" />
+                            <TextBlock Classes="faint small" Margin="0,8,0,0" Text="{DynamicResource Wizard.Test.Translated}" />
+                            <TextBlock TextWrapping="Wrap" FontWeight="SemiBold" Foreground="{DynamicResource Accent2}" Text="{Binding TranslatedText}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Classes="p" Text="{DynamicResource Wizard.Test.CuesIntro}" />
+                    <WrapPanel>
+                        <Button Classes="compact" Margin="0,0,8,8" Content="{DynamicResource Wizard.Test.CueFallback}" Command="{Binding PlayFallbackCueCommand}" />
+                        <Button Classes="compact" Margin="0,0,8,8" Content="{DynamicResource Wizard.Test.CueBack}" Command="{Binding PlayBackCueCommand}" />
+                    </WrapPanel>
+                    <TextBlock Classes="error" Text="{Binding TestErrorText}"
+                               IsVisible="{Binding TestErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock Classes="hint" Text="{DynamicResource Wizard.Test.Optional}" />
+                </StackPanel>
+
+                <!-- 5. Discord -->
+                <StackPanel Spacing="10" IsVisible="{Binding IsDiscordStep}">
+                    <TextBlock Classes="p" Text="{DynamicResource Wizard.Discord.Settings}" />
+                    <TextBlock Classes="p" Text="{DynamicResource Wizard.Discord.Output}" />
+                    <TextBlock Classes="p" Text="{Binding HotkeysText}" />
+                    <Border Classes="banner">
+                        <TextBlock FontWeight="SemiBold" Text="{DynamicResource Wizard.Discord.Consent}" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

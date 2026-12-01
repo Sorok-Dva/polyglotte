@@ -1,0 +1,31 @@
+<!-- Changement de la clé API (paramètres). -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Polyglotte.App.ViewModels"
+        xmlns:v="using:Polyglotte.App.Views"
+        xmlns:c="using:Polyglotte.App.Controls"
+        x:Class="Polyglotte.App.Views.ApiKeyDialog"
+        x:DataType="vm:ApiKeyDialogViewModel"
+        Title="{DynamicResource ApiKey.DialogTitle}" Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel>
+        <Border Classes="header">
+            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <c:Logo VerticalAlignment="Center" />
+                <TextBlock Classes="brand" Text="{DynamicResource ApiKey.DialogTitle}" />
+            </StackPanel>
+        </Border>
+        <StackPanel Margin="16" Spacing="12">
+            <v:ApiKeyEditor Name="Editor" DataContext="{Binding Editor}" />
+            <TextBlock Classes="error" Text="{Binding ErrorText}"
+                       IsVisible="{Binding ErrorText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,4,0,0">
+                <Button Classes="compact" Content="{DynamicResource ApiKey.SaveAnyway}" Command="{Binding SaveAnywayCommand}"
+                        IsVisible="{Binding CanSaveAnyway}" />
+                <Button Classes="primary compact" MinWidth="80" IsDefault="True" Content="{DynamicResource Common.Ok}"
+                        Command="{Binding ConfirmCommand}" />
+                <Button Classes="compact" MinWidth="80" IsCancel="True" Content="{DynamicResource Common.Cancel}" Click="Cancel_Click" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</Window>
