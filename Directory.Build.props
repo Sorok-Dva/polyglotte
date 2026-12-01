@@ -2,7 +2,7 @@
 
   <!-- Version unique de Polyglotte (exe Windows, Info.plist du paquet macOS via scripts/publish-mac.sh, option « version » de la ligne de commande). -->
   <PropertyGroup>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>Polyglotte</Product>
     <Company>Sorokdva Labs</Company>
     <!-- La version affichée est la version seule, sans l'identifiant du commit ajouté par le SDK. -->
