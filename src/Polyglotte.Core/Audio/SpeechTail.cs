@@ -87,12 +87,20 @@ public sealed class SpeechTail : IDisposable
         }
     }
 
-    // Un rappel déjà parti avant qu'une nouvelle trame de parole ne réarme la minuterie est périmé : ignoré.
+    // Échéance en avance (minuteries Windows ~15,6 ms face au Stopwatch) ou rappel parti juste avant qu'une nouvelle
+    // trame de parole ne réarme la minuterie : on réarme pour le reste plutôt que d'abandonner. Sur la voie entrante,
+    // c'est souvent le seul déclencheur (Discord ne livre plus rien quand il se tait).
     private void OnStall()
     {
         lock (_lock)
         {
-            if (_time.GetElapsedTime(_lastSpeechTs) < _stallDelay) return;
+            if (_disposed || !_speechPending) return;
+            var elapsed = _time.GetElapsedTime(_lastSpeechTs);
+            if (elapsed < _stallDelay)
+            {
+                _stallTimer.Change(_stallDelay - elapsed, Timeout.InfiniteTimeSpan);
+                return;
+            }
             StartLocked();
         }
     }
