@@ -115,7 +115,16 @@ public sealed class Engine : IAsyncDisposable
     public LaneState InboundState => _inLane.State;
 
     /// <summary>Vrai si Gemini a refusé la clé (une des voies est en échec définitif).</summary>
-    public bool KeyRefused => _outLane.State == LaneState.Failed || _inLane.State == LaneState.Failed;
+    public bool KeyRefused => IsFailed(_outLane, LaneFailureKind.AuthRejected) || IsFailed(_inLane, LaneFailureKind.AuthRejected);
+
+    /// <summary>Vrai si une voie est tombée en panne interne (à ne pas confondre avec une clé refusée).</summary>
+    public bool InternalError => IsFailed(_outLane, LaneFailureKind.Internal) || IsFailed(_inLane, LaneFailureKind.Internal);
+
+    private static bool IsFailed(TranslationLane lane, LaneFailureKind kind) => lane.State == LaneState.Failed && lane.FailureKind == kind;
+
+    public string OutboundStateKey => LaneStatusKeys.Label(_outLane.State, _outLane.FailureKind);
+    public string InboundStateKey => LaneStatusKeys.Label(_inLane.State, _inLane.FailureKind);
+    public LaneFailureKind InboundFailureKind => _inLane.FailureKind;
 
     public double MicLevelDbfs => _outbound.MicLevel.Dbfs;
     public double DiscordLevelDbfs => _inbound?.DiscordLevel.Dbfs ?? double.NegativeInfinity;
@@ -258,7 +267,7 @@ public sealed class Engine : IAsyncDisposable
 
         if (lane.Id != LaneId.Outbound) return;
         var healthy = lane.IsHealthy;
-        Controller.ReportLaneHealth(healthy, LaneStatusKeys.FallbackReason(state, healthy));
+        Controller.ReportLaneHealth(healthy, LaneStatusKeys.FallbackReason(state, healthy, lane.FailureKind));
     }
 
     private void OnEffectiveChanged(VoiceMode mode)

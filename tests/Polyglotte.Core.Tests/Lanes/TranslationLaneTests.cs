@@ -565,6 +565,7 @@ public class TranslationLaneTests
         s1.FailConnect(auth: true);
         await h.Quiet();
         Assert.Equal(LaneState.Failed, h.Lane.State);
+        Assert.Equal(LaneFailureKind.AuthRejected, h.Lane.FailureKind);
         Assert.Equal("clé refusée", h.Lane.LastError);
         Assert.False(h.Lane.IsHealthy);
         Assert.True(s1.IsDisposed);

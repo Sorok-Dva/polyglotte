@@ -129,6 +129,7 @@ public class TranslationLaneUnobservedTests
 
         Assert.Equal(LaneState.Failed, lane.State);
         Assert.Equal(TranslationLane.LoopDiedMessage, lane.LastError);
+        Assert.Equal(LaneFailureKind.Internal, lane.FailureKind);
         Assert.Contains(LaneState.Failed, states);
         Assert.Contains(diagnostics, d => d.Contains("crash injecté"));
         await lane.DisposeAsync();

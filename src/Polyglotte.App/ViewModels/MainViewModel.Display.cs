@@ -68,7 +68,12 @@ public sealed partial class MainViewModel
         MuteHint = Hint(segments[VoiceMode.Mute].Hint, HotkeyMute);
 
         IsFallback = engine is not null && ModeSegments.IsFallback(requested, effective);
-        FallbackText = Loc.Get(fallbackReason == LaneStatusKeys.KeyRefused ? "Main.Fallback.KeyRefused" : "Main.Fallback.Unreachable");
+        FallbackText = Loc.Get(fallbackReason switch
+        {
+            LaneStatusKeys.KeyRefused => "Main.Fallback.KeyRefused",
+            LaneStatusKeys.InternalError => "Main.Fallback.InternalError",
+            _ => "Main.Fallback.Unreachable",
+        });
 
         if (engine?.KeyRefused == true) (KeyChipText, KeyChipTone) = (Loc.Get("Main.Key.Refused"), StatusTone.Error);
         else if (IsFallback) (KeyChipText, KeyChipTone) = (Loc.Get(fallbackReason ?? LaneStatusKeys.Unreachable), StatusTone.Busy);
@@ -83,7 +88,7 @@ public sealed partial class MainViewModel
         else
         {
             OutboundTone = StatusTones.ForLane(engine.OutboundState);
-            var inbound = StatusTones.Inbound(engine.InboundEnabled, engine.InboundState, engine.DiscordAttached);
+            var inbound = StatusTones.Inbound(engine.InboundEnabled, engine.InboundState, engine.DiscordAttached, engine.InboundFailureKind);
             InboundTone = inbound.Tone;
             InboundStatusText = Loc.Get(inbound.Key);
             LatencyText = engine.OutboundLatency is { } latency ? Loc.Format("Main.Seconds", latency.TotalSeconds) : Loc.Get("Main.NoValue");
