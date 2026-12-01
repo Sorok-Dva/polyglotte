@@ -34,6 +34,7 @@ public sealed class TranslationLane : IAsyncDisposable
     private const int InputBytesPerSecond = 32000;  // 16 kHz, Int16, mono
     private const int OutputBytesPerSecond = 48000; // 24 kHz, Int16, mono
 
+    private volatile LaneFailureKind _failureKind;
     private readonly LaneOptions _options;
     private readonly Func<ILiveSession> _sessionFactory;
     private readonly TimeProvider _time;
@@ -100,6 +101,9 @@ public sealed class TranslationLane : IAsyncDisposable
 
     public string? LastError => _lastError;
 
+    /// <summary>Cause de l'état Failed (None dans les autres états).</summary>
+    public LaneFailureKind FailureKind => _failureKind;
+
     /// <summary>Off, Idle et Live sont sains ; Connecting l'est tant que le délai de connexion n'est pas écoulé.</summary>
     public bool IsHealthy
     {
@@ -147,6 +151,7 @@ public sealed class TranslationLane : IAsyncDisposable
         if (_state is not (LaneState.Off or LaneState.Failed)) return Task.CompletedTask;
         _lifetime = new CancellationTokenSource();
         _lastError = null;
+        _failureKind = LaneFailureKind.None;
         SetState(LaneState.Idle);
         return Task.CompletedTask;
     });
@@ -261,6 +266,7 @@ public sealed class TranslationLane : IAsyncDisposable
             if (dequeued is not null) await RunCommandAsync(dequeued).ConfigureAwait(false);
             while (_commands.Reader.TryRead(out var pending)) await RunCommandAsync(pending).ConfigureAwait(false);
             _lastError = LoopDiedMessage;
+            _failureKind = LaneFailureKind.Internal;
             if (_state != LaneState.Failed)
             {
                 _state = LaneState.Failed;
@@ -702,6 +708,7 @@ public sealed class TranslationLane : IAsyncDisposable
         foreach (var s in TearDown()) DisposeInBackground(s);
         _resumptionHandle = null;
         _lastError = AuthErrorMessage;
+        _failureKind = LaneFailureKind.AuthRejected;
         SetState(LaneState.Failed);
     }
 

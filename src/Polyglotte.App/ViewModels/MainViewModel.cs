@@ -331,11 +331,11 @@ public sealed partial class MainViewModel : ObservableObject
                 : controller.FallbackReason is { } reason ? Loc.Format("Main.EffectiveModeWithReason", ModeName(effective), Loc.Get(reason))
                 : Loc.Format("Main.EffectiveMode", ModeName(effective));
 
-            var outbound = Loc.Get(LaneStatusKeys.Label(engine.OutboundState));
+            var outbound = Loc.Get(engine.OutboundStateKey);
             OutboundStateText = engine.OutboundLatency is { } l && engine.OutboundState == LaneState.Live
                 ? Loc.Format("Main.LaneWithLatency", outbound, l.TotalSeconds)
                 : outbound;
-            InboundStateText = Loc.Get(LaneStatusKeys.Label(engine.InboundState));
+            InboundStateText = Loc.Get(engine.InboundStateKey);
             MicDbfs = engine.MicLevelDbfs;
             DiscordDbfs = engine.DiscordLevelDbfs;
             MicLevel = Meter(MicDbfs);

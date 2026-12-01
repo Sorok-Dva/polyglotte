@@ -19,7 +19,7 @@ public class ComposedKeysTests
         var keys = Enum.GetValues<VoiceMode>().Select(UiKeys.Mode)
             .Concat(Enum.GetValues<WizardStep>().Select(UiKeys.WizardStepTitle))
             .Concat(Enum.GetValues<LaneState>().Select(LaneStatusKeys.Label))
-            .Append(LaneStatusKeys.KeyRefused).Append(LaneStatusKeys.Unreachable)
+            .Append(LaneStatusKeys.KeyRefused).Append(LaneStatusKeys.Unreachable).Append(LaneStatusKeys.InternalError).Append(LaneStatusKeys.FailedInternalLabel)
             .Append(StatusTones.DiscordDisabled).Append(StatusTones.DiscordAttached).Append(StatusTones.DiscordNotAttached)
             .Concat(PlatformProblemKeys.All);
         foreach (var language in UiLanguages.All)

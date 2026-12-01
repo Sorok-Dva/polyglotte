@@ -21,6 +21,15 @@ public class LaneStatusKeysTests
     public void FallbackReason_WhenUnhealthy(LaneState state, string expected) =>
         Assert.Equal(expected, LaneStatusKeys.FallbackReason(state, healthy: false));
 
+    [Fact]
+    public void InternalFailure_HasItsOwnKeys()
+    {
+        Assert.Equal(LaneStatusKeys.FailedInternalLabel, LaneStatusKeys.Label(LaneState.Failed, LaneFailureKind.Internal));
+        Assert.Equal("Lane.State.Failed", LaneStatusKeys.Label(LaneState.Failed, LaneFailureKind.AuthRejected));
+        Assert.Equal(LaneStatusKeys.InternalError, LaneStatusKeys.FallbackReason(LaneState.Failed, false, LaneFailureKind.Internal));
+        Assert.Equal(LaneStatusKeys.KeyRefused, LaneStatusKeys.FallbackReason(LaneState.Failed, false, LaneFailureKind.AuthRejected));
+    }
+
     [Theory]
     [InlineData(LaneState.Off)]
     [InlineData(LaneState.Idle)]

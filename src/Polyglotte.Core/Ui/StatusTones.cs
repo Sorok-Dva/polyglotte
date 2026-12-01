@@ -27,11 +27,11 @@ public static class StatusTones
     /// Pastille de « Les autres » : voie désactivée ; sinon l'état de la voie s'il est transitoire ou en échec ;
     /// sinon la détection de Discord (ambre tant qu'il n'est pas trouvé).
     /// </summary>
-    public static StatusText Inbound(bool enabled, LaneState state, bool discordAttached)
+    public static StatusText Inbound(bool enabled, LaneState state, bool discordAttached, LaneFailureKind failure = LaneFailureKind.AuthRejected)
     {
         if (!enabled) return new StatusText(DiscordDisabled, StatusTone.Idle);
         if (state is LaneState.Connecting or LaneState.Reconnecting or LaneState.Failed)
-            return new StatusText(LaneStatusKeys.Label(state), ForLane(state));
+            return new StatusText(LaneStatusKeys.Label(state, failure), ForLane(state));
         return discordAttached
             ? new StatusText(DiscordAttached, StatusTone.Ok)
             : new StatusText(DiscordNotAttached, StatusTone.Busy);
