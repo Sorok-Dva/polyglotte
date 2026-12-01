@@ -1,0 +1,80 @@
+name: Bug report
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please **never paste your Gemini API key**.
+        Security problems: please use [private vulnerability reporting](https://github.com/Sorok-Dva/polyglotte/security/advisories/new) instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start Polyglotte in Translate mode
+        2. Join a Discord voice channel
+        3. …
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Polyglotte version
+      description: Shown by `Polyglotte --version` (or the release you downloaded).
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS (Apple Silicon)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: OS version
+      placeholder: "Windows 11 24H2 / macOS 15.2"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part is affected?
+      multiple: true
+      options:
+        - My voice (outgoing translation)
+        - Others (incoming subtitles / dubbing)
+        - Mode switching / fallback / sounds
+        - Virtual cable (VB-CABLE / BlackHole)
+        - Discord capture
+        - Setup wizard
+        - Settings / hotkeys
+        - Cost meter
+        - Installation / launch / permissions
+        - Other
+  - type: textarea
+    id: devices
+    attributes:
+      label: Audio setup
+      description: Microphone, headset, virtual cable, and the Discord input device you selected.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        Relevant lines from the log files (they contain neither audio nor your key).
+        Windows: `%APPDATA%\Polyglotte\logs` · macOS: `~/Library/Logs/Polyglotte`.
+        The output of `Polyglotte --selftest` also helps for audio problems.
+      render: text
