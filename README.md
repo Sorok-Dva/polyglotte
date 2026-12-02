@@ -121,7 +121,7 @@ flowchart LR
 - Your microphone never goes to Discord directly: Discord listens to a **virtual audio cable**, and Polyglotte
   decides what goes into it (the translation, your real voice in Direct mode, or nothing).
 - Incoming translation listens to **Discord only**. Your teammates' original voices still reach you through Discord
-  as usual; Polyglotte does not lower or cut them.
+  as usual, at the level set by the **Original voices** slider (full volume by default).
 - Translation is continuous, like a human simultaneous interpreter: it does not wait for the end of your sentence,
   but it does need a little context (see [limitations](#known-limitations)).
 
