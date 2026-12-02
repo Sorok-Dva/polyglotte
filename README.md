@@ -17,6 +17,7 @@ Teammates' speech comes back to you as subtitles, or dubbed in your headset.
 [![Sponsors](https://img.shields.io/github/sponsors/Sorok-Dva?logo=githubsponsors&label=sponsors)](https://github.com/sponsors/Sorok-Dva)
 
 [Website](https://sorok-dva.github.io/polyglotte/) ·
+[Demo video](https://www.youtube.com/watch?v=iwgb7Es6ySU) ·
 [Download](https://github.com/Sorok-Dva/polyglotte/releases/latest) ·
 [Install](#install) ·
 [How it works](#how-it-works) ·
@@ -30,6 +31,10 @@ Teammates' speech comes back to you as subtitles, or dubbed in your headset.
 <img src="docs/images/main-en.png" alt="Polyglotte main window: Translate mode, my voice translated to English, Discord detected" width="400">
 &nbsp;&nbsp;
 <img src="docs/images/translation.png" alt="Translation window: teammates' Polish, German and English speech translated to French, with the original text and detected language" width="418">
+
+<br><br>
+
+<a href="https://www.youtube.com/watch?v=iwgb7Es6ySU"><img src="docs/images/demo-video.jpg" alt="Watch the Polyglotte demo video on YouTube" width="560"></a>
 
 </div>
 

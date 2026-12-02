@@ -17,6 +17,7 @@ Ce que disent les autres te revient en sous-titres, ou doublé dans ton casque.
 [![Sponsors](https://img.shields.io/github/sponsors/Sorok-Dva?logo=githubsponsors&label=sponsors)](https://github.com/sponsors/Sorok-Dva)
 
 [Site web](https://sorok-dva.github.io/polyglotte/?lang=fr) ·
+[Vidéo de démo](https://www.youtube.com/watch?v=iwgb7Es6ySU) ·
 [Télécharger](https://github.com/Sorok-Dva/polyglotte/releases/latest) ·
 [Installation](#installation) ·
 [Fonctionnement](#fonctionnement) ·
@@ -30,6 +31,10 @@ Ce que disent les autres te revient en sous-titres, ou doublé dans ton casque.
 <img src="docs/images/main-fr.png" alt="Fenêtre principale de Polyglotte : mode Traduire, ma voix traduite en anglais, Discord détecté" width="400">
 &nbsp;&nbsp;
 <img src="docs/images/translation.png" alt="Fenêtre de traduction : polonais, allemand et anglais des coéquipiers traduits en français, avec le texte d'origine et la langue détectée" width="418">
+
+<br><br>
+
+<a href="https://www.youtube.com/watch?v=iwgb7Es6ySU"><img src="docs/images/demo-video.jpg" alt="Voir la vidéo de démo de Polyglotte sur YouTube" width="560"></a>
 
 </div>
 
